@@ -1210,15 +1210,18 @@ requests with its own private key. The origin retires the API key.<a href="#sect
 <a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
       </h2>
 <p id="section-1-1">Consider a script that downloads invoices from three providers.
-Each gets a copy of its API key on every request. The script could
-instead use a keystore that signs requests without exposing the
-private key to the script (<span>[<a href="#RFC9421" class="cite xref">RFC9421</a>]</span>). Signature-Agent
-(<span>[<a href="#WEBBOTAUTH" class="cite xref">WEBBOTAUTH</a>]</span>) tells each provider where to find the public keys.<a href="#section-1-1" class="pilcrow">¶</a></p>
-<p id="section-1-2">Verifying the signature tells the origin which key signed the request.
-It does not tell the origin whose invoices the script can download.<a href="#section-1-2" class="pilcrow">¶</a></p>
-<p id="section-1-3">The origin already has that information for the API key. We describe
+Each gets a copy of its API key on every request. With SSH, the
+script can use a keystore to sign without ever sending its
+private key to the server.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">The script can do the same over HTTP (<span>[<a href="#RFC9421" class="cite xref">RFC9421</a>]</span>). Signature-Agent
+(<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-webbotauth-httpsig-protocol-01#section-5.2.1" class="relref">Section 5.2.1</a> of [<a href="#WEBBOTAUTH" class="cite xref">WEBBOTAUTH</a>]</span>) tells each provider where to find
+the public keys. Each provider decides what the script can access
+without involving a separate authorization server.<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-3">Verifying the signature tells the origin which key signed the request.
+It does not tell the origin whose invoices the script can download.<a href="#section-1-3" class="pilcrow">¶</a></p>
+<p id="section-1-4">The origin already has that information for the API key. We describe
 how to associate those permissions with a Signature-Agent URL. We
-call this enrollment.<a href="#section-1-3" class="pilcrow">¶</a></p>
+call this enrollment.<a href="#section-1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="relationship-to-api-key-rotation">
@@ -1230,9 +1233,9 @@ call this enrollment.<a href="#section-1-3" class="pilcrow">¶</a></p>
 "<span class="bcp14">MAY</span>", and "<span class="bcp14">OPTIONAL</span>" in this document are to be interpreted as
 described in BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</span> <span>[<a href="#RFC8174" class="cite xref">RFC8174</a>]</span> when, and only when, they
 appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶</a></p>
-<p id="section-2-2">We use the terminology and system model of <span>[<a href="#ROTATION" class="cite xref">ROTATION</a>]</span>. The client
-can enroll directly with an existing key. It need not rotate first.
-An origin can support either operation independently.<a href="#section-2-2" class="pilcrow">¶</a></p>
+<p id="section-2-2">We use the terminology and system model of <span>[<a href="#ROTATION" class="cite xref">ROTATION</a>]</span>. An origin
+can support either operation. The client can enroll without
+rotating first.<a href="#section-2-2" class="pilcrow">¶</a></p>
 <p id="section-2-3">Rotation replaces a bearer credential with another. Enrollment lets
 the client stop sending one. Both operations consume the same key.
 If two copies race to rotate or enroll, at most one operation can
@@ -1276,18 +1279,18 @@ expires? It should find out before the next invoice request fails.<a href="#sect
         <h3 id="name-what-if-the-api-key-leaked">
 <a href="#section-3.2" class="section-number selfRef">3.2. </a><a href="#name-what-if-the-api-key-leaked" class="section-name selfRef">What if the API key leaked?</a>
         </h3>
-<p id="section-3.2-1">We assume the attacker has a copy of the API key and controls
-neither the client's signing keys nor its directory. If the API key
-alone authorizes enrollment, the attacker can register their own
-URL first. They can produce a perfectly valid signature.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
+<p id="section-3.2-1">If the API key alone authorizes enrollment, an attacker with a
+copy can register their own URL first. Their signature proves
+they hold the private key. It says nothing about who was given
+the API key.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
 <p id="section-3.2-2">The origin <span class="bcp14">MUST</span> obtain independent account-holder approval of the
 URL unless the account holder explicitly allows enrollment with
-the API key alone. In either case the origin <span class="bcp14">MUST</span> notify the
-account holder through the management channel and record the URL
-and time of enrollment.<a href="#section-3.2-2" class="pilcrow">¶</a></p>
-<p id="section-3.2-3">The account holder can remove the association and revoke the entire
-key chain through that channel. Revocation of the chain also
-removes any association established with a key in that chain.<a href="#section-3.2-3" class="pilcrow">¶</a></p>
+the API key alone. In either case the origin <span class="bcp14">SHOULD</span> notify
+the account holder through the management channel and record the
+URL and time of enrollment.<a href="#section-3.2-2" class="pilcrow">¶</a></p>
+<p id="section-3.2-3">The account holder can remove the association through that channel.
+Revoking the chain also removes any association made with a key
+in that chain.<a href="#section-3.2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1297,16 +1300,20 @@ removes any association established with a key in that chain.<a href="#section-3
       <h2 id="name-enrollment">
 <a href="#section-4" class="section-number selfRef">4. </a><a href="#name-enrollment" class="section-name selfRef">Enrollment</a>
       </h2>
-<p id="section-4-1">The client publishes its keys at <code>https://client.example/keys.json</code>.
-The origin can also host the directory and supply its URL during
-account setup.<a href="#section-4-1" class="pilcrow">¶</a></p>
+<p id="section-4-1">The client publishes its keys at <code>https://client.example/keys.json</code>
+(<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-webbotauth-httpsig-protocol-01#section-5.5.1" class="relref">Section 5.5.1</a> of [<a href="#WEBBOTAUTH" class="cite xref">WEBBOTAUTH</a>]</span>). The origin can also host the
+directory and supply its URL during account setup.<a href="#section-4-1" class="pilcrow">¶</a></p>
 <p id="section-4-2">The origin advertises a separate endpoint using the link relation
-<code>api-key-enrollment</code> (<span>[<a href="#RFC8288" class="cite xref">RFC8288</a>]</span>). Losing a signature field cannot
-turn enrollment into rotation. The client <span class="bcp14">MUST</span> apply the endpoint
-policy in <span>[<a href="#ROTATION" class="cite xref">ROTATION</a>]</span>, including the prohibition on redirects.
-See <a href="#example" class="auto internal xref">Appendix A</a>.<a href="#section-4-2" class="pilcrow">¶</a></p>
-<div id="section-4-3">
-        <div class="alignLeft art-svg artwork" id="section-4-3.1">
+<code>api-key-enrollment</code> (<span>[<a href="#RFC8288" class="cite xref">RFC8288</a>]</span>). The client <span class="bcp14">MUST</span> apply the endpoint
+policy in <span>[<a href="#ROTATION" class="cite xref">ROTATION</a>]</span>, including the prohibition on redirects.<a href="#section-4-2" class="pilcrow">¶</a></p>
+<p id="section-4-3">Each signed request <span class="bcp14">MUST</span> carry one Ed25519 signature labeled <code>sig</code>
+(<span>[<a href="#RFC9421" class="cite xref">RFC9421</a>]</span>) and one Signature-Agent member with the same label.
+The signature parameters <span class="bcp14">MUST</span> be <code>created</code>, <code>expires</code> and <code>keyid</code>,
+plus <code>nonce</code> when requested. The <code>keyid</code> is the base64url encoded
+SHA-256 JWK thumbprint (<span>[<a href="#RFC7638" class="cite xref">RFC7638</a>]</span>) without padding.
+See <a href="#example" class="auto internal xref">Appendix A</a>.<a href="#section-4-3" class="pilcrow">¶</a></p>
+<div id="section-4-4">
+        <div class="alignLeft art-svg artwork" id="section-4-4.1">
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1" height="272" width="448" viewBox="0 0 448 272" class="diagram" text-anchor="middle" font-family="monospace" font-size="13px" stroke-linecap="round">
             <path d="M 8,32 L 8,64" fill="none" stroke="black"></path>
             <path d="M 40,64 L 40,256" fill="none" stroke="black"></path>
@@ -1321,7 +1328,7 @@ See <a href="#example" class="auto internal xref">Appendix A</a>.<a href="#secti
             <path d="M 40,96 L 64,96" fill="none" stroke="black"></path>
             <path d="M 288,96 L 392,96" fill="none" stroke="black"></path>
             <path d="M 48,112 L 64,112" fill="none" stroke="black"></path>
-            <path d="M 336,112 L 400,112" fill="none" stroke="black"></path>
+            <path d="M 256,112 L 400,112" fill="none" stroke="black"></path>
             <path d="M 40,144 L 64,144" fill="none" stroke="black"></path>
             <path d="M 344,144 L 392,144" fill="none" stroke="black"></path>
             <path d="M 48,192 L 64,192" fill="none" stroke="black"></path>
@@ -1344,9 +1351,8 @@ See <a href="#example" class="auto internal xref">Appendix A</a>.<a href="#secti
               <text x="196" y="100">with</text>
               <text x="232" y="100">API</text>
               <text x="264" y="100">key</text>
-              <text x="88" y="116">403</text>
-              <text x="148" y="116">Forbidden,</text>
-              <text x="260" y="116">Accept-Signature</text>
+              <text x="92" y="116">4xx,</text>
+              <text x="180" y="116">Accept-Signature</text>
               <text x="100" y="148">Signed</text>
               <text x="148" y="148">POST</text>
               <text x="200" y="148">/enroll</text>
@@ -1363,7 +1369,7 @@ See <a href="#example" class="auto internal xref">Appendix A</a>.<a href="#secti
               <text x="88" y="244">200</text>
               <text x="116" y="244">OK</text>
             </g>
-          </svg><a href="#section-4-3.1" class="pilcrow">¶</a>
+          </svg><a href="#section-4-4.1" class="pilcrow">¶</a>
 </div>
 </div>
 <div id="obtaining-a-nonce">
@@ -1371,17 +1377,17 @@ See <a href="#example" class="auto internal xref">Appendix A</a>.<a href="#secti
         <h3 id="name-obtaining-a-nonce">
 <a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-obtaining-a-nonce" class="section-name selfRef">Obtaining a nonce</a>
         </h3>
-<p id="section-4.1-1">The client presents its API key in Authorization as in <span>[<a href="#ROTATION" class="cite xref">ROTATION</a>]</span>
+<p id="section-4.1-1">The client sends an empty POST with its API key as in <span>[<a href="#ROTATION" class="cite xref">ROTATION</a>]</span>
 and the directory URL in the <code>sig</code> member of Signature-Agent.
-Both POSTs have empty bodies. The first changes no permissions.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+This request changes no permissions.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
 <p id="section-4.1-2">A missing or invalid key results in the Bearer challenge defined
-in <span>[<a href="#ROTATION" class="cite xref">ROTATION</a>]</span>. If approval is outstanding, the origin returns
-403 (Forbidden) without a challenge. The client can start again
-once the account holder approves that URL for that key.<a href="#section-4.1-2" class="pilcrow">¶</a></p>
+in <span>[<a href="#ROTATION" class="cite xref">ROTATION</a>]</span>. Pending approval, the origin returns 403 (Forbidden)
+without Accept-Signature.<a href="#section-4.1-2" class="pilcrow">¶</a></p>
 <p id="section-4.1-3">For an eligible key with the required approval, the origin <span class="bcp14">MUST</span>
-return 403 (Forbidden) with <code>Cache-Control: no-store</code> and
-Accept-Signature (<span><a href="https://rfc-editor.org/rfc/rfc9421#section-5" class="relref">Section 5</a> of [<a href="#RFC9421" class="cite xref">RFC9421</a>]</span>). It requests a single
-signature labeled <code>sig</code> covering the following components in order.<a href="#section-4.1-3" class="pilcrow">¶</a></p>
+return a 4xx response with <code>Cache-Control: no-store</code> and
+Accept-Signature (<span><a href="https://rfc-editor.org/rfc/rfc9421#section-5" class="relref">Section 5</a> of [<a href="#RFC9421" class="cite xref">RFC9421</a>]</span>). A 401 response also
+requires WWW-Authenticate (<span><a href="https://rfc-editor.org/rfc/rfc9110#section-15.5.2" class="relref">Section 15.5.2</a> of [<a href="#RFC9110" class="cite xref">RFC9110</a>]</span>).
+The requested signature covers the following components in order.<a href="#section-4.1-3" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.1-4.1">
             <p id="section-4.1-4.1.1"><code>@method</code><a href="#section-4.1-4.1.1" class="pilcrow">¶</a></p>
@@ -1397,11 +1403,10 @@ signature labeled <code>sig</code> covering the following components in order.<a
 component parameter.<a href="#section-4.1-4.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-4.1-5">The challenge includes the <code>created</code> and <code>expires</code> flags, the tag
-<code>web-bot-auth</code> and an unpredictable, short-lived <code>nonce</code>. The origin
-<span class="bcp14">MUST</span> bind the nonce to the API key, endpoint and exact directory
-URL. The client <span class="bcp14">MUST NOT</span> sign a request in response to a challenge
-that does not match this profile.<a href="#section-4.1-5" class="pilcrow">¶</a></p>
+<p id="section-4.1-5">The origin requests <code>created</code> and <code>expires</code> and supplies an
+unpredictable, short-lived <code>nonce</code>. It <span class="bcp14">MUST</span> bind the nonce to the
+API key, endpoint and exact directory URL. The client <span class="bcp14">MUST NOT</span>
+sign in response to a challenge that does not match this profile.<a href="#section-4.1-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="registering-a-url">
@@ -1409,18 +1414,15 @@ that does not match this profile.<a href="#section-4.1-5" class="pilcrow">¶</a>
         <h3 id="name-registering-a-url">
 <a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-registering-a-url" class="section-name selfRef">Registering a URL</a>
         </h3>
-<p id="section-4.2-1">The client repeats the POST once, signing the requested components
-(<span>[<a href="#RFC9421" class="cite xref">RFC9421</a>]</span>). Covering Authorization binds the signature to the
-key whose permissions the client wants to associate with the URL.
-The client <span class="bcp14">MUST</span> include the nonce and the <code>keyid</code>, tag and time
-parameters of <span>[<a href="#WEBBOTAUTH" class="cite xref">WEBBOTAUTH</a>]</span>. The <code>keyid</code> is the base64url encoded
-SHA-256 JWK thumbprint (<span>[<a href="#RFC7638" class="cite xref">RFC7638</a>]</span>) without padding.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
-<p id="section-4.2-2">The origin <span class="bcp14">MUST</span> check the key, permission, challenge binding, times
-and coverage. It verifies the thumbprint and signature with the
-public key obtained from the signed URL following <span>[<a href="#WEBBOTAUTH" class="cite xref">WEBBOTAUTH</a>]</span>.
-It <span class="bcp14">MUST</span> reject invalid signatures, stale or reused nonces and
-requests with multiple URLs or signatures. A failed check leaves
-the API key unchanged.<a href="#section-4.2-2" class="pilcrow">¶</a></p>
+<p id="section-4.2-1">The client repeats the empty POST once with the requested signature.
+Covering Authorization binds the signature to the API key whose
+permissions the client wants to associate with the URL.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.2-2">The origin <span class="bcp14">MUST</span> check the key, permission, challenge binding,
+times and coverage. It <span class="bcp14">MUST</span> verify the signature with the key
+whose thumbprint matches <code>keyid</code> in the directory at the signed
+URL. It <span class="bcp14">MUST</span> reject stale or reused nonces, multiple URLs or
+signatures and any request that fails these checks. A failed
+check leaves the API key unchanged.<a href="#section-4.2-2" class="pilcrow">¶</a></p>
 <p id="section-4.2-3">Two API keys for the same account can grant different permissions.
 The origin therefore allows only one active association per URL.
 If the URL is already registered, the origin returns 409 (Conflict)
@@ -1429,9 +1431,8 @@ and leaves the existing permissions unchanged.<a href="#section-4.2-3" class="pi
 approval, consume the current key and unused nonce and associate
 the URL with at most the permissions of the API key.<a href="#section-4.2-4" class="pilcrow">¶</a></p>
 <p id="section-4.2-5">The origin <span class="bcp14">MUST</span> include <code>Cache-Control: no-store</code> on a successful
-(2xx) response. For instance, it can return 204 (No Content).
-A client receiving 202 (Accepted) <span class="bcp14">MUST NOT</span> assume enrollment has
-completed (<span><a href="https://rfc-editor.org/rfc/rfc9110#section-15.3.3" class="relref">Section 15.3.3</a> of [<a href="#RFC9110" class="cite xref">RFC9110</a>]</span>).<a href="#section-4.2-5" class="pilcrow">¶</a></p>
+(2xx) response. A client receiving 202 (Accepted) <span class="bcp14">MUST NOT</span> assume
+enrollment has completed (<span><a href="https://rfc-editor.org/rfc/rfc9110#section-15.3.3" class="relref">Section 15.3.3</a> of [<a href="#RFC9110" class="cite xref">RFC9110</a>]</span>).<a href="#section-4.2-5" class="pilcrow">¶</a></p>
 <p id="section-4.2-6">The retirement rules in <span>[<a href="#ROTATION" class="cite xref">ROTATION</a>]</span> apply. Until retirement the
 old key can still access the API. It cannot rotate or enroll again.
 To skip overlap the client sends <code>API-Key-Retire: ?1</code> on both POSTs.
@@ -1444,7 +1445,7 @@ coverage of <code>api-key-retire</code> as the last component.<a href="#section-
         <h3 id="name-using-the-registered-url">
 <a href="#section-4.3" class="section-number selfRef">4.3. </a><a href="#name-using-the-registered-url" class="section-name selfRef">Using the registered URL</a>
         </h3>
-<p id="section-4.3-1">The client omits the API key and signs requests using <span>[<a href="#WEBBOTAUTH" class="cite xref">WEBBOTAUTH</a>]</span>.
+<p id="section-4.3-1">The client omits the API key and signs each request.
 For access to this account the origin <span class="bcp14">MUST</span> require coverage of the
 Signature-Agent member, <code>@method</code> and <code>@target-uri</code>. Covering only
 the authority would let a signature for November's invoice also
@@ -1452,14 +1453,16 @@ work for December's.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
 <p id="section-4.3-2">For requests with content the client also covers Content-Digest
 (<span>[<a href="#RFC9530" class="cite xref">RFC9530</a>]</span>) and the origin verifies it. The origin requires coverage
 of any other field that changes the authorized operation.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
-<p id="section-4.3-3">On each request the origin checks that the signature is valid and
-the association is active and unexpired. For operations that must
-run only once, it consumes a fresh nonce atomically with the
-operation. A signature can otherwise be replayed until it expires.<a href="#section-4.3-3" class="pilcrow">¶</a></p>
-<p id="section-4.3-4">If the enrollment response is lost, the client still has its private key.
-It can try a signed request for a resource it could previously access.
-A failure alone does not tell the client whether enrollment succeeded.
-The account holder can check which URL the origin registered.<a href="#section-4.3-4" class="pilcrow">¶</a></p>
+<p id="section-4.3-3">The origin <span class="bcp14">MUST</span> verify the signature against the registered
+directory, check its validity period and ensure the association
+is active and unexpired. It <span class="bcp14">MUST</span> prevent caches from serving the
+response to another client, for instance with <code>Cache-Control: no-store</code>.<a href="#section-4.3-3" class="pilcrow">¶</a></p>
+<p id="section-4.3-4">For operations that must run only once, the origin consumes a
+fresh nonce atomically with the operation.
+A signature can otherwise be replayed until it expires.<a href="#section-4.3-4" class="pilcrow">¶</a></p>
+<p id="section-4.3-5">If the enrollment response is lost, the client still has its private
+key. It can try a signed GET for an invoice. If that fails, the
+account holder can check which URL the origin registered.<a href="#section-4.3-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1469,24 +1472,18 @@ The account holder can check which URL the origin registered.<a href="#section-4
       <h2 id="name-security-considerations">
 <a href="#section-5" class="section-number selfRef">5. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
       </h2>
-<ul class="normal ulEmpty">
-<li class="normal ulEmpty" id="section-5-1.1">
-          <p id="section-5-1.1.1"><strong>Editor's note:</strong> This section is a work in progress.<a href="#section-5-1.1.1" class="pilcrow">¶</a></p>
-</li>
-      </ul>
-<p id="section-5-2">The origin checks eligibility and any required approval before
-fetching a directory. It verifies the signature against the key
-published at the signed URL even when another directory advertises
-the same key identifier.<a href="#section-5-2" class="pilcrow">¶</a></p>
-<p id="section-5-3">The origin <span class="bcp14">MUST</span> restrict directory fetches to permitted HTTPS
+<p id="section-5-1">The origin checks eligibility and any required approval before
+fetching a directory. It <span class="bcp14">MUST NOT</span> reassign a URL while signatures
+from an earlier association can still be accepted.<a href="#section-5-1" class="pilcrow">¶</a></p>
+<p id="section-5-2">The origin <span class="bcp14">MUST</span> restrict directory fetches to permitted HTTPS
 destinations and <span class="bcp14">MUST NOT</span> follow redirects. It checks the destination
-on every fetch to avoid exposing internal services.<a href="#section-5-3" class="pilcrow">¶</a></p>
-<p id="section-5-4">Removing a key from the directory can take time to reach caches.
+on every fetch to avoid exposing internal services.<a href="#section-5-2" class="pilcrow">¶</a></p>
+<p id="section-5-3">Removing a key from the directory can take time to reach caches.
 Revoking the association at the origin disables access even with
-a cached public key.<a href="#section-5-4" class="pilcrow">¶</a></p>
-<p id="section-5-5">The signature base includes the API key in the Authorization
-field. The client and origin <span class="bcp14">MUST</span> exclude both the field and
-the signature base from logs, including when verification fails.<a href="#section-5-5" class="pilcrow">¶</a></p>
+a cached public key.<a href="#section-5-3" class="pilcrow">¶</a></p>
+<p id="section-5-4">The enrollment signature base includes the API key in
+Authorization. The client and origin <span class="bcp14">MUST</span> exclude both the field and
+the signature base from logs, including when verification fails.<a href="#section-5-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="privacy-considerations">
@@ -1586,7 +1583,7 @@ for this key. The directory contains the following public key.<a href="#appendix
 {"keys":[{
   "kty":"OKP",
   "crv":"Ed25519",
-  "x":"2l8iXnyapv-9hIwGpR11LWGl8w_TeL7CsFqVts5cVxQ"
+  "x":"YBARJiEm0R78qQUmy90pmYGyMsEthTt84sraGng3c_A"
 }]}
 </pre><a href="#appendix-A-5" class="pilcrow">¶</a>
 </div>
@@ -1609,7 +1606,7 @@ Cache-Control: no-store
 Content-Length: 0
 Accept-Signature: sig=("@method" "@target-uri" "authorization"\
  "signature-agent";key="sig");created;expires;\
-nonce="tpKuiQWr0bOBozCCYFAcJZyBzWdrTvfq";tag="web-bot-auth"
+nonce="TRK93_IrrwP_CNU3U_eNjMb_LVzA0FtJ"
 </pre><a href="#appendix-A-8" class="pilcrow">¶</a>
 </div>
 <p id="appendix-A-9">The script repeats the request with a signature. The origin
@@ -1623,11 +1620,10 @@ Content-Length: 0
 Signature-Agent: sig="https://client.example/keys.json"
 Signature-Input: sig=("@method" "@target-uri" "authorization"\
  "signature-agent";key="sig");created=1890734402;\
-expires=1890734462;nonce="tpKuiQWr0bOBozCCYFAcJZyBzWdrTvfq";\
-tag="web-bot-auth";\
-keyid="_J_ytCrnJT6EG3Ebbnq9X5Bu7bSHG1mGhRP3JZ8ga6g"
-Signature: sig=:hjMkW3jF3q256H0MlQOyVvDgvilXUAzWZhlb1H8q+zEKL4oFkd\
-vyXXenRSdZdvyIYuxXmIPVYcDIJVsN1n+ZAQ==:
+expires=1890734462;nonce="TRK93_IrrwP_CNU3U_eNjMb_LVzA0FtJ";\
+keyid="Kivd7hWgMAxIznzuy3uKP9DmrdhqYFtqBiBtkQFY4Vs"
+Signature: sig=:d8WRzws3myA7jcoRK3Dj5lcjxLDfdKHynDgLgaudpwVREWBmM/\
+f4syKVaKehB/aRjH98f792BcPnOPnHifi1AQ==:
 </pre><a href="#appendix-A-10" class="pilcrow">¶</a>
 </div>
 <div class="lang-http sourcecode" id="appendix-A-11">
@@ -1646,10 +1642,9 @@ Host: origin.example
 Signature-Agent: sig="https://client.example/keys.json"
 Signature-Input: sig=("@method" "@target-uri" "signature-agent";\
 key="sig");created=1893412800;expires=1893412860;\
-tag="web-bot-auth";\
-keyid="_J_ytCrnJT6EG3Ebbnq9X5Bu7bSHG1mGhRP3JZ8ga6g"
-Signature: sig=:K4JW9sQKNc8A+GyKmKTNxz2HVxog0/Hv1k+IesVZZKNnBFq6Jo\
-d4Lhe8UZfNmVS70isLeB+GPr6HvKXRyn5LDw==:
+keyid="Kivd7hWgMAxIznzuy3uKP9DmrdhqYFtqBiBtkQFY4Vs"
+Signature: sig=:LXoGsqjajslpawwSQiFqQd3Tq6aMKxS5eCDuxFweEqSjnYTlpJ\
+Q0JldZN/5QbkDk2kRKkN8mNUGbS0W8JRgDDg==:
 </pre><a href="#appendix-A-13" class="pilcrow">¶</a>
 </div>
 <div class="lang-http sourcecode" id="appendix-A-14">

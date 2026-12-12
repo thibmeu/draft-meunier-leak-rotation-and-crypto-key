@@ -106,7 +106,9 @@ Table of Contents
    already tell the script when the key expires and where to rotate it.
 
    An origin can advertise rotation while clients that rely on manual
-   rotation continue to use their existing keys.
+   rotation continue to use their existing keys.  How a client presents
+   its key on ordinary API requests is up to the API.  For instance, one
+   provider might use X-API-Key and another Authorization.
 
 2.  Terminology
 
@@ -167,8 +169,9 @@ Table of Contents
    rotation for each key.
 
    If the key alone authorizes rotation, any of the three holders in
-   Figure 1 can rotate it.  An origin can also require a management
-   credential or restrict where rotation requests come from.
+   Figure 1 can rotate it (Section 10.1 of [STOP]).  An origin can also
+   require a management credential or restrict where rotation requests
+   come from.
 
    The origin issues at most one replacement per key.  Otherwise an
    attacker could keep a separate key while the client continued to
@@ -178,8 +181,8 @@ Table of Contents
    key can see the same failure.  Account holders SHOULD give each
    client its own key.
 
-   The origin MUST notify the account holder of each rotation through a
-   channel independent of the key.  It records which key changed and
+   The origin SHOULD notify the account holder of each rotation through
+   a channel independent of the key.  It records which key changed and
    when, without revealing the secret.
 
 3.1.  How long does access last?
@@ -232,15 +235,14 @@ Table of Contents
 
    The client decides when to rotate within the policy set by the
    origin.  It sends a POST without content to the rotation endpoint.
-   It MUST present the current key in Authorization using the Bearer
-   scheme (Section 2.1 of [RFC6750]), even if it uses X-API-Key to
-   download invoices.  See Appendix A.
+   For this POST the client MUST present the current key in
+   Authorization using the Bearer scheme (Section 2.1 of [RFC6750]).
+   The script in Appendix A continues to use X-API-Key to download
+   invoices.
 
-      *Editor's note:* What if the origin also requires a management
-      credential in Authorization?  We could use a dedicated field for
-      the API key or explore a field for multiple credentials, such as
-      Authorizations.  We also need to consider existing keys that do
-      not fit the Bearer syntax.
+      *Editor's note:* Should we use Bearer or define a field for the
+      API key?  Some keys do not fit the Bearer syntax.  The origin
+      might also require a management credential in Authorization.
 
    The origin MUST check that the key is current and eligible, consume
    its rotation and enrollment permissions and issue one replacement in
@@ -293,9 +295,12 @@ Table of Contents
 4.4.  What if the response is lost?
 
    Suppose the script times out and can still download invoices.  Did
-   the rotation fail, or is the old key still in overlap?  If presenting
-   the old key were enough to recover the new one, anyone with a leaked
-   copy could do the same.
+   the rotation fail, or is the old key still in overlap?
+
+   When the origin generates the new secret, recovery is a security
+   issue.  If presenting the old key were enough to recover the new one,
+   anyone with a leaked copy could do the same.  A client that registers
+   its own public key already has the private key.
 
    The account holder checks the rotation history through the management
    channel.  If the old key is still current, the script can try again.
@@ -303,11 +308,11 @@ Table of Contents
    script lost, the account holder revokes the chain and provisions a
    new key.
 
-      *Editor's note:* A client could save a secret retry value before
-      sending the request.  Requiring both that value and the old key on
-      retry would let the origin return the same replacement for a short
-      time.  Is automatic recovery worth the risk of retaining the
-      replacement secret?
+      *Editor's note:* Section 4.4 of [TISHKIN] lets the client save a
+      secret retry value before sending the request.  Requiring both
+      that value and the old key on retry lets the origin return the
+      same replacement for a short time.  Is automatic recovery worth
+      the risk of retaining the replacement secret?
 
 5.  Security Considerations
 
@@ -324,15 +329,17 @@ Table of Contents
    tenant able to insert a link into an API response could point it at a
    resource they control on the same origin.
 
-   The client MUST NOT put the key in the URL.  The client, origin and
-   intermediaries that terminate TLS MUST exclude the Authorization
-   field and the rotation response body from logs.
+   The client MUST NOT put the key in the rotation URL.  The client,
+   origin and intermediaries that terminate TLS MUST exclude the API key
+   from logs, including the rotation response body and whichever field
+   carries the key on ordinary requests.
 
    The origin MUST let the account holder revoke the entire chain
    independently of any key in it.  Revocation ends overlap, covers all
    replacements already issued and prevents further rotation or
-   enrollment.  The origin MUST bound and document the time it takes all
-   servers to enforce retirement and revocation.
+   enrollment.  The origin SHOULD bound and document the time it takes
+   all servers to enforce retirement and revocation.  Asking for
+   immediate retirement skips overlap.  It does not shorten this delay.
 
 6.  Privacy Considerations
 
@@ -392,6 +399,17 @@ Table of Contents
               GitHub, "Keeping secrets out of public repositories",
               n.d., <https://github.blog/news-insights/product-news/
               keeping-secrets-out-of-public-repositories/>.
+
+   [STOP]     Kasselman, P., "LEAK STOP: Limiting Exposure of API Keys
+              with a Secret-to-Token OAuth Profile", Work in Progress,
+              Internet-Draft, draft-kasselman-leak-stop-00, 11 December
+              2026, <https://datatracker.ietf.org/doc/html/draft-
+              kasselman-leak-stop-00>.
+
+   [TISHKIN]  Tishkin, D., "API Key Rotation", Work in Progress,
+              Internet-Draft, draft-tishkin-api-key-rotation-00, 30
+              November 2026, <https://datatracker.ietf.org/doc/html/
+              draft-tishkin-api-key-rotation-00>.
 
 Appendix A.  Example of API Key Rotation
 
