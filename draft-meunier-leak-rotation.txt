@@ -169,9 +169,8 @@ Table of Contents
    rotation for each key.
 
    If the key alone authorizes rotation, any of the three holders in
-   Figure 1 can rotate it (Section 10.1 of [STOP]).  An origin can also
-   require a management credential or restrict where rotation requests
-   come from.
+   Figure 1 can rotate it.  An origin can also require a management
+   credential or restrict where rotation requests come from.
 
    The origin issues at most one replacement per key.  Otherwise an
    attacker could keep a separate key while the client continued to
@@ -308,11 +307,11 @@ Table of Contents
    script lost, the account holder revokes the chain and provisions a
    new key.
 
-      *Editor's note:* Section 4.4 of [TISHKIN] lets the client save a
-      secret retry value before sending the request.  Requiring both
-      that value and the old key on retry lets the origin return the
-      same replacement for a short time.  Is automatic recovery worth
-      the risk of retaining the replacement secret?
+      *Editor's note:* A client could save a secret retry value before
+      sending the request.  Requiring both that value and the old key on
+      retry would let the origin return the same replacement for a short
+      time.  Is automatic recovery worth the risk of retaining the
+      replacement secret?
 
 5.  Security Considerations
 
@@ -399,17 +398,6 @@ Table of Contents
               GitHub, "Keeping secrets out of public repositories",
               n.d., <https://github.blog/news-insights/product-news/
               keeping-secrets-out-of-public-repositories/>.
-
-   [STOP]     Kasselman, P., "LEAK STOP: Limiting Exposure of API Keys
-              with a Secret-to-Token OAuth Profile", Work in Progress,
-              Internet-Draft, draft-kasselman-leak-stop-00, 11 December
-              2026, <https://datatracker.ietf.org/doc/html/draft-
-              kasselman-leak-stop-00>.
-
-   [TISHKIN]  Tishkin, D., "API Key Rotation", Work in Progress,
-              Internet-Draft, draft-tishkin-api-key-rotation-00, 30
-              November 2026, <https://datatracker.ietf.org/doc/html/
-              draft-tishkin-api-key-rotation-00>.
 
 Appendix A.  Example of API Key Rotation
 

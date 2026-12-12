@@ -1358,9 +1358,8 @@ the key alone, the origin cannot tell which copy was used.<a href="#section-2-5"
 the key used to download them. The origin <span class="bcp14">MUST</span> explicitly authorize
 rotation for each key.<a href="#section-3-1" class="pilcrow">¶</a></p>
 <p id="section-3-2">If the key alone authorizes rotation, any of the three holders in
-<a href="#system" class="auto internal xref">Figure 1</a> can rotate it (<span><a href="https://datatracker.ietf.org/doc/html/draft-kasselman-leak-stop-00#section-10.1" class="relref">Section 10.1</a> of [<a href="#STOP" class="cite xref">STOP</a>]</span>). An origin can
-also require a management credential or restrict where rotation
-requests come from.<a href="#section-3-2" class="pilcrow">¶</a></p>
+<a href="#system" class="auto internal xref">Figure 1</a> can rotate it. An origin can also require a management
+credential or restrict where rotation requests come from.<a href="#section-3-2" class="pilcrow">¶</a></p>
 <p id="section-3-3">The origin issues at most one replacement per key. Otherwise an
 attacker could keep a separate key while the client continued to
 work. If the client rotates first, the leaked copy becomes useless
@@ -1576,11 +1575,11 @@ script lost, the account holder revokes the chain and provisions
 a new key.<a href="#section-4.4-3" class="pilcrow">¶</a></p>
 <ul class="normal ulEmpty">
 <li class="normal ulEmpty" id="section-4.4-4.1">
-            <p id="section-4.4-4.1.1"><strong>Editor's note:</strong> <span><a href="https://datatracker.ietf.org/doc/html/draft-tishkin-api-key-rotation-00#section-4.4" class="relref">Section 4.4</a> of [<a href="#TISHKIN" class="cite xref">TISHKIN</a>]</span> lets the client
-save a secret retry value before sending the request. Requiring
-both that value and the old key on retry lets the origin return
-the same replacement for a short time. Is automatic recovery
-worth the risk of retaining the replacement secret?<a href="#section-4.4-4.1.1" class="pilcrow">¶</a></p>
+            <p id="section-4.4-4.1.1"><strong>Editor's note:</strong> A client could save a secret retry value before
+sending the request. Requiring both that value and the old key on
+retry would let the origin return the same replacement for a short
+time. Is automatic recovery worth the risk of retaining the
+replacement secret?<a href="#section-4.4-4.1.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>
@@ -1691,16 +1690,8 @@ types for expired and revoked keys.<a href="#section-7-1" class="pilcrow">¶</a>
         </h3>
 <dl class="references">
 <dt id="KEY-LEAKS">[KEY-LEAKS]</dt>
-        <dd>
-<span class="refAuthor">GitHub</span>, <span class="refTitle">"Keeping secrets out of public repositories"</span>, <span>n.d.</span>, <span>&lt;<a href="https://github.blog/news-insights/product-news/keeping-secrets-out-of-public-repositories/">https://github.blog/news-insights/product-news/keeping-secrets-out-of-public-repositories/</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="STOP">[STOP]</dt>
-        <dd>
-<span class="refAuthor">Kasselman, P.</span>, <span class="refTitle">"LEAK STOP: Limiting Exposure of API Keys with a Secret-to-Token OAuth Profile"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-kasselman-leak-stop-00</span>, <time datetime="2026-12-11" class="refDate">11 December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-kasselman-leak-stop-00">https://datatracker.ietf.org/doc/html/draft-kasselman-leak-stop-00</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="TISHKIN">[TISHKIN]</dt>
       <dd>
-<span class="refAuthor">Tishkin, D.</span>, <span class="refTitle">"API Key Rotation"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-tishkin-api-key-rotation-00</span>, <time datetime="2026-11-30" class="refDate">30 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-tishkin-api-key-rotation-00">https://datatracker.ietf.org/doc/html/draft-tishkin-api-key-rotation-00</a>&gt;</span>. </dd>
+<span class="refAuthor">GitHub</span>, <span class="refTitle">"Keeping secrets out of public repositories"</span>, <span>n.d.</span>, <span>&lt;<a href="https://github.blog/news-insights/product-news/keeping-secrets-out-of-public-repositories/">https://github.blog/news-insights/product-news/keeping-secrets-out-of-public-repositories/</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 </dl>
 </section>
