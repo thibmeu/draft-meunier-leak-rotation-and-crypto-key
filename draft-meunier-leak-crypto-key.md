@@ -26,13 +26,7 @@ normative:
   HTTP-MESSAGE-SIGNATURES: RFC9421
   DIGEST-FIELDS: RFC9530
   SIGNATURE-AGENT: I-D.ietf-webbotauth-httpsig-protocol
-  ROTATION:
-    title: API Key Rotation over HTTP
-    author:
-      - fullname: Thibault Meunier
-    seriesinfo:
-      Internet-Draft: draft-meunier-leak-rotation-00
-    date: December 2026
+  ROTATION: I-D.draft-meunier-leak-rotation
 informative:
   ANTHROPIC:
     title: "OpenAI SDK compatibility"
@@ -238,11 +232,17 @@ Accept-Signature ({{Section 5 of HTTP-MESSAGE-SIGNATURES}}). A 401
 response also requires WWW-Authenticate ({{Section 15.5.2 of HTTP}}).
 The requested signature covers the following components in order.
 
-* `@method` as defined in {{Section 2.2.1 of HTTP-MESSAGE-SIGNATURES}}
-* `@target-uri` as defined in {{Section 2.2.2 of HTTP-MESSAGE-SIGNATURES}}
-* `authorization` as defined in {{Section 11.6.2 of HTTP}}
-* One value within `signature-agent`, as defined in {{SIGNATURE-AGENT}},
-  selected with the `key` component parameter.
+`@method`
+: as defined in {{Section 2.2.1 of HTTP-MESSAGE-SIGNATURES}}
+
+`@target-uri`
+: as defined in {{Section 2.2.2 of HTTP-MESSAGE-SIGNATURES}}
+
+`authorization`
+: as defined in {{Section 11.6.2 of HTTP}}
+
+One value within `signature-agent`
+: as defined in {{SIGNATURE-AGENT}}, selected with the `key` component parameter.
 
 The origin requests `created` and `expires` and supplies an
 unpredictable, short-lived `nonce`. It MUST bind the nonce to the
