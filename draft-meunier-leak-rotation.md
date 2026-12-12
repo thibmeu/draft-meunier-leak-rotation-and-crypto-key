@@ -105,7 +105,7 @@ one provider might use `X-API-Key` and another `Authorization`.
   account and a set of permissions.
 
 **Account holder**
-: A person or organization that can manage and revoke keys through
+: A person or organisation that can manage and revoke keys through
   a separate channel, for instance by logging in to the origin's
   website.
 
@@ -149,9 +149,9 @@ the key alone, the origin cannot tell which copy was used.
 
 Permission to make inference requests does not imply permission
 to replace the key used to make them. The origin MUST explicitly
-authorize rotation for each key.
+authorise rotation for each key.
 
-If the key alone authorizes rotation, any of the three holders in
+If the key alone authorises rotation, any of the three holders in
 {{system}} can rotate it. An origin can also require a management
 credential or restrict where rotation requests come from.
 
@@ -173,8 +173,8 @@ Suppose the account holder grants the script access for a year and
 the origin issues keys that last a month. With a week of access left,
 the script can only get a key valid for that last week.
 
-The origin sets the lifetime of the authorization separately from
-that of each key. A replacement MUST NOT outlast that authorization.
+The origin sets the lifetime of the authorisation separately from
+that of each key. A replacement MUST NOT outlast that authorisation.
 If the origin allows indefinite renewal, an attacker who rotates
 first can keep renewing access until the account holder intervenes.
 
@@ -260,7 +260,7 @@ Content-Length: 0
 > might also require a management credential in Authorization.
 
 The origin MUST check that the key is current and eligible, consume
-its rotation and enrollment permissions and issue one replacement
+its rotation and enrolment permissions and issue one replacement
 in a single atomic operation. The replacement MUST NOT grant any
 additional permissions.
 
@@ -293,13 +293,13 @@ X-API-Key: efgh5678
 ## What happens to the old key? {#states}
 
 By default the origin retires the old key as soon as rotation or
-enrollment succeeds. It MAY allow a bounded overlap, for instance
+enrolment succeeds. It MAY allow a bounded overlap, for instance
 to let outstanding requests finish. Until retirement, any copy
 can still access the API. Overlap MUST end by the old key's expiry.
 
-| Key state | Access the API | Rotate or enroll |
+| Key state | Access the API | Rotate or enrol |
 |-----------|----------------|------------------|
-| Current | If authorized | If authorized |
+| Current | If authorised | If authorised |
 | In overlap | Until retirement | No |
 | Retired, expired or revoked | No | No |
 
@@ -388,7 +388,7 @@ field carries the key on ordinary requests.
 The origin MUST let the account holder revoke the entire chain
 independently of any key in it. Revocation ends overlap, covers
 all replacements already issued and prevents further rotation or
-enrollment. The origin SHOULD bound and document the time it
+enrolment. The origin SHOULD bound and document the time it
 takes all servers to enforce retirement and revocation. Asking for
 immediate retirement skips overlap. It does not shorten this delay.
 
@@ -475,7 +475,7 @@ Cache-Control: no-store
 Content-Type: application/json
 ~~~
 
-# Acknowledgments
+# Acknowledgements
 {:numbered="false"}
 
 TODO.

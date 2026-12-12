@@ -75,7 +75,7 @@ Consider a script that makes inference requests to three different
 providers. Each gets a copy of its API key on every request.
 
 With SSH public key authentication, the account holder can
-authorize a public key on each server. The script proves it holds
+authorise a public key on each server. The script proves it holds
 the corresponding private key by signing data specific to the
 session. The script can do this without sending the private key
 to the server.
@@ -90,10 +90,10 @@ It does not tell the origin which models the script can use.
 
 The origin already has that information for the API key. We describe
 how to associate those permissions with a Signature-Agent URL. We
-call this enrollment.
+call this enrolment.
 
-Each provider decides which requests to authorize. There is no
-need for a separate authorization server or for the providers to
+Each provider decides which requests to authorise. There is no
+need for a separate authorisation server or for the providers to
 agree on a common authority.
 
 # Terminology {#terms}
@@ -101,17 +101,17 @@ agree on a common authority.
 {::boilerplate bcp14-tagged}
 
 We use the terminology and system model of {{ROTATION}}. An origin
-can support either operation. The client can enroll without
+can support either operation. The client can enrol without
 rotating first.
 
-Rotation replaces a bearer credential with another. Enrollment lets
+Rotation replaces a bearer credential with another. Enrolment lets
 the client stop sending one. Both operations consume the same key.
-If two copies race to rotate or enroll, at most one operation can
+If two copies race to rotate or enrol, at most one operation can
 succeed.
 
 # Who controls the signing keys?
 
-The account holder authorizes enrollment for a given API key. This
+The account holder authorises enrolment for a given API key. This
 grants an additional permission. Permission to make inference
 requests does not imply permission to decide who else can make
 them on the same account.
@@ -120,7 +120,7 @@ The script could register a public key with each provider. When
 that key changes, all three providers would need the new one.
 
 Registering a directory URL lets the client publish a second key,
-switch to it and remove the first in one place. Enrollment proves
+switch to it and remove the first in one place. Enrolment proves
 possession of one private key, but every key in the directory can
 exercise the same permissions. The account holder therefore needs
 to trust whoever can change the directory.
@@ -128,7 +128,7 @@ to trust whoever can change the directory.
 ## How long does the association last?
 
 The origin MUST set an expiry for the association. It can outlast
-the API key but MUST NOT outlast the original authorization
+the API key but MUST NOT outlast the original authorisation
 ({{ROTATION}}). Publishing another key or signing a fresh request
 does not extend that deadline.
 
@@ -137,22 +137,22 @@ does not extend that deadline.
 
 ## What if the API key leaked?
 
-If the API key alone authorizes enrollment, an attacker with a
+If the API key alone authorises enrolment, an attacker with a
 copy can register their own URL first. Their signature proves
 they hold the private key. It says nothing about who was given
 the API key and who is in control of it now.
 
 The origin MUST obtain independent account-holder approval of the
-URL unless the account holder explicitly allows enrollment with
+URL unless the account holder explicitly allows enrolment with
 the API key alone. In either case the origin SHOULD notify
 the account holder through the management channel and record the
-URL and time of enrollment.
+URL and time of enrolment.
 
 The account holder can remove the association through that channel.
 Revoking the chain also removes any association made with a key
 in that chain.
 
-# Enrollment
+# Enrolment
 
 The client publishes its public keys in a directory
 ({{Section 5.5.1 of SIGNATURE-AGENT}}). The origin can also host the
@@ -181,14 +181,14 @@ Link: </enroll>; rel="api-key-enrollment"
 The client MUST apply the endpoint policy in {{ROTATION}},
 including the prohibition on redirects.
 
-Each signed request MUST carry one Ed25519 signature labeled `sig`
+Each signed request MUST carry one Ed25519 signature labelled `sig`
 ({{HTTP-MESSAGE-SIGNATURES}}) and one Signature-Agent member
 with the same label.
 The signature parameters MUST be `created`, `expires` and `keyid`,
 plus `nonce` when requested. The `keyid` is the base64url encoded
 SHA-256 JWK thumbprint ({{JWK-THUMBPRINT}}) without padding.
 
-The following example shows how the script enrolls its directory
+The following example shows how the script enrols its directory
 and signs its next request. See {{example}} for the full exchange.
 In the examples, a backslash at the end of a line and the
 following line break are for display only.
@@ -297,9 +297,9 @@ the URL with at most the permissions of the API key.
 
 The origin MUST include `Cache-Control: no-store` on a successful
 (2xx) response. A client receiving 202 (Accepted) MUST NOT assume
-enrollment has completed ({{Section 15.3.3 of HTTP}}).
+enrolment has completed ({{Section 15.3.3 of HTTP}}).
 
-Here the origin confirms enrollment with 204 (No Content).
+Here the origin confirms enrolment with 204 (No Content).
 
 ~~~ http
 HTTP/1.1 204 No Content
@@ -307,7 +307,7 @@ Cache-Control: no-store
 ~~~
 
 The retirement rules in {{ROTATION}} apply. Until retirement the
-old key can still access the API. It cannot rotate or enroll again.
+old key can still access the API. It cannot rotate or enrol again.
 To skip overlap the client sends `API-Key-Retire: ?1` on both POSTs.
 If present, the origin MUST bind the value to the nonce and require
 coverage of `api-key-retire` as the last component.
@@ -322,7 +322,7 @@ For requests with content the client also covers Content-Digest
 ({{DIGEST-FIELDS}}) and the origin verifies it. Otherwise, someone could
 change the model or the prompt without invalidating the signature.
 The origin requires coverage of any other field that changes the
-authorized operation.
+authorised operation.
 
 On its next inference request the script also signs Content-Type
 and Content-Digest.
@@ -354,7 +354,7 @@ For operations that must run only once, the origin consumes a
 fresh nonce atomically with the operation.
 A signature can otherwise be replayed until it expires.
 
-If the enrollment response is lost, the client still has its private
+If the enrolment response is lost, the client still has its private
 key. It can sign its next inference request. If that fails, the
 account holder can check which URL the origin registered.
 
@@ -372,7 +372,7 @@ Removing a key from the directory can take time to reach caches.
 Revoking the association at the origin disables access even with
 a cached public key.
 
-The enrollment signature base includes the API key in
+The enrolment signature base includes the API key in
 Authorization. The client and origin MUST exclude both the field and
 the signature base from logs, including when verification fails.
 
@@ -395,15 +395,15 @@ format with OpenAI ({{OPENAI}}), Anthropic ({{ANTHROPIC}}), Gemini
 ({{AI-GATEWAY}}).
 
 Suppose the script has an API key for each of three providers.
-If they support enrollment, the script can register the same
+If they support enrolment, the script can register the same
 directory with all three. One provider might let it use a single
 model while another lets it use several. When the script changes
 signing keys, it updates the directory once.
 
-# Example of Enrollment {#example}
+# Example of Enrolment {#example}
 
 The script makes an inference request over HTTPS using `X-API-Key`.
-The origin offers enrollment. We omit the inference response bodies.
+The origin offers enrolment. We omit the inference response bodies.
 A backslash at the end of a line and the following line break are
 for display only.
 
@@ -437,7 +437,7 @@ for this key. The directory contains the following public key.
 }]}
 ~~~
 
-The script asks to enroll that URL. The origin asks the script
+The script asks to enrol that URL. The origin asks the script
 to sign the request with a fresh nonce.
 
 ~~~ http
@@ -509,7 +509,7 @@ Cache-Control: no-store
 Content-Type: application/json
 ~~~
 
-# Acknowledgments
+# Acknowledgements
 {:numbered="false"}
 
 TODO.
