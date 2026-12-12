@@ -10,3 +10,4 @@ node_modules/
 /versioned/
 /archive.json
 /Gemfile.lock
+/package-lock.json

@@ -25,7 +25,7 @@ With kramdown-rfc, xml2rfc and npm installed, run the following from the
 repository root.
 
 ```sh
-npm ci
+npm install
 export PATH="$PWD/node_modules/.bin:$PATH"
 for draft in draft-*.md
 do
