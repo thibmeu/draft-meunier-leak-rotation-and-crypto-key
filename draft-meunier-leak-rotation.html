@@ -1230,10 +1230,16 @@ when its key expires and where to rotate it.<a href="#section-1-3" class="pilcro
 format with OpenAI (<span>[<a href="#OPENAI" class="cite xref">OPENAI</a>]</span>), Anthropic (<span>[<a href="#ANTHROPIC" class="cite xref">ANTHROPIC</a>]</span>), Gemini
 (<span>[<a href="#GEMINI" class="cite xref">GEMINI</a>]</span>), OpenRouter (<span>[<a href="#OPENROUTER" class="cite xref">OPENROUTER</a>]</span>) and Cloudflare AI Gateway
 (<span>[<a href="#AI-GATEWAY" class="cite xref">AI-GATEWAY</a>]</span>). It still needs to know how to replace each key.<a href="#section-1-4" class="pilcrow">¶</a></p>
-<p id="section-1-5">An origin can advertise rotation while clients that rely on manual
+<ul class="normal ulEmpty">
+<li class="normal ulEmpty" id="section-1-5.1">
+          <p id="section-1-5.1.1"><strong>Editor's note:</strong> We could move these links to a section on
+use cases.<a href="#section-1-5.1.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-1-6">An origin can advertise rotation while clients that rely on manual
 rotation continue to use their existing keys. How a client presents
 its key on ordinary API requests is up to the API. For instance,
-one provider might use <code>X-API-Key</code> and another <code>Authorization</code>.<a href="#section-1-5" class="pilcrow">¶</a></p>
+one provider might use <code>X-API-Key</code> and another <code>Authorization</code>.<a href="#section-1-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="terms">
@@ -1369,7 +1375,7 @@ once the old key is retired. If the attacker rotates first, the
 client loses the ability to rotate. Two legitimate clients sharing
 a key can see the same failure. Account holders <span class="bcp14">SHOULD</span> give each
 client its own key.<a href="#section-3-3" class="pilcrow">¶</a></p>
-<p id="section-3-4">The origin <span class="bcp14">SHOULD</span>, where possible, notify the account holder of each
+<p id="section-3-4">The origin <span class="bcp14">SHOULD</span> notify the account holder of each
 rotation through a channel independent of the key. It records which
 key changed and when, without revealing the secret.<a href="#section-3-4" class="pilcrow">¶</a></p>
 <div id="lifetime">
@@ -1393,8 +1399,11 @@ first can keep renewing access until the account holder intervenes.<a href="#sec
       <h2 id="name-rotation">
 <a href="#section-4" class="section-number selfRef">4. </a><a href="#name-rotation" class="section-name selfRef">Rotation</a>
       </h2>
-<div id="section-4-1">
-        <div class="alignLeft art-svg artwork" id="section-4-1.1">
+<p id="section-4-1">The following example shows how the script rotates its key
+between two inference requests. See <a href="#example" class="auto internal xref">Appendix A</a> for the full
+exchange.<a href="#section-4-1" class="pilcrow">¶</a></p>
+<div id="section-4-2">
+        <div class="alignLeft art-svg artwork" id="section-4-2.1">
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1" height="240" width="448" viewBox="0 0 448 240" class="diagram" text-anchor="middle" font-family="monospace" font-size="13px" stroke-linecap="round">
             <path d="M 8,32 L 8,64" fill="none" stroke="black"></path>
             <path d="M 40,64 L 40,224" fill="none" stroke="black"></path>
@@ -1407,7 +1416,7 @@ first can keep renewing access until the account holder intervenes.<a href="#sec
             <path d="M 8,64 L 80,64" fill="none" stroke="black"></path>
             <path d="M 368,64 L 440,64" fill="none" stroke="black"></path>
             <path d="M 40,96 L 64,96" fill="none" stroke="black"></path>
-            <path d="M 360,96 L 392,96" fill="none" stroke="black"></path>
+            <path d="M 312,96 L 392,96" fill="none" stroke="black"></path>
             <path d="M 48,112 L 64,112" fill="none" stroke="black"></path>
             <path d="M 344,112 L 400,112" fill="none" stroke="black"></path>
             <path d="M 40,144 L 64,144" fill="none" stroke="black"></path>
@@ -1415,7 +1424,7 @@ first can keep renewing access until the account holder intervenes.<a href="#sec
             <path d="M 48,160 L 64,160" fill="none" stroke="black"></path>
             <path d="M 208,160 L 400,160" fill="none" stroke="black"></path>
             <path d="M 40,192 L 64,192" fill="none" stroke="black"></path>
-            <path d="M 360,192 L 392,192" fill="none" stroke="black"></path>
+            <path d="M 312,192 L 392,192" fill="none" stroke="black"></path>
             <path d="M 48,208 L 64,208" fill="none" stroke="black"></path>
             <path d="M 136,208 L 400,208" fill="none" stroke="black"></path>
             <polygon class="arrowhead" points="400,192 388,186.4 388,197.6" fill="black" transform="rotate(0,392,192)"></polygon>
@@ -1428,9 +1437,11 @@ first can keep renewing access until the account holder intervenes.<a href="#sec
               <text x="44" y="52">Client</text>
               <text x="404" y="52">Origin</text>
               <text x="92" y="100">POST</text>
-              <text x="200" y="100">/v1/chat/completions,</text>
-              <text x="304" y="100">old</text>
-              <text x="336" y="100">key</text>
+              <text x="140" y="100">/infer</text>
+              <text x="188" y="100">with</text>
+              <text x="224" y="100">the</text>
+              <text x="256" y="100">old</text>
+              <text x="288" y="100">key</text>
               <text x="88" y="116">200</text>
               <text x="120" y="116">OK,</text>
               <text x="172" y="116">rotation</text>
@@ -1447,13 +1458,15 @@ first can keep renewing access until the account holder intervenes.<a href="#sec
               <text x="152" y="164">new</text>
               <text x="184" y="164">key</text>
               <text x="92" y="196">POST</text>
-              <text x="200" y="196">/v1/chat/completions,</text>
-              <text x="304" y="196">new</text>
-              <text x="336" y="196">key</text>
+              <text x="140" y="196">/infer</text>
+              <text x="188" y="196">with</text>
+              <text x="224" y="196">the</text>
+              <text x="256" y="196">new</text>
+              <text x="288" y="196">key</text>
               <text x="88" y="212">200</text>
               <text x="116" y="212">OK</text>
             </g>
-          </svg><a href="#section-4-1.1" class="pilcrow">¶</a>
+          </svg><a href="#section-4-2.1" class="pilcrow">¶</a>
 </div>
 </div>
 <div id="discovering-the-endpoint">
@@ -1461,19 +1474,39 @@ first can keep renewing access until the account holder intervenes.<a href="#sec
         <h3 id="name-discovering-the-endpoint">
 <a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-discovering-the-endpoint" class="section-name selfRef">Discovering the endpoint</a>
         </h3>
-<p id="section-4.1-1">An origin <span class="bcp14">MAY</span> advertise a rotation endpoint using the Link field
-(<span>[<a href="#RFC8288" class="cite xref">RFC8288</a>]</span>) with the relation type <code>api-key-rotation</code>. It <span class="bcp14">MAY</span>
-also send <code>API-Key-Expires</code>, a Structured Field Item of type Date
-(<span>[<a href="#RFC9651" class="cite xref">RFC9651</a>]</span>). Either field can appear on its own.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
-<p id="section-4.1-2">On an ordinary response the date applies to the key used for the
-request. Omitting it says nothing about how long the key will work.<a href="#section-4.1-2" class="pilcrow">¶</a></p>
-<p id="section-4.1-3">The client resolves the target against the request URI. It <span class="bcp14">MUST</span>
+<p id="section-4.1-1">In this example the script sends its key in <code>X-API-Key</code>.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-4.1-2">
+<pre>
+X-API-Key: abcd1234
+</pre><a href="#section-4.1-2" class="pilcrow">¶</a>
+</div>
+<p id="section-4.1-3">An origin <span class="bcp14">MAY</span> advertise a rotation endpoint using the Link field
+(<span>[<a href="#WEB-LINKING" class="cite xref">WEB-LINKING</a>]</span>) with the relation type <code>api-key-rotation</code>.<a href="#section-4.1-3" class="pilcrow">¶</a></p>
+<p id="section-4.1-4">For instance, the origin can advertise <code>/rotate</code> as follows.<a href="#section-4.1-4" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-4.1-5">
+<pre>
+Link: &lt;/rotate&gt;; rel="api-key-rotation"
+</pre><a href="#section-4.1-5" class="pilcrow">¶</a>
+</div>
+<p id="section-4.1-6">The origin <span class="bcp14">MAY</span> also send <code>API-Key-Expires</code>, a Structured Field
+Item of type Date (<span>[<a href="#STRUCTURED-HEADERS" class="cite xref">STRUCTURED-HEADERS</a>]</span>). Either field can appear
+on its own.<a href="#section-4.1-6" class="pilcrow">¶</a></p>
+<p id="section-4.1-7">For example, if the key expires on 15 December 2029 at 00:00 UTC,
+the origin can send the following field.<a href="#section-4.1-7" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-4.1-8">
+<pre>
+API-Key-Expires: @1891987200
+</pre><a href="#section-4.1-8" class="pilcrow">¶</a>
+</div>
+<p id="section-4.1-9">On an ordinary response the date applies to the key used for the
+request. Omitting it says nothing about how long the key will work.<a href="#section-4.1-9" class="pilcrow">¶</a></p>
+<p id="section-4.1-10">The client resolves the target against the request URI. It <span class="bcp14">MUST</span>
 only send the key to a same-origin HTTPS endpoint allowed by its
 own policy and <span class="bcp14">MUST NOT</span> follow redirects. For instance, a link
-cannot override a path configured when the client received the key.<a href="#section-4.1-3" class="pilcrow">¶</a></p>
-<p id="section-4.1-4">The origin <span class="bcp14">MUST</span> prevent reuse of key-specific fields for a different
-key, for instance with <code>Cache-Control: no-store</code> (<span>[<a href="#RFC9111" class="cite xref">RFC9111</a>]</span>).
-Even a private cache can serve more than one key.<a href="#section-4.1-4" class="pilcrow">¶</a></p>
+cannot override a path configured when the client received the key.<a href="#section-4.1-10" class="pilcrow">¶</a></p>
+<p id="section-4.1-11">The origin <span class="bcp14">MUST</span> prevent reuse of key-specific fields for a different
+key, for instance with <code>Cache-Control: no-store</code> (<span>[<a href="#HTTP-CACHE" class="cite xref">HTTP-CACHE</a>]</span>).
+Even a private cache can serve more than one key.<a href="#section-4.1-11" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="asking-for-a-replacement">
@@ -1484,26 +1517,54 @@ Even a private cache can serve more than one key.<a href="#section-4.1-4" class=
 <p id="section-4.2-1">The client decides when to rotate within the policy set by the
 origin. It sends a POST without content to the rotation endpoint.
 For this POST the client <span class="bcp14">MUST</span> present the current key in Authorization
-using the Bearer scheme. This applies
-even if the client uses <code>X-API-Key</code> for inference requests. In
-<a href="#example" class="auto internal xref">Appendix A</a> the script uses Bearer for both.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
+using the Bearer scheme.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.2-2">In this example the script uses Bearer to present the same key
+it sent in <code>X-API-Key</code>.<a href="#section-4.2-2" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-4.2-3">
+<pre>
+POST /rotate HTTP/1.1
+Host: origin.example
+Authorization: Bearer abcd1234
+Content-Length: 0
+</pre><a href="#section-4.2-3" class="pilcrow">¶</a>
+</div>
 <ul class="normal ulEmpty">
-<li class="normal ulEmpty" id="section-4.2-2.1">
-            <p id="section-4.2-2.1.1"><strong>Editor's note:</strong> Should we use Bearer or define a field for
+<li class="normal ulEmpty" id="section-4.2-4.1">
+            <p id="section-4.2-4.1.1"><strong>Editor's note:</strong> Should we use Bearer or define a field for
 the API key? Some keys do not fit the Bearer syntax. The origin
-might also require a management credential in Authorization.<a href="#section-4.2-2.1.1" class="pilcrow">¶</a></p>
+might also require a management credential in Authorization.<a href="#section-4.2-4.1.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-4.2-3">The origin <span class="bcp14">MUST</span> check that the key is current and eligible, consume
+<p id="section-4.2-5">The origin <span class="bcp14">MUST</span> check that the key is current and eligible, consume
 its rotation and enrollment permissions and issue one replacement
 in a single atomic operation. The replacement <span class="bcp14">MUST NOT</span> grant any
-additional permissions.<a href="#section-4.2-3" class="pilcrow">¶</a></p>
-<p id="section-4.2-4">On success the origin <span class="bcp14">MUST</span> return a 2xx response with
+additional permissions.<a href="#section-4.2-5" class="pilcrow">¶</a></p>
+<p id="section-4.2-6">On success the origin <span class="bcp14">MUST</span> return a 2xx response with
 <code>Content-Type: application/octet-stream</code>, <code>Cache-Control: no-store</code>
 and <code>API-Key-Expires</code>. The entire response body is the replacement
 key. It <span class="bcp14">MUST</span> fit both the API's existing credential format and the
 Bearer syntax. The origin <span class="bcp14">MUST</span> give the replacement a finite
-lifetime and report its expiry in this response.<a href="#section-4.2-4" class="pilcrow">¶</a></p>
+lifetime and report its expiry in this response.<a href="#section-4.2-6" class="pilcrow">¶</a></p>
+<p id="section-4.2-7">For example, the origin can return a replacement key that expires
+on 15 January 2030 at 00:00 UTC.<a href="#section-4.2-7" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-4.2-8">
+<pre>
+HTTP/1.1 200 OK
+Content-Type: application/octet-stream
+Content-Length: 8
+API-Key-Expires: @1894665600
+Cache-Control: no-store
+
+efgh5678
+</pre><a href="#section-4.2-8" class="pilcrow">¶</a>
+</div>
+<p id="section-4.2-9">In this example the script sends the following field on its next
+inference request.<a href="#section-4.2-9" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-4.2-10">
+<pre>
+X-API-Key: efgh5678
+</pre><a href="#section-4.2-10" class="pilcrow">¶</a>
+</div>
 </section>
 </div>
 <div id="states">
@@ -1543,22 +1604,41 @@ can still access the API. Overlap <span class="bcp14">MUST</span> end by the old
           </tbody>
         </table>
 <p id="section-4.3-3">The client <span class="bcp14">MAY</span> request immediate retirement with <code>API-Key-Retire</code>,
-a Structured Field Item of type Boolean (<span>[<a href="#RFC9651" class="cite xref">RFC9651</a>]</span>). If the value
-is true, the origin <span class="bcp14">MUST</span> retire the old key without overlap or
-reject the operation before making any change, for instance with
-409 (Conflict).
+a Structured Field Item of type Boolean (<span>[<a href="#STRUCTURED-HEADERS" class="cite xref">STRUCTURED-HEADERS</a>]</span>).<a href="#section-4.3-3" class="pilcrow">¶</a></p>
+<p id="section-4.3-4">For example, to skip overlap the script can add the following
+field to its POST.<a href="#section-4.3-4" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-4.3-5">
+<pre>
+API-Key-Retire: ?1
+</pre><a href="#section-4.3-5" class="pilcrow">¶</a>
+</div>
+<p id="section-4.3-6">If the value is true, the origin <span class="bcp14">MUST</span> retire the old key without
+overlap or reject the operation before making any change, for
+instance with 409 (Conflict).
 A false or absent value leaves overlap to the origin. A malformed
-value results in 400 (Bad Request).<a href="#section-4.3-3" class="pilcrow">¶</a></p>
-<p id="section-4.3-4">A missing or invalid key results in an error. This can be
-401 (Unauthorized) with a Bearer challenge (<span>[<a href="#RFC9110" class="cite xref">RFC9110</a>]</span>).
+value results in 400 (Bad Request).<a href="#section-4.3-6" class="pilcrow">¶</a></p>
+<p id="section-4.3-7">A missing or invalid key results in an error. This can be
+401 (Unauthorized) with a Bearer challenge (<span>[<a href="#HTTP" class="cite xref">HTTP</a>]</span>).
 The origin <span class="bcp14">MAY</span> distinguish expired and revoked keys using the
 problem types <code>https://example.org/api-key-expired</code> and
-<code>https://example.org/api-key-revoked</code> (<span>[<a href="#RFC9457" class="cite xref">RFC9457</a>]</span>). These URIs
-are placeholders pending registration.<a href="#section-4.3-4" class="pilcrow">¶</a></p>
-<p id="section-4.3-5">A valid key without rotation permission and a second rotation
+<code>https://example.org/api-key-revoked</code> (<span>[<a href="#PROBLEM-DETAILS" class="cite xref">PROBLEM-DETAILS</a>]</span>). These URIs
+are placeholders pending registration.<a href="#section-4.3-7" class="pilcrow">¶</a></p>
+<p id="section-4.3-8">For instance, if the script waits until the key expires, the
+origin can respond as follows.<a href="#section-4.3-8" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-4.3-9">
+<pre>
+HTTP/1.1 401 Unauthorized
+WWW-Authenticate: Bearer
+Content-Type: application/problem+json
+Content-Length: 46
+
+{"type":"https://example.org/api-key-expired"}
+</pre><a href="#section-4.3-9" class="pilcrow">¶</a>
+</div>
+<p id="section-4.3-10">A valid key without rotation permission and a second rotation
 during overlap both result in errors. For instance, the origin
 can return 403 (Forbidden) for the former and 409 (Conflict)
-for the latter.<a href="#section-4.3-5" class="pilcrow">¶</a></p>
+for the latter.<a href="#section-4.3-10" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="what-if-the-response-is-lost">
@@ -1653,6 +1733,18 @@ types for expired and revoked keys.<a href="#section-7-1" class="pilcrow">¶</a>
 <a href="#section-8.1" class="section-number selfRef">8.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
         </h3>
 <dl class="references">
+<dt id="HTTP">[HTTP]</dt>
+        <dd>
+<span class="refAuthor">Fielding, R., Ed.</span>, <span class="refAuthor">Nottingham, M., Ed.</span>, and <span class="refAuthor">J. Reschke, Ed.</span>, <span class="refTitle">"HTTP Semantics"</span>, <span class="seriesInfo">STD 97</span>, <span class="seriesInfo">RFC 9110</span>, <span class="seriesInfo">DOI 10.17487/RFC9110</span>, <time datetime="2022-06" class="refDate">June 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9110">https://www.rfc-editor.org/rfc/rfc9110</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="HTTP-CACHE">[HTTP-CACHE]</dt>
+        <dd>
+<span class="refAuthor">Fielding, R., Ed.</span>, <span class="refAuthor">Nottingham, M., Ed.</span>, and <span class="refAuthor">J. Reschke, Ed.</span>, <span class="refTitle">"HTTP Caching"</span>, <span class="seriesInfo">STD 98</span>, <span class="seriesInfo">RFC 9111</span>, <span class="seriesInfo">DOI 10.17487/RFC9111</span>, <time datetime="2022-06" class="refDate">June 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9111">https://www.rfc-editor.org/rfc/rfc9111</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="PROBLEM-DETAILS">[PROBLEM-DETAILS]</dt>
+        <dd>
+<span class="refAuthor">Nottingham, M.</span>, <span class="refAuthor">Wilde, E.</span>, and <span class="refAuthor">S. Dalal</span>, <span class="refTitle">"Problem Details for HTTP APIs"</span>, <span class="seriesInfo">RFC 9457</span>, <span class="seriesInfo">DOI 10.17487/RFC9457</span>, <time datetime="2023-07" class="refDate">July 2023</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9457">https://www.rfc-editor.org/rfc/rfc9457</a>&gt;</span>. </dd>
+<dd class="break"></dd>
 <dt id="RFC2119">[RFC2119]</dt>
         <dd>
 <span class="refAuthor">Bradner, S.</span>, <span class="refTitle">"Key words for use in RFCs to Indicate Requirement Levels"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 2119</span>, <span class="seriesInfo">DOI 10.17487/RFC2119</span>, <time datetime="1997-03" class="refDate">March 1997</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc2119">https://www.rfc-editor.org/rfc/rfc2119</a>&gt;</span>. </dd>
@@ -1661,25 +1753,13 @@ types for expired and revoked keys.<a href="#section-7-1" class="pilcrow">¶</a>
         <dd>
 <span class="refAuthor">Leiba, B.</span>, <span class="refTitle">"Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 8174</span>, <span class="seriesInfo">DOI 10.17487/RFC8174</span>, <time datetime="2017-05" class="refDate">May 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8174">https://www.rfc-editor.org/rfc/rfc8174</a>&gt;</span>. </dd>
 <dd class="break"></dd>
-<dt id="RFC8288">[RFC8288]</dt>
+<dt id="STRUCTURED-HEADERS">[STRUCTURED-HEADERS]</dt>
         <dd>
-<span class="refAuthor">Nottingham, M.</span>, <span class="refTitle">"Web Linking"</span>, <span class="seriesInfo">RFC 8288</span>, <span class="seriesInfo">DOI 10.17487/RFC8288</span>, <time datetime="2017-10" class="refDate">October 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8288">https://www.rfc-editor.org/rfc/rfc8288</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="RFC9110">[RFC9110]</dt>
-        <dd>
-<span class="refAuthor">Fielding, R., Ed.</span>, <span class="refAuthor">Nottingham, M., Ed.</span>, and <span class="refAuthor">J. Reschke, Ed.</span>, <span class="refTitle">"HTTP Semantics"</span>, <span class="seriesInfo">STD 97</span>, <span class="seriesInfo">RFC 9110</span>, <span class="seriesInfo">DOI 10.17487/RFC9110</span>, <time datetime="2022-06" class="refDate">June 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9110">https://www.rfc-editor.org/rfc/rfc9110</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="RFC9111">[RFC9111]</dt>
-        <dd>
-<span class="refAuthor">Fielding, R., Ed.</span>, <span class="refAuthor">Nottingham, M., Ed.</span>, and <span class="refAuthor">J. Reschke, Ed.</span>, <span class="refTitle">"HTTP Caching"</span>, <span class="seriesInfo">STD 98</span>, <span class="seriesInfo">RFC 9111</span>, <span class="seriesInfo">DOI 10.17487/RFC9111</span>, <time datetime="2022-06" class="refDate">June 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9111">https://www.rfc-editor.org/rfc/rfc9111</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="RFC9457">[RFC9457]</dt>
-        <dd>
-<span class="refAuthor">Nottingham, M.</span>, <span class="refAuthor">Wilde, E.</span>, and <span class="refAuthor">S. Dalal</span>, <span class="refTitle">"Problem Details for HTTP APIs"</span>, <span class="seriesInfo">RFC 9457</span>, <span class="seriesInfo">DOI 10.17487/RFC9457</span>, <time datetime="2023-07" class="refDate">July 2023</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9457">https://www.rfc-editor.org/rfc/rfc9457</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="RFC9651">[RFC9651]</dt>
-      <dd>
 <span class="refAuthor">Nottingham, M.</span> and <span class="refAuthor">P. Kamp</span>, <span class="refTitle">"Structured Field Values for HTTP"</span>, <span class="seriesInfo">RFC 9651</span>, <span class="seriesInfo">DOI 10.17487/RFC9651</span>, <time datetime="2024-09" class="refDate">September 2024</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9651">https://www.rfc-editor.org/rfc/rfc9651</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="WEB-LINKING">[WEB-LINKING]</dt>
+      <dd>
+<span class="refAuthor">Nottingham, M.</span>, <span class="refTitle">"Web Linking"</span>, <span class="seriesInfo">RFC 8288</span>, <span class="seriesInfo">DOI 10.17487/RFC8288</span>, <time datetime="2017-10" class="refDate">October 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8288">https://www.rfc-editor.org/rfc/rfc8288</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 </dl>
 </section>
@@ -1724,20 +1804,18 @@ types for expired and revoked keys.<a href="#section-7-1" class="pilcrow">¶</a>
       <h2 id="name-example-of-api-key-rotation">
 <a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-example-of-api-key-rotation" class="section-name selfRef">Example of API Key Rotation</a>
       </h2>
-<p id="appendix-A-1">The script makes a Chat Completions request over HTTPS. The path
-and model name depend on the provider. In this example the origin
-also supports rotation. We omit the inference response bodies.
-The JSON request bodies use LF for line breaks.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
+<p id="appendix-A-1">The script makes an inference request over HTTPS using <code>X-API-Key</code>.
+The origin advertises rotation in its response. We omit the
+inference response bodies.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
 <div class="lang-http sourcecode" id="appendix-A-2">
 <pre>
-POST /v1/chat/completions HTTP/1.1
+POST /infer HTTP/1.1
 Host: origin.example
-Authorization: Bearer abcd1234
+X-API-Key: abcd1234
 Content-Type: application/json
-Content-Length: 82
+Content-Length: 27
 
-{"model":"gpt-4.1-mini",
- "messages":[{"role":"user","content":"What is 2 + 2?"}]}
+{"prompt":"What is 2 + 2?"}
 </pre><a href="#appendix-A-2" class="pilcrow">¶</a>
 </div>
 <div class="lang-http sourcecode" id="appendix-A-3">
@@ -1750,8 +1828,9 @@ API-Key-Expires: @1891987200
 Content-Type: application/json
 </pre><a href="#appendix-A-3" class="pilcrow">¶</a>
 </div>
-<p id="appendix-A-4">The key expires on 15 December. The script asks for a replacement
-and immediate retirement of the old key.<a href="#appendix-A-4" class="pilcrow">¶</a></p>
+<p id="appendix-A-4">The key expires on 15 December. The script presents the same
+key in Authorization to ask for a replacement and immediate
+retirement of the old key.<a href="#appendix-A-4" class="pilcrow">¶</a></p>
 <div class="lang-http sourcecode" id="appendix-A-5">
 <pre>
 POST /rotate HTTP/1.1
@@ -1778,14 +1857,13 @@ key expires on 15 January. The script uses it for the next
 inference request.<a href="#appendix-A-7" class="pilcrow">¶</a></p>
 <div class="lang-http sourcecode" id="appendix-A-8">
 <pre>
-POST /v1/chat/completions HTTP/1.1
+POST /infer HTTP/1.1
 Host: origin.example
-Authorization: Bearer efgh5678
+X-API-Key: efgh5678
 Content-Type: application/json
-Content-Length: 82
+Content-Length: 27
 
-{"model":"gpt-4.1-mini",
- "messages":[{"role":"user","content":"What is 2 + 3?"}]}
+{"prompt":"What is 2 + 3?"}
 </pre><a href="#appendix-A-8" class="pilcrow">¶</a>
 </div>
 <div class="lang-http sourcecode" id="appendix-A-9">

@@ -1149,7 +1149,7 @@ requests with its own private key. The origin retires the API key.<a href="#sect
             <p id="section-toc.1-1.1.1" class="keepWithNext"><a href="#section-1" class="auto internal xref">1</a>.  <a href="#name-introduction" class="internal xref">Introduction</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2">
-            <p id="section-toc.1-1.2.1" class="keepWithNext"><a href="#section-2" class="auto internal xref">2</a>.  <a href="#name-relationship-to-api-key-rot" class="internal xref">Relationship to API Key Rotation</a></p>
+            <p id="section-toc.1-1.2.1" class="keepWithNext"><a href="#section-2" class="auto internal xref">2</a>.  <a href="#name-terminology" class="internal xref">Terminology</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3">
             <p id="section-toc.1-1.3.1"><a href="#section-3" class="auto internal xref">3</a>.  <a href="#name-who-controls-the-signing-ke" class="internal xref">Who controls the signing keys?</a></p>
@@ -1218,24 +1218,36 @@ requests with its own private key. The origin retires the API key.<a href="#sect
 <a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
       </h2>
 <p id="section-1-1">Consider a script that makes inference requests to three different
-providers. Each gets a copy of its API key on every request.
-With SSH, the script can use a keystore to sign without ever
-sending its private key to the server.<a href="#section-1-1" class="pilcrow">¶</a></p>
-<p id="section-1-2">The script can do the same over HTTP (<span>[<a href="#RFC9421" class="cite xref">RFC9421</a>]</span>). Signature-Agent
-(<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-webbotauth-httpsig-protocol-01#section-5.2.1" class="relref">Section 5.2.1</a> of [<a href="#SIGNATURE-AGENT" class="cite xref">SIGNATURE-AGENT</a>]</span>) tells each provider where to find
-the public keys. Each provider decides what the script can access
-without involving a separate authorization server.<a href="#section-1-2" class="pilcrow">¶</a></p>
-<p id="section-1-3">Verifying the signature tells the origin which key signed the request.
-It does not tell the origin which models the script can use.<a href="#section-1-3" class="pilcrow">¶</a></p>
-<p id="section-1-4">The origin already has that information for the API key. We describe
+providers. Each gets a copy of its API key on every request.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">For instance, the script can use the same Chat Completions request
+format with OpenAI (<span>[<a href="#OPENAI" class="cite xref">OPENAI</a>]</span>), Anthropic (<span>[<a href="#ANTHROPIC" class="cite xref">ANTHROPIC</a>]</span>), Gemini
+(<span>[<a href="#GEMINI" class="cite xref">GEMINI</a>]</span>), OpenRouter (<span>[<a href="#OPENROUTER" class="cite xref">OPENROUTER</a>]</span>) and Cloudflare AI Gateway
+(<span>[<a href="#AI-GATEWAY" class="cite xref">AI-GATEWAY</a>]</span>).<a href="#section-1-2" class="pilcrow">¶</a></p>
+<ul class="normal ulEmpty">
+<li class="normal ulEmpty" id="section-1-3.1">
+          <p id="section-1-3.1.1"><strong>Editor's note:</strong> We could move these links to a section on
+use cases.<a href="#section-1-3.1.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-1-4">With SSH, the script can use a keystore to sign without ever
+sending its private key to the server.<a href="#section-1-4" class="pilcrow">¶</a></p>
+<p id="section-1-5">The script can do the same with HTTP Message Signatures
+(<span>[<a href="#HTTP-MESSAGE-SIGNATURES" class="cite xref">HTTP-MESSAGE-SIGNATURES</a>]</span>).
+The <code>Signature-Agent</code> header (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-webbotauth-httpsig-protocol-01#section-5.2.1" class="relref">Section 5.2.1</a> of [<a href="#SIGNATURE-AGENT" class="cite xref">SIGNATURE-AGENT</a>]</span>)
+tells providers where to find the holder's public keys. Each
+provider decides what the script can access without involving a
+separate authorization server.<a href="#section-1-5" class="pilcrow">¶</a></p>
+<p id="section-1-6">Verifying the signature tells the origin which key signed the request.
+It does not tell the origin which models the script can use.<a href="#section-1-6" class="pilcrow">¶</a></p>
+<p id="section-1-7">The origin already has that information for the API key. We describe
 how to associate those permissions with a Signature-Agent URL. We
-call this enrollment.<a href="#section-1-4" class="pilcrow">¶</a></p>
+call this enrollment.<a href="#section-1-7" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="relationship-to-api-key-rotation">
+<div id="terms">
 <section id="section-2">
-      <h2 id="name-relationship-to-api-key-rot">
-<a href="#section-2" class="section-number selfRef">2. </a><a href="#name-relationship-to-api-key-rot" class="section-name selfRef">Relationship to API Key Rotation</a>
+      <h2 id="name-terminology">
+<a href="#section-2" class="section-number selfRef">2. </a><a href="#name-terminology" class="section-name selfRef">Terminology</a>
       </h2>
 <p id="section-2-1">The key words "<span class="bcp14">MUST</span>", "<span class="bcp14">MUST NOT</span>", "<span class="bcp14">REQUIRED</span>", "<span class="bcp14">SHALL</span>", "<span class="bcp14">SHALL NOT</span>", "<span class="bcp14">SHOULD</span>", "<span class="bcp14">SHOULD NOT</span>", "<span class="bcp14">RECOMMENDED</span>", "<span class="bcp14">NOT RECOMMENDED</span>",
 "<span class="bcp14">MAY</span>", and "<span class="bcp14">OPTIONAL</span>" in this document are to be interpreted as
@@ -1291,7 +1303,7 @@ expires? It should find out before the next inference request fails.<a href="#se
 <p id="section-3.2-1">If the API key alone authorizes enrollment, an attacker with a
 copy can register their own URL first. Their signature proves
 they hold the private key. It says nothing about who was given
-the API key.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
+the API key and who is in control of it now.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
 <p id="section-3.2-2">The origin <span class="bcp14">MUST</span> obtain independent account-holder approval of the
 URL unless the account holder explicitly allows enrollment with
 the API key alone. In either case the origin <span class="bcp14">SHOULD</span> notify
@@ -1309,20 +1321,42 @@ in that chain.<a href="#section-3.2-3" class="pilcrow">¶</a></p>
       <h2 id="name-enrollment">
 <a href="#section-4" class="section-number selfRef">4. </a><a href="#name-enrollment" class="section-name selfRef">Enrollment</a>
       </h2>
-<p id="section-4-1">The client publishes its keys at <code>https://client.example/keys.json</code>
+<p id="section-4-1">The client publishes its public keys in a directory
 (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-webbotauth-httpsig-protocol-01#section-5.5.1" class="relref">Section 5.5.1</a> of [<a href="#SIGNATURE-AGENT" class="cite xref">SIGNATURE-AGENT</a>]</span>). The origin can also host the
 directory and supply its URL during account setup.<a href="#section-4-1" class="pilcrow">¶</a></p>
-<p id="section-4-2">The origin advertises a separate endpoint using the link relation
-<code>api-key-enrollment</code> (<span>[<a href="#RFC8288" class="cite xref">RFC8288</a>]</span>). The client <span class="bcp14">MUST</span> apply the endpoint
-policy in <span>[<a href="#ROTATION" class="cite xref">ROTATION</a>]</span>, including the prohibition on redirects.<a href="#section-4-2" class="pilcrow">¶</a></p>
-<p id="section-4-3">Each signed request <span class="bcp14">MUST</span> carry one Ed25519 signature labeled <code>sig</code>
-(<span>[<a href="#RFC9421" class="cite xref">RFC9421</a>]</span>) and one Signature-Agent member with the same label.
+<p id="section-4-2">For example, the script can publish the following key at
+<code>https://client.example/keys.json</code>.<a href="#section-4-2" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-4-3">
+<pre>
+{"keys":[{
+  "kty":"OKP",
+  "crv":"Ed25519",
+  "x":"Z9r4jz5P1aofS5cS4wvy6l70dRIzYgeMsHJZ_x-DDtg"
+}]}
+</pre><a href="#section-4-3" class="pilcrow">¶</a>
+</div>
+<p id="section-4-4">The origin advertises a separate endpoint using the link relation
+<code>api-key-enrollment</code> (<span>[<a href="#WEB-LINKING" class="cite xref">WEB-LINKING</a>]</span>).<a href="#section-4-4" class="pilcrow">¶</a></p>
+<p id="section-4-5">For instance, the origin can advertise <code>/enroll</code> as follows.<a href="#section-4-5" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-4-6">
+<pre>
+Link: &lt;/enroll&gt;; rel="api-key-enrollment"
+</pre><a href="#section-4-6" class="pilcrow">¶</a>
+</div>
+<p id="section-4-7">The client <span class="bcp14">MUST</span> apply the endpoint policy in <span>[<a href="#ROTATION" class="cite xref">ROTATION</a>]</span>,
+including the prohibition on redirects.<a href="#section-4-7" class="pilcrow">¶</a></p>
+<p id="section-4-8">Each signed request <span class="bcp14">MUST</span> carry one Ed25519 signature labeled <code>sig</code>
+(<span>[<a href="#HTTP-MESSAGE-SIGNATURES" class="cite xref">HTTP-MESSAGE-SIGNATURES</a>]</span>) and one Signature-Agent member
+with the same label.
 The signature parameters <span class="bcp14">MUST</span> be <code>created</code>, <code>expires</code> and <code>keyid</code>,
 plus <code>nonce</code> when requested. The <code>keyid</code> is the base64url encoded
-SHA-256 JWK thumbprint (<span>[<a href="#RFC7638" class="cite xref">RFC7638</a>]</span>) without padding.
-See <a href="#example" class="auto internal xref">Appendix A</a>.<a href="#section-4-3" class="pilcrow">¶</a></p>
-<div id="section-4-4">
-        <div class="alignLeft art-svg artwork" id="section-4-4.1">
+SHA-256 JWK thumbprint (<span>[<a href="#JWK-THUMBPRINT" class="cite xref">JWK-THUMBPRINT</a>]</span>) without padding.<a href="#section-4-8" class="pilcrow">¶</a></p>
+<p id="section-4-9">The following example shows how the script enrolls its directory
+and signs its next request. See <a href="#example" class="auto internal xref">Appendix A</a> for the full exchange.
+In the examples, a backslash at the end of a line and the
+following line break are for display only.<a href="#section-4-9" class="pilcrow">¶</a></p>
+<div id="section-4-10">
+        <div class="alignLeft art-svg artwork" id="section-4-10.1">
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1" height="272" width="448" viewBox="0 0 448 272" class="diagram" text-anchor="middle" font-family="monospace" font-size="13px" stroke-linecap="round">
             <path d="M 8,32 L 8,64" fill="none" stroke="black"></path>
             <path d="M 40,64 L 40,256" fill="none" stroke="black"></path>
@@ -1343,7 +1377,7 @@ See <a href="#example" class="auto internal xref">Appendix A</a>.<a href="#secti
             <path d="M 48,192 L 64,192" fill="none" stroke="black"></path>
             <path d="M 112,192 L 400,192" fill="none" stroke="black"></path>
             <path d="M 40,224 L 64,224" fill="none" stroke="black"></path>
-            <path d="M 344,224 L 392,224" fill="none" stroke="black"></path>
+            <path d="M 232,224 L 392,224" fill="none" stroke="black"></path>
             <path d="M 48,240 L 64,240" fill="none" stroke="black"></path>
             <path d="M 136,240 L 400,240" fill="none" stroke="black"></path>
             <polygon class="arrowhead" points="400,224 388,218.4 388,229.6" fill="black" transform="rotate(0,392,224)"></polygon>
@@ -1374,11 +1408,11 @@ See <a href="#example" class="auto internal xref">Appendix A</a>.<a href="#secti
               <text x="88" y="196">2xx</text>
               <text x="100" y="228">Signed</text>
               <text x="148" y="228">POST</text>
-              <text x="252" y="228">/v1/chat/completions</text>
+              <text x="196" y="228">/infer</text>
               <text x="88" y="244">200</text>
               <text x="116" y="244">OK</text>
             </g>
-          </svg><a href="#section-4-4.1" class="pilcrow">¶</a>
+          </svg><a href="#section-4-10.1" class="pilcrow">¶</a>
 </div>
 </div>
 <div id="obtaining-a-nonce">
@@ -1386,36 +1420,59 @@ See <a href="#example" class="auto internal xref">Appendix A</a>.<a href="#secti
         <h3 id="name-obtaining-a-nonce">
 <a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-obtaining-a-nonce" class="section-name selfRef">Obtaining a nonce</a>
         </h3>
-<p id="section-4.1-1">The client sends an empty POST with its API key as in <span>[<a href="#ROTATION" class="cite xref">ROTATION</a>]</span>
-and the directory URL in the <code>sig</code> member of Signature-Agent.
-This request changes no permissions.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
-<p id="section-4.1-2">A missing or invalid key results in the Bearer challenge defined
+<p id="section-4.1-1">The client sends an empty POST with its API key in Authorization
+using the Bearer scheme (<span>[<a href="#ROTATION" class="cite xref">ROTATION</a>]</span>) and the directory URL in
+the <code>sig</code> member of Signature-Agent. This request changes no
+permissions.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+<p id="section-4.1-2">For example, the script can ask to enroll its directory as follows.<a href="#section-4.1-2" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-4.1-3">
+<pre>
+POST /enroll HTTP/1.1
+Host: origin.example
+Authorization: Bearer abcd1234
+Content-Length: 0
+Signature-Agent: sig="https://client.example/keys.json"
+</pre><a href="#section-4.1-3" class="pilcrow">¶</a>
+</div>
+<p id="section-4.1-4">A missing or invalid key results in the Bearer challenge defined
 in <span>[<a href="#ROTATION" class="cite xref">ROTATION</a>]</span>. Pending approval, the origin returns 403 (Forbidden)
-without Accept-Signature.<a href="#section-4.1-2" class="pilcrow">¶</a></p>
-<p id="section-4.1-3">For an eligible key with the required approval, the origin <span class="bcp14">MUST</span>
+without Accept-Signature.<a href="#section-4.1-4" class="pilcrow">¶</a></p>
+<p id="section-4.1-5">For an eligible key with the required approval, the origin <span class="bcp14">MUST</span>
 return a 4xx response with <code>Cache-Control: no-store</code> and
-Accept-Signature (<span><a href="https://rfc-editor.org/rfc/rfc9421#section-5" class="relref">Section 5</a> of [<a href="#RFC9421" class="cite xref">RFC9421</a>]</span>). A 401 response also
-requires WWW-Authenticate (<span><a href="https://rfc-editor.org/rfc/rfc9110#section-15.5.2" class="relref">Section 15.5.2</a> of [<a href="#RFC9110" class="cite xref">RFC9110</a>]</span>).
-The requested signature covers the following components in order.<a href="#section-4.1-3" class="pilcrow">¶</a></p>
+Accept-Signature (<span><a href="https://rfc-editor.org/rfc/rfc9421#section-5" class="relref">Section 5</a> of [<a href="#HTTP-MESSAGE-SIGNATURES" class="cite xref">HTTP-MESSAGE-SIGNATURES</a>]</span>). A 401
+response also requires WWW-Authenticate (<span><a href="https://rfc-editor.org/rfc/rfc9110#section-15.5.2" class="relref">Section 15.5.2</a> of [<a href="#HTTP" class="cite xref">HTTP</a>]</span>).
+The requested signature covers the following components in order.<a href="#section-4.1-5" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-4.1-4.1">
-            <p id="section-4.1-4.1.1"><code>@method</code><a href="#section-4.1-4.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-4.1-6.1">
+            <p id="section-4.1-6.1.1"><code>@method</code> as defined in <span><a href="https://rfc-editor.org/rfc/rfc9421#section-2.2.1" class="relref">Section 2.2.1</a> of [<a href="#HTTP-MESSAGE-SIGNATURES" class="cite xref">HTTP-MESSAGE-SIGNATURES</a>]</span><a href="#section-4.1-6.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-4.1-4.2">
-            <p id="section-4.1-4.2.1"><code>@target-uri</code><a href="#section-4.1-4.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-4.1-6.2">
+            <p id="section-4.1-6.2.1"><code>@target-uri</code> as defined in <span><a href="https://rfc-editor.org/rfc/rfc9421#section-2.2.2" class="relref">Section 2.2.2</a> of [<a href="#HTTP-MESSAGE-SIGNATURES" class="cite xref">HTTP-MESSAGE-SIGNATURES</a>]</span><a href="#section-4.1-6.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-4.1-4.3">
-            <p id="section-4.1-4.3.1"><code>authorization</code><a href="#section-4.1-4.3.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-4.1-6.3">
+            <p id="section-4.1-6.3.1"><code>authorization</code> as defined in <span><a href="https://rfc-editor.org/rfc/rfc9110#section-11.6.2" class="relref">Section 11.6.2</a> of [<a href="#HTTP" class="cite xref">HTTP</a>]</span><a href="#section-4.1-6.3.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-4.1-4.4">
-            <p id="section-4.1-4.4.1">The <code>sig</code> member of <code>signature-agent</code>, selected with the <code>key</code>
-component parameter.<a href="#section-4.1-4.4.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-4.1-6.4">
+            <p id="section-4.1-6.4.1">One value within <code>signature-agent</code>, as defined in <span>[<a href="#SIGNATURE-AGENT" class="cite xref">SIGNATURE-AGENT</a>]</span>,
+selected with the <code>key</code> component parameter.<a href="#section-4.1-6.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-4.1-5">The origin requests <code>created</code> and <code>expires</code> and supplies an
+<p id="section-4.1-7">The origin requests <code>created</code> and <code>expires</code> and supplies an
 unpredictable, short-lived <code>nonce</code>. It <span class="bcp14">MUST</span> bind the nonce to the
 API key, endpoint and exact directory URL. The client <span class="bcp14">MUST NOT</span>
-sign in response to a challenge that does not match this profile.<a href="#section-4.1-5" class="pilcrow">¶</a></p>
+sign in response to a challenge that does not match this profile.<a href="#section-4.1-7" class="pilcrow">¶</a></p>
+<p id="section-4.1-8">In this example the origin uses a 403 response to ask the script
+to sign its next POST.<a href="#section-4.1-8" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-4.1-9">
+<pre>
+HTTP/1.1 403 Forbidden
+Cache-Control: no-store
+Content-Length: 0
+Accept-Signature: sig=("@method" "@target-uri" "authorization"\
+ "signature-agent";key="sig");created;expires;\
+nonce="TRK93_IrrwP_CNU3U_eNjMb_LVzA0FtJ"
+</pre><a href="#section-4.1-9" class="pilcrow">¶</a>
+</div>
 </section>
 </div>
 <div id="registering-a-url">
@@ -1426,27 +1483,47 @@ sign in response to a challenge that does not match this profile.<a href="#secti
 <p id="section-4.2-1">The client repeats the empty POST once with the requested signature.
 Covering Authorization binds the signature to the API key whose
 permissions the client wants to associate with the URL.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
-<p id="section-4.2-2">The origin <span class="bcp14">MUST</span> check the key, permission, challenge binding,
+<p id="section-4.2-2">In this example the script adds the following two fields to its
+POST. The <code>nonce</code> comes from Accept-Signature and the <code>keyid</code>
+identifies the key in the directory.<a href="#section-4.2-2" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-4.2-3">
+<pre>
+Signature-Input: sig=("@method" "@target-uri" "authorization"\
+ "signature-agent";key="sig");created=1890734402;\
+expires=1890734462;nonce="TRK93_IrrwP_CNU3U_eNjMb_LVzA0FtJ";\
+keyid="_0bwKGT7QgbwV-I28yE3uaWotFNvz5AoXH4L3FoSLPM"
+Signature: sig=:5bUAJ3/AVPA6JkmrqTp98Pp2EIvB5DwGFw0PH74xKw43VNG2M2\
+An6Oey5OkoWCI51noyw+VuXLa5r1yI29GVDg==:
+</pre><a href="#section-4.2-3" class="pilcrow">¶</a>
+</div>
+<p id="section-4.2-4">The origin <span class="bcp14">MUST</span> check the key, permission, challenge binding,
 times and coverage. It <span class="bcp14">MUST</span> verify the signature with the key
 whose thumbprint matches <code>keyid</code> in the directory at the signed
 URL. It <span class="bcp14">MUST</span> reject stale or reused nonces, multiple URLs or
 signatures and any request that fails these checks. A failed
-check leaves the API key unchanged.<a href="#section-4.2-2" class="pilcrow">¶</a></p>
-<p id="section-4.2-3">Two API keys for the same account can grant different permissions.
+check leaves the API key unchanged.<a href="#section-4.2-4" class="pilcrow">¶</a></p>
+<p id="section-4.2-5">Two API keys for the same account can grant different permissions.
 The origin therefore allows only one active association per URL.
 If the URL is already registered, the origin returns 409 (Conflict)
-and leaves the existing permissions unchanged.<a href="#section-4.2-3" class="pilcrow">¶</a></p>
-<p id="section-4.2-4">The origin <span class="bcp14">MUST</span> atomically check that the URL is available, recheck
+and leaves the existing permissions unchanged.<a href="#section-4.2-5" class="pilcrow">¶</a></p>
+<p id="section-4.2-6">The origin <span class="bcp14">MUST</span> atomically check that the URL is available, recheck
 approval, consume the current key and unused nonce and associate
-the URL with at most the permissions of the API key.<a href="#section-4.2-4" class="pilcrow">¶</a></p>
-<p id="section-4.2-5">The origin <span class="bcp14">MUST</span> include <code>Cache-Control: no-store</code> on a successful
+the URL with at most the permissions of the API key.<a href="#section-4.2-6" class="pilcrow">¶</a></p>
+<p id="section-4.2-7">The origin <span class="bcp14">MUST</span> include <code>Cache-Control: no-store</code> on a successful
 (2xx) response. A client receiving 202 (Accepted) <span class="bcp14">MUST NOT</span> assume
-enrollment has completed (<span><a href="https://rfc-editor.org/rfc/rfc9110#section-15.3.3" class="relref">Section 15.3.3</a> of [<a href="#RFC9110" class="cite xref">RFC9110</a>]</span>).<a href="#section-4.2-5" class="pilcrow">¶</a></p>
-<p id="section-4.2-6">The retirement rules in <span>[<a href="#ROTATION" class="cite xref">ROTATION</a>]</span> apply. Until retirement the
+enrollment has completed (<span><a href="https://rfc-editor.org/rfc/rfc9110#section-15.3.3" class="relref">Section 15.3.3</a> of [<a href="#HTTP" class="cite xref">HTTP</a>]</span>).<a href="#section-4.2-7" class="pilcrow">¶</a></p>
+<p id="section-4.2-8">In this example the origin has registered the URL.<a href="#section-4.2-8" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-4.2-9">
+<pre>
+HTTP/1.1 204 No Content
+Cache-Control: no-store
+</pre><a href="#section-4.2-9" class="pilcrow">¶</a>
+</div>
+<p id="section-4.2-10">The retirement rules in <span>[<a href="#ROTATION" class="cite xref">ROTATION</a>]</span> apply. Until retirement the
 old key can still access the API. It cannot rotate or enroll again.
 To skip overlap the client sends <code>API-Key-Retire: ?1</code> on both POSTs.
 If present, the origin <span class="bcp14">MUST</span> bind the value to the nonce and require
-coverage of <code>api-key-retire</code> as the last component.<a href="#section-4.2-6" class="pilcrow">¶</a></p>
+coverage of <code>api-key-retire</code> as the last component.<a href="#section-4.2-10" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="using-the-registered-url">
@@ -1458,20 +1535,42 @@ coverage of <code>api-key-retire</code> as the last component.<a href="#section-
 For access to this account the origin <span class="bcp14">MUST</span> require coverage of the
 Signature-Agent member, <code>@method</code> and <code>@target-uri</code>.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
 <p id="section-4.3-2">For requests with content the client also covers Content-Digest
-(<span>[<a href="#RFC9530" class="cite xref">RFC9530</a>]</span>) and the origin verifies it. Otherwise, someone could
+(<span>[<a href="#DIGEST-FIELDS" class="cite xref">DIGEST-FIELDS</a>]</span>) and the origin verifies it. Otherwise, someone could
 change the model or the prompt without invalidating the signature.
 The origin requires coverage of any other field that changes the
 authorized operation.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
-<p id="section-4.3-3">The origin <span class="bcp14">MUST</span> verify the signature against the registered
+<p id="section-4.3-3">For example, the script signs Content-Type and Content-Digest
+along with the method, target URI and directory URL for its next
+inference request.<a href="#section-4.3-3" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-4.3-4">
+<pre>
+POST /infer HTTP/1.1
+Host: origin.example
+Signature-Agent: sig="https://client.example/keys.json"
+Content-Type: application/json
+Content-Length: 27
+Content-Digest: sha-256=:\
+eDozxW2RRVYHMr5J+68kAqrwZMtj8m54DJYOSU3Zzs4=:
+Signature-Input: sig=("@method" "@target-uri" "signature-agent";\
+key="sig" "content-type" "content-digest");created=1890734403;\
+expires=1890734463;\
+keyid="_0bwKGT7QgbwV-I28yE3uaWotFNvz5AoXH4L3FoSLPM"
+Signature: sig=:oMJ3GSx8meuLChkT9/CuNyJJu1x9fks7GGNQLBOx1b7/1I/rnQ\
+nJRtJ7X1hqw6+OPsdk0EtUuZdKKOfZPAf0Aw==:
+
+{"prompt":"What is 2 + 3?"}
+</pre><a href="#section-4.3-4" class="pilcrow">¶</a>
+</div>
+<p id="section-4.3-5">The origin <span class="bcp14">MUST</span> verify the signature against the registered
 directory, check its validity period and ensure the association
 is active and unexpired. It <span class="bcp14">MUST</span> prevent caches from serving the
-response to another client, for instance with <code>Cache-Control: no-store</code>.<a href="#section-4.3-3" class="pilcrow">¶</a></p>
-<p id="section-4.3-4">For operations that must run only once, the origin consumes a
+response to another client, for instance with <code>Cache-Control: no-store</code>.<a href="#section-4.3-5" class="pilcrow">¶</a></p>
+<p id="section-4.3-6">For operations that must run only once, the origin consumes a
 fresh nonce atomically with the operation.
-A signature can otherwise be replayed until it expires.<a href="#section-4.3-4" class="pilcrow">¶</a></p>
-<p id="section-4.3-5">If the enrollment response is lost, the client still has its private
+A signature can otherwise be replayed until it expires.<a href="#section-4.3-6" class="pilcrow">¶</a></p>
+<p id="section-4.3-7">If the enrollment response is lost, the client still has its private
 key. It can sign its next inference request. If that fails, the
-account holder can check which URL the origin registered.<a href="#section-4.3-5" class="pilcrow">¶</a></p>
+account holder can check which URL the origin registered.<a href="#section-4.3-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1523,41 +1622,41 @@ requests from the same client.<a href="#section-6-1" class="pilcrow">¶</a></p>
 <a href="#section-8.1" class="section-number selfRef">8.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
         </h3>
 <dl class="references">
+<dt id="DIGEST-FIELDS">[DIGEST-FIELDS]</dt>
+        <dd>
+<span class="refAuthor">Polli, R.</span> and <span class="refAuthor">L. Pardue</span>, <span class="refTitle">"Digest Fields"</span>, <span class="seriesInfo">RFC 9530</span>, <span class="seriesInfo">DOI 10.17487/RFC9530</span>, <time datetime="2024-02" class="refDate">February 2024</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9530">https://www.rfc-editor.org/rfc/rfc9530</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="HTTP">[HTTP]</dt>
+        <dd>
+<span class="refAuthor">Fielding, R., Ed.</span>, <span class="refAuthor">Nottingham, M., Ed.</span>, and <span class="refAuthor">J. Reschke, Ed.</span>, <span class="refTitle">"HTTP Semantics"</span>, <span class="seriesInfo">STD 97</span>, <span class="seriesInfo">RFC 9110</span>, <span class="seriesInfo">DOI 10.17487/RFC9110</span>, <time datetime="2022-06" class="refDate">June 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9110">https://www.rfc-editor.org/rfc/rfc9110</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="HTTP-MESSAGE-SIGNATURES">[HTTP-MESSAGE-SIGNATURES]</dt>
+        <dd>
+<span class="refAuthor">Backman, A., Ed.</span>, <span class="refAuthor">Richer, J., Ed.</span>, and <span class="refAuthor">M. Sporny</span>, <span class="refTitle">"HTTP Message Signatures"</span>, <span class="seriesInfo">RFC 9421</span>, <span class="seriesInfo">DOI 10.17487/RFC9421</span>, <time datetime="2024-02" class="refDate">February 2024</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9421">https://www.rfc-editor.org/rfc/rfc9421</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="JWK-THUMBPRINT">[JWK-THUMBPRINT]</dt>
+        <dd>
+<span class="refAuthor">Jones, M.</span> and <span class="refAuthor">N. Sakimura</span>, <span class="refTitle">"JSON Web Key (JWK) Thumbprint"</span>, <span class="seriesInfo">RFC 7638</span>, <span class="seriesInfo">DOI 10.17487/RFC7638</span>, <time datetime="2015-09" class="refDate">September 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7638">https://www.rfc-editor.org/rfc/rfc7638</a>&gt;</span>. </dd>
+<dd class="break"></dd>
 <dt id="RFC2119">[RFC2119]</dt>
         <dd>
 <span class="refAuthor">Bradner, S.</span>, <span class="refTitle">"Key words for use in RFCs to Indicate Requirement Levels"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 2119</span>, <span class="seriesInfo">DOI 10.17487/RFC2119</span>, <time datetime="1997-03" class="refDate">March 1997</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc2119">https://www.rfc-editor.org/rfc/rfc2119</a>&gt;</span>. </dd>
 <dd class="break"></dd>
-<dt id="RFC7638">[RFC7638]</dt>
-        <dd>
-<span class="refAuthor">Jones, M.</span> and <span class="refAuthor">N. Sakimura</span>, <span class="refTitle">"JSON Web Key (JWK) Thumbprint"</span>, <span class="seriesInfo">RFC 7638</span>, <span class="seriesInfo">DOI 10.17487/RFC7638</span>, <time datetime="2015-09" class="refDate">September 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7638">https://www.rfc-editor.org/rfc/rfc7638</a>&gt;</span>. </dd>
-<dd class="break"></dd>
 <dt id="RFC8174">[RFC8174]</dt>
         <dd>
 <span class="refAuthor">Leiba, B.</span>, <span class="refTitle">"Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 8174</span>, <span class="seriesInfo">DOI 10.17487/RFC8174</span>, <time datetime="2017-05" class="refDate">May 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8174">https://www.rfc-editor.org/rfc/rfc8174</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="RFC8288">[RFC8288]</dt>
-        <dd>
-<span class="refAuthor">Nottingham, M.</span>, <span class="refTitle">"Web Linking"</span>, <span class="seriesInfo">RFC 8288</span>, <span class="seriesInfo">DOI 10.17487/RFC8288</span>, <time datetime="2017-10" class="refDate">October 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8288">https://www.rfc-editor.org/rfc/rfc8288</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="RFC9110">[RFC9110]</dt>
-        <dd>
-<span class="refAuthor">Fielding, R., Ed.</span>, <span class="refAuthor">Nottingham, M., Ed.</span>, and <span class="refAuthor">J. Reschke, Ed.</span>, <span class="refTitle">"HTTP Semantics"</span>, <span class="seriesInfo">STD 97</span>, <span class="seriesInfo">RFC 9110</span>, <span class="seriesInfo">DOI 10.17487/RFC9110</span>, <time datetime="2022-06" class="refDate">June 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9110">https://www.rfc-editor.org/rfc/rfc9110</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="RFC9421">[RFC9421]</dt>
-        <dd>
-<span class="refAuthor">Backman, A., Ed.</span>, <span class="refAuthor">Richer, J., Ed.</span>, and <span class="refAuthor">M. Sporny</span>, <span class="refTitle">"HTTP Message Signatures"</span>, <span class="seriesInfo">RFC 9421</span>, <span class="seriesInfo">DOI 10.17487/RFC9421</span>, <time datetime="2024-02" class="refDate">February 2024</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9421">https://www.rfc-editor.org/rfc/rfc9421</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="RFC9530">[RFC9530]</dt>
-        <dd>
-<span class="refAuthor">Polli, R.</span> and <span class="refAuthor">L. Pardue</span>, <span class="refTitle">"Digest Fields"</span>, <span class="seriesInfo">RFC 9530</span>, <span class="seriesInfo">DOI 10.17487/RFC9530</span>, <time datetime="2024-02" class="refDate">February 2024</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9530">https://www.rfc-editor.org/rfc/rfc9530</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="ROTATION">[ROTATION]</dt>
         <dd>
 <span class="refAuthor">Meunier, T.</span>, <span class="refTitle">"API Key Rotation over HTTP"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-meunier-leak-rotation-00</span>, <time datetime="2026-12" class="refDate">December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-meunier-leak-rotation-00">https://datatracker.ietf.org/doc/html/draft-meunier-leak-rotation-00</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="SIGNATURE-AGENT">[SIGNATURE-AGENT]</dt>
-      <dd>
+        <dd>
 <span class="refAuthor">Meunier, T.</span> and <span class="refAuthor">S. Major</span>, <span class="refTitle">"HTTP Message Signatures for automated traffic"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-webbotauth-httpsig-protocol-01</span>, <time datetime="2026-10-29" class="refDate">29 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-webbotauth-httpsig-protocol-01">https://datatracker.ietf.org/doc/html/draft-ietf-webbotauth-httpsig-protocol-01</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="WEB-LINKING">[WEB-LINKING]</dt>
+      <dd>
+<span class="refAuthor">Nottingham, M.</span>, <span class="refTitle">"Web Linking"</span>, <span class="seriesInfo">RFC 8288</span>, <span class="seriesInfo">DOI 10.17487/RFC8288</span>, <time datetime="2017-10" class="refDate">October 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8288">https://www.rfc-editor.org/rfc/rfc8288</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 </dl>
 </section>
@@ -1598,27 +1697,22 @@ requests from the same client.<a href="#section-6-1" class="pilcrow">¶</a></p>
       <h2 id="name-example-of-enrollment">
 <a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-example-of-enrollment" class="section-name selfRef">Example of Enrollment</a>
       </h2>
-<p id="appendix-A-1">The script can use the same Chat Completions request
-format with OpenAI (<span>[<a href="#OPENAI" class="cite xref">OPENAI</a>]</span>), Anthropic (<span>[<a href="#ANTHROPIC" class="cite xref">ANTHROPIC</a>]</span>), Gemini
-(<span>[<a href="#GEMINI" class="cite xref">GEMINI</a>]</span>), OpenRouter (<span>[<a href="#OPENROUTER" class="cite xref">OPENROUTER</a>]</span>) and Cloudflare AI Gateway
-(<span>[<a href="#AI-GATEWAY" class="cite xref">AI-GATEWAY</a>]</span>).<a href="#appendix-A-1" class="pilcrow">¶</a></p>
-<p id="appendix-A-2">In this example the origin also offers enrollment. All requests
-use HTTPS. We omit the inference response bodies. The JSON request
-bodies use LF for line breaks. A backslash at the end of a line
-and the following line break are for display only.<a href="#appendix-A-2" class="pilcrow">¶</a></p>
-<div class="lang-http sourcecode" id="appendix-A-3">
+<p id="appendix-A-1">The script makes an inference request over HTTPS using <code>X-API-Key</code>.
+The origin offers enrollment. We omit the inference response bodies.
+A backslash at the end of a line and the following line break are
+for display only.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="appendix-A-2">
 <pre>
-POST /v1/chat/completions HTTP/1.1
+POST /infer HTTP/1.1
 Host: origin.example
-Authorization: Bearer abcd1234
+X-API-Key: abcd1234
 Content-Type: application/json
-Content-Length: 82
+Content-Length: 27
 
-{"model":"gpt-4.1-mini",
- "messages":[{"role":"user","content":"What is 2 + 2?"}]}
-</pre><a href="#appendix-A-3" class="pilcrow">¶</a>
+{"prompt":"What is 2 + 2?"}
+</pre><a href="#appendix-A-2" class="pilcrow">¶</a>
 </div>
-<div class="lang-http sourcecode" id="appendix-A-4">
+<div class="lang-http sourcecode" id="appendix-A-3">
 <pre>
 HTTP/1.1 200 OK
 Date: Fri, 30 Nov 2029 12:00:00 GMT
@@ -1626,31 +1720,31 @@ Cache-Control: no-store
 Link: &lt;/enroll&gt;; rel="api-key-enrollment"
 API-Key-Expires: @1891987200
 Content-Type: application/json
-</pre><a href="#appendix-A-4" class="pilcrow">¶</a>
+</pre><a href="#appendix-A-3" class="pilcrow">¶</a>
 </div>
-<p id="appendix-A-5">The account holder has approved <code>https://client.example/keys.json</code>
-for this key. The directory contains the following public key.<a href="#appendix-A-5" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="appendix-A-6">
+<p id="appendix-A-4">The account holder has approved <code>https://client.example/keys.json</code>
+for this key. The directory contains the following public key.<a href="#appendix-A-4" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="appendix-A-5">
 <pre>
 {"keys":[{
   "kty":"OKP",
   "crv":"Ed25519",
-  "x":"UpWuiNWm4-lY55GPeV8wVvccGYC0ekc7iORWfgxsrbw"
+  "x":"Z9r4jz5P1aofS5cS4wvy6l70dRIzYgeMsHJZ_x-DDtg"
 }]}
-</pre><a href="#appendix-A-6" class="pilcrow">¶</a>
+</pre><a href="#appendix-A-5" class="pilcrow">¶</a>
 </div>
-<p id="appendix-A-7">The script asks to enroll that URL. The origin asks the script
-to sign the request with a fresh nonce.<a href="#appendix-A-7" class="pilcrow">¶</a></p>
-<div class="lang-http sourcecode" id="appendix-A-8">
+<p id="appendix-A-6">The script asks to enroll that URL. The origin asks the script
+to sign the request with a fresh nonce.<a href="#appendix-A-6" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="appendix-A-7">
 <pre>
 POST /enroll HTTP/1.1
 Host: origin.example
 Authorization: Bearer abcd1234
 Content-Length: 0
 Signature-Agent: sig="https://client.example/keys.json"
-</pre><a href="#appendix-A-8" class="pilcrow">¶</a>
+</pre><a href="#appendix-A-7" class="pilcrow">¶</a>
 </div>
-<div class="lang-http sourcecode" id="appendix-A-9">
+<div class="lang-http sourcecode" id="appendix-A-8">
 <pre>
 HTTP/1.1 403 Forbidden
 Date: Fri, 30 Nov 2029 12:00:01 GMT
@@ -1659,11 +1753,11 @@ Content-Length: 0
 Accept-Signature: sig=("@method" "@target-uri" "authorization"\
  "signature-agent";key="sig");created;expires;\
 nonce="TRK93_IrrwP_CNU3U_eNjMb_LVzA0FtJ"
-</pre><a href="#appendix-A-9" class="pilcrow">¶</a>
+</pre><a href="#appendix-A-8" class="pilcrow">¶</a>
 </div>
-<p id="appendix-A-10">The script repeats the request with a signature. The origin
-registers the URL and retires the API key.<a href="#appendix-A-10" class="pilcrow">¶</a></p>
-<div class="lang-http sourcecode" id="appendix-A-11">
+<p id="appendix-A-9">The script repeats the request with a signature. The origin
+registers the URL and retires the API key.<a href="#appendix-A-9" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="appendix-A-10">
 <pre>
 POST /enroll HTTP/1.1
 Host: origin.example
@@ -1673,47 +1767,46 @@ Signature-Agent: sig="https://client.example/keys.json"
 Signature-Input: sig=("@method" "@target-uri" "authorization"\
  "signature-agent";key="sig");created=1890734402;\
 expires=1890734462;nonce="TRK93_IrrwP_CNU3U_eNjMb_LVzA0FtJ";\
-keyid="nzbXjgd4yl0TN-ZZis0bq63pIdF72sKpZPMk13PqKy4"
-Signature: sig=:kpfNBPcvkyquM+X3K3w7DjTPDo4lmr5ZOZ/NX3FExVJmC1mvCL\
-s7O+omh63VH4bXi7clmWeuOT6WG0EFxtgTCA==:
-</pre><a href="#appendix-A-11" class="pilcrow">¶</a>
+keyid="_0bwKGT7QgbwV-I28yE3uaWotFNvz5AoXH4L3FoSLPM"
+Signature: sig=:5bUAJ3/AVPA6JkmrqTp98Pp2EIvB5DwGFw0PH74xKw43VNG2M2\
+An6Oey5OkoWCI51noyw+VuXLa5r1yI29GVDg==:
+</pre><a href="#appendix-A-10" class="pilcrow">¶</a>
 </div>
-<div class="lang-http sourcecode" id="appendix-A-12">
+<div class="lang-http sourcecode" id="appendix-A-11">
 <pre>
 HTTP/1.1 204 No Content
 Date: Fri, 30 Nov 2029 12:00:02 GMT
 Cache-Control: no-store
-</pre><a href="#appendix-A-12" class="pilcrow">¶</a>
+</pre><a href="#appendix-A-11" class="pilcrow">¶</a>
 </div>
-<p id="appendix-A-13">The script signs its next inference request. It no longer sends
-the API key.<a href="#appendix-A-13" class="pilcrow">¶</a></p>
-<div class="lang-http sourcecode" id="appendix-A-14">
+<p id="appendix-A-12">The script signs its next inference request. It no longer sends
+the API key.<a href="#appendix-A-12" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="appendix-A-13">
 <pre>
-POST /v1/chat/completions HTTP/1.1
+POST /infer HTTP/1.1
 Host: origin.example
 Signature-Agent: sig="https://client.example/keys.json"
 Content-Type: application/json
-Content-Length: 82
+Content-Length: 27
 Content-Digest: sha-256=:\
-e5qQ1Nfh1MKNlvaHiB6kVNAyggvAmFVoyIwadJV6+bU=:
+eDozxW2RRVYHMr5J+68kAqrwZMtj8m54DJYOSU3Zzs4=:
 Signature-Input: sig=("@method" "@target-uri" "signature-agent";\
 key="sig" "content-type" "content-digest");created=1890734403;\
 expires=1890734463;\
-keyid="nzbXjgd4yl0TN-ZZis0bq63pIdF72sKpZPMk13PqKy4"
-Signature: sig=:9BQuLhx8MpLqgOwr3KrWTrQUO+KB3zH2ieiY8W1fnMnrThFhqT\
-tijb966Dix715H/SBpn42eDLI6I0SvvoAmCw==:
+keyid="_0bwKGT7QgbwV-I28yE3uaWotFNvz5AoXH4L3FoSLPM"
+Signature: sig=:oMJ3GSx8meuLChkT9/CuNyJJu1x9fks7GGNQLBOx1b7/1I/rnQ\
+nJRtJ7X1hqw6+OPsdk0EtUuZdKKOfZPAf0Aw==:
 
-{"model":"gpt-4.1-mini",
- "messages":[{"role":"user","content":"What is 2 + 3?"}]}
-</pre><a href="#appendix-A-14" class="pilcrow">¶</a>
+{"prompt":"What is 2 + 3?"}
+</pre><a href="#appendix-A-13" class="pilcrow">¶</a>
 </div>
-<div class="lang-http sourcecode" id="appendix-A-15">
+<div class="lang-http sourcecode" id="appendix-A-14">
 <pre>
 HTTP/1.1 200 OK
 Date: Fri, 30 Nov 2029 12:00:03 GMT
 Cache-Control: no-store
 Content-Type: application/json
-</pre><a href="#appendix-A-15" class="pilcrow">¶</a>
+</pre><a href="#appendix-A-14" class="pilcrow">¶</a>
 </div>
 </section>
 </div>
