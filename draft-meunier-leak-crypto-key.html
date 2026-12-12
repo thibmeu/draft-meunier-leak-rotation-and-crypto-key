@@ -1197,16 +1197,19 @@ requests with its own private key. The origin retires the API key.<a href="#sect
             </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9">
-            <p id="section-toc.1-1.9.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-example-of-enrollment" class="internal xref">Example of Enrollment</a></p>
+            <p id="section-toc.1-1.9.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-inference-apis-as-a-use-cas" class="internal xref">Inference APIs as a use case</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10">
-            <p id="section-toc.1-1.10.1"><a href="#appendix-B" class="auto internal xref"></a><a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
+            <p id="section-toc.1-1.10.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-example-of-enrollment" class="internal xref">Example of Enrollment</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11">
-            <p id="section-toc.1-1.11.1"><a href="#appendix-C" class="auto internal xref"></a><a href="#name-changelog" class="internal xref">Changelog</a></p>
+            <p id="section-toc.1-1.11.1"><a href="#appendix-C" class="auto internal xref"></a><a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12">
-            <p id="section-toc.1-1.12.1"><a href="#appendix-D" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
+            <p id="section-toc.1-1.12.1"><a href="#appendix-D" class="auto internal xref"></a><a href="#name-changelog" class="internal xref">Changelog</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13">
+            <p id="section-toc.1-1.13.1"><a href="#appendix-E" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
 </li>
         </ul>
 </nav>
@@ -1219,29 +1222,23 @@ requests with its own private key. The origin retires the API key.<a href="#sect
       </h2>
 <p id="section-1-1">Consider a script that makes inference requests to three different
 providers. Each gets a copy of its API key on every request.<a href="#section-1-1" class="pilcrow">¶</a></p>
-<p id="section-1-2">For instance, the script can use the same Chat Completions request
-format with OpenAI (<span>[<a href="#OPENAI" class="cite xref">OPENAI</a>]</span>), Anthropic (<span>[<a href="#ANTHROPIC" class="cite xref">ANTHROPIC</a>]</span>), Gemini
-(<span>[<a href="#GEMINI" class="cite xref">GEMINI</a>]</span>), OpenRouter (<span>[<a href="#OPENROUTER" class="cite xref">OPENROUTER</a>]</span>) and Cloudflare AI Gateway
-(<span>[<a href="#AI-GATEWAY" class="cite xref">AI-GATEWAY</a>]</span>).<a href="#section-1-2" class="pilcrow">¶</a></p>
-<ul class="normal ulEmpty">
-<li class="normal ulEmpty" id="section-1-3.1">
-          <p id="section-1-3.1.1"><strong>Editor's note:</strong> We could move these links to a section on
-use cases.<a href="#section-1-3.1.1" class="pilcrow">¶</a></p>
-</li>
-      </ul>
-<p id="section-1-4">With SSH, the script can use a keystore to sign without ever
-sending its private key to the server.<a href="#section-1-4" class="pilcrow">¶</a></p>
-<p id="section-1-5">The script can do the same with HTTP Message Signatures
-(<span>[<a href="#HTTP-MESSAGE-SIGNATURES" class="cite xref">HTTP-MESSAGE-SIGNATURES</a>]</span>).
-The <code>Signature-Agent</code> header (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-webbotauth-httpsig-protocol-01#section-5.2.1" class="relref">Section 5.2.1</a> of [<a href="#SIGNATURE-AGENT" class="cite xref">SIGNATURE-AGENT</a>]</span>)
-tells providers where to find the holder's public keys. Each
-provider decides what the script can access without involving a
-separate authorization server.<a href="#section-1-5" class="pilcrow">¶</a></p>
-<p id="section-1-6">Verifying the signature tells the origin which key signed the request.
-It does not tell the origin which models the script can use.<a href="#section-1-6" class="pilcrow">¶</a></p>
-<p id="section-1-7">The origin already has that information for the API key. We describe
+<p id="section-1-2">With SSH public key authentication, the account holder can
+authorize a public key on each server. The script proves it holds
+the corresponding private key by signing data specific to the
+session. The script can do this without sending the private key
+to the server.<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-3">Over HTTP, the script signs each request
+(<span>[<a href="#HTTP-MESSAGE-SIGNATURES" class="cite xref">HTTP-MESSAGE-SIGNATURES</a>]</span>) and tells the origin where to find
+its public keys using the <code>Signature-Agent</code> header
+(<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-webbotauth-httpsig-protocol-01#section-5.2.1" class="relref">Section 5.2.1</a> of [<a href="#SIGNATURE-AGENT" class="cite xref">SIGNATURE-AGENT</a>]</span>).<a href="#section-1-3" class="pilcrow">¶</a></p>
+<p id="section-1-4">Verifying the signature tells the origin which key signed the request.
+It does not tell the origin which models the script can use.<a href="#section-1-4" class="pilcrow">¶</a></p>
+<p id="section-1-5">The origin already has that information for the API key. We describe
 how to associate those permissions with a Signature-Agent URL. We
-call this enrollment.<a href="#section-1-7" class="pilcrow">¶</a></p>
+call this enrollment.<a href="#section-1-5" class="pilcrow">¶</a></p>
+<p id="section-1-6">Each provider decides which requests to authorize. There is no
+need for a separate authorization server or for the providers to
+agree on a common authority.<a href="#section-1-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="terms">
@@ -1352,7 +1349,7 @@ The signature parameters <span class="bcp14">MUST</span> be <code>created</code>
 plus <code>nonce</code> when requested. The <code>keyid</code> is the base64url encoded
 SHA-256 JWK thumbprint (<span>[<a href="#JWK-THUMBPRINT" class="cite xref">JWK-THUMBPRINT</a>]</span>) without padding.<a href="#section-4-8" class="pilcrow">¶</a></p>
 <p id="section-4-9">The following example shows how the script enrolls its directory
-and signs its next request. See <a href="#example" class="auto internal xref">Appendix A</a> for the full exchange.
+and signs its next request. See <a href="#example" class="auto internal xref">Appendix B</a> for the full exchange.
 In the examples, a backslash at the end of a line and the
 following line break are for display only.<a href="#section-4-9" class="pilcrow">¶</a></p>
 <div id="section-4-10">
@@ -1424,7 +1421,7 @@ following line break are for display only.<a href="#section-4-9" class="pilcrow"
 using the Bearer scheme (<span>[<a href="#ROTATION" class="cite xref">ROTATION</a>]</span>) and the directory URL in
 the <code>sig</code> member of Signature-Agent. This request changes no
 permissions.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
-<p id="section-4.1-2">For example, the script can ask to enroll its directory as follows.<a href="#section-4.1-2" class="pilcrow">¶</a></p>
+<p id="section-4.1-2">The script starts with an unsigned POST to <code>/enroll</code>.<a href="#section-4.1-2" class="pilcrow">¶</a></p>
 <div class="lang-http sourcecode" id="section-4.1-3">
 <pre>
 POST /enroll HTTP/1.1
@@ -1483,9 +1480,8 @@ nonce="TRK93_IrrwP_CNU3U_eNjMb_LVzA0FtJ"
 <p id="section-4.2-1">The client repeats the empty POST once with the requested signature.
 Covering Authorization binds the signature to the API key whose
 permissions the client wants to associate with the URL.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
-<p id="section-4.2-2">In this example the script adds the following two fields to its
-POST. The <code>nonce</code> comes from Accept-Signature and the <code>keyid</code>
-identifies the key in the directory.<a href="#section-4.2-2" class="pilcrow">¶</a></p>
+<p id="section-4.2-2">The script adds two fields to its POST. The <code>nonce</code> comes from
+Accept-Signature and the <code>keyid</code> identifies the key in the directory.<a href="#section-4.2-2" class="pilcrow">¶</a></p>
 <div class="lang-http sourcecode" id="section-4.2-3">
 <pre>
 Signature-Input: sig=("@method" "@target-uri" "authorization"\
@@ -1512,7 +1508,7 @@ the URL with at most the permissions of the API key.<a href="#section-4.2-6" cla
 <p id="section-4.2-7">The origin <span class="bcp14">MUST</span> include <code>Cache-Control: no-store</code> on a successful
 (2xx) response. A client receiving 202 (Accepted) <span class="bcp14">MUST NOT</span> assume
 enrollment has completed (<span><a href="https://rfc-editor.org/rfc/rfc9110#section-15.3.3" class="relref">Section 15.3.3</a> of [<a href="#HTTP" class="cite xref">HTTP</a>]</span>).<a href="#section-4.2-7" class="pilcrow">¶</a></p>
-<p id="section-4.2-8">In this example the origin has registered the URL.<a href="#section-4.2-8" class="pilcrow">¶</a></p>
+<p id="section-4.2-8">Here the origin confirms enrollment with 204 (No Content).<a href="#section-4.2-8" class="pilcrow">¶</a></p>
 <div class="lang-http sourcecode" id="section-4.2-9">
 <pre>
 HTTP/1.1 204 No Content
@@ -1539,9 +1535,8 @@ Signature-Agent member, <code>@method</code> and <code>@target-uri</code>.<a hre
 change the model or the prompt without invalidating the signature.
 The origin requires coverage of any other field that changes the
 authorized operation.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
-<p id="section-4.3-3">For example, the script signs Content-Type and Content-Digest
-along with the method, target URI and directory URL for its next
-inference request.<a href="#section-4.3-3" class="pilcrow">¶</a></p>
+<p id="section-4.3-3">On its next inference request the script also signs Content-Type
+and Content-Digest.<a href="#section-4.3-3" class="pilcrow">¶</a></p>
 <div class="lang-http sourcecode" id="section-4.3-4">
 <pre>
 POST /infer HTTP/1.1
@@ -1692,16 +1687,32 @@ requests from the same client.<a href="#section-6-1" class="pilcrow">¶</a></p>
 </div>
 </section>
 </div>
-<div id="example">
+<div id="inference-apis-as-a-use-case">
 <section id="appendix-A">
-      <h2 id="name-example-of-enrollment">
-<a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-example-of-enrollment" class="section-name selfRef">Example of Enrollment</a>
+      <h2 id="name-inference-apis-as-a-use-cas">
+<a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-inference-apis-as-a-use-cas" class="section-name selfRef">Inference APIs as a use case</a>
       </h2>
-<p id="appendix-A-1">The script makes an inference request over HTTPS using <code>X-API-Key</code>.
+<p id="appendix-A-1">For instance, the script can use the same Chat Completions request
+format with OpenAI (<span>[<a href="#OPENAI" class="cite xref">OPENAI</a>]</span>), Anthropic (<span>[<a href="#ANTHROPIC" class="cite xref">ANTHROPIC</a>]</span>), Gemini
+(<span>[<a href="#GEMINI" class="cite xref">GEMINI</a>]</span>), OpenRouter (<span>[<a href="#OPENROUTER" class="cite xref">OPENROUTER</a>]</span>) and Cloudflare AI Gateway
+(<span>[<a href="#AI-GATEWAY" class="cite xref">AI-GATEWAY</a>]</span>).<a href="#appendix-A-1" class="pilcrow">¶</a></p>
+<p id="appendix-A-2">Suppose the script has an API key for each of three providers.
+If they support enrollment, the script can register the same
+directory with all three. One provider might let it use a single
+model while another lets it use several. When the script changes
+signing keys, it updates the directory once.<a href="#appendix-A-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="example">
+<section id="appendix-B">
+      <h2 id="name-example-of-enrollment">
+<a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-example-of-enrollment" class="section-name selfRef">Example of Enrollment</a>
+      </h2>
+<p id="appendix-B-1">The script makes an inference request over HTTPS using <code>X-API-Key</code>.
 The origin offers enrollment. We omit the inference response bodies.
 A backslash at the end of a line and the following line break are
-for display only.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
-<div class="lang-http sourcecode" id="appendix-A-2">
+for display only.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="appendix-B-2">
 <pre>
 POST /infer HTTP/1.1
 Host: origin.example
@@ -1710,9 +1721,9 @@ Content-Type: application/json
 Content-Length: 27
 
 {"prompt":"What is 2 + 2?"}
-</pre><a href="#appendix-A-2" class="pilcrow">¶</a>
+</pre><a href="#appendix-B-2" class="pilcrow">¶</a>
 </div>
-<div class="lang-http sourcecode" id="appendix-A-3">
+<div class="lang-http sourcecode" id="appendix-B-3">
 <pre>
 HTTP/1.1 200 OK
 Date: Fri, 30 Nov 2029 12:00:00 GMT
@@ -1720,31 +1731,31 @@ Cache-Control: no-store
 Link: &lt;/enroll&gt;; rel="api-key-enrollment"
 API-Key-Expires: @1891987200
 Content-Type: application/json
-</pre><a href="#appendix-A-3" class="pilcrow">¶</a>
+</pre><a href="#appendix-B-3" class="pilcrow">¶</a>
 </div>
-<p id="appendix-A-4">The account holder has approved <code>https://client.example/keys.json</code>
-for this key. The directory contains the following public key.<a href="#appendix-A-4" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="appendix-A-5">
+<p id="appendix-B-4">The account holder has approved <code>https://client.example/keys.json</code>
+for this key. The directory contains the following public key.<a href="#appendix-B-4" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="appendix-B-5">
 <pre>
 {"keys":[{
   "kty":"OKP",
   "crv":"Ed25519",
   "x":"Z9r4jz5P1aofS5cS4wvy6l70dRIzYgeMsHJZ_x-DDtg"
 }]}
-</pre><a href="#appendix-A-5" class="pilcrow">¶</a>
+</pre><a href="#appendix-B-5" class="pilcrow">¶</a>
 </div>
-<p id="appendix-A-6">The script asks to enroll that URL. The origin asks the script
-to sign the request with a fresh nonce.<a href="#appendix-A-6" class="pilcrow">¶</a></p>
-<div class="lang-http sourcecode" id="appendix-A-7">
+<p id="appendix-B-6">The script asks to enroll that URL. The origin asks the script
+to sign the request with a fresh nonce.<a href="#appendix-B-6" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="appendix-B-7">
 <pre>
 POST /enroll HTTP/1.1
 Host: origin.example
 Authorization: Bearer abcd1234
 Content-Length: 0
 Signature-Agent: sig="https://client.example/keys.json"
-</pre><a href="#appendix-A-7" class="pilcrow">¶</a>
+</pre><a href="#appendix-B-7" class="pilcrow">¶</a>
 </div>
-<div class="lang-http sourcecode" id="appendix-A-8">
+<div class="lang-http sourcecode" id="appendix-B-8">
 <pre>
 HTTP/1.1 403 Forbidden
 Date: Fri, 30 Nov 2029 12:00:01 GMT
@@ -1753,11 +1764,11 @@ Content-Length: 0
 Accept-Signature: sig=("@method" "@target-uri" "authorization"\
  "signature-agent";key="sig");created;expires;\
 nonce="TRK93_IrrwP_CNU3U_eNjMb_LVzA0FtJ"
-</pre><a href="#appendix-A-8" class="pilcrow">¶</a>
+</pre><a href="#appendix-B-8" class="pilcrow">¶</a>
 </div>
-<p id="appendix-A-9">The script repeats the request with a signature. The origin
-registers the URL and retires the API key.<a href="#appendix-A-9" class="pilcrow">¶</a></p>
-<div class="lang-http sourcecode" id="appendix-A-10">
+<p id="appendix-B-9">The script repeats the request with a signature. The origin
+registers the URL and retires the API key.<a href="#appendix-B-9" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="appendix-B-10">
 <pre>
 POST /enroll HTTP/1.1
 Host: origin.example
@@ -1770,18 +1781,18 @@ expires=1890734462;nonce="TRK93_IrrwP_CNU3U_eNjMb_LVzA0FtJ";\
 keyid="_0bwKGT7QgbwV-I28yE3uaWotFNvz5AoXH4L3FoSLPM"
 Signature: sig=:5bUAJ3/AVPA6JkmrqTp98Pp2EIvB5DwGFw0PH74xKw43VNG2M2\
 An6Oey5OkoWCI51noyw+VuXLa5r1yI29GVDg==:
-</pre><a href="#appendix-A-10" class="pilcrow">¶</a>
+</pre><a href="#appendix-B-10" class="pilcrow">¶</a>
 </div>
-<div class="lang-http sourcecode" id="appendix-A-11">
+<div class="lang-http sourcecode" id="appendix-B-11">
 <pre>
 HTTP/1.1 204 No Content
 Date: Fri, 30 Nov 2029 12:00:02 GMT
 Cache-Control: no-store
-</pre><a href="#appendix-A-11" class="pilcrow">¶</a>
+</pre><a href="#appendix-B-11" class="pilcrow">¶</a>
 </div>
-<p id="appendix-A-12">The script signs its next inference request. It no longer sends
-the API key.<a href="#appendix-A-12" class="pilcrow">¶</a></p>
-<div class="lang-http sourcecode" id="appendix-A-13">
+<p id="appendix-B-12">The script signs its next inference request. It no longer sends
+the API key.<a href="#appendix-B-12" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="appendix-B-13">
 <pre>
 POST /infer HTTP/1.1
 Host: origin.example
@@ -1798,41 +1809,41 @@ Signature: sig=:oMJ3GSx8meuLChkT9/CuNyJJu1x9fks7GGNQLBOx1b7/1I/rnQ\
 nJRtJ7X1hqw6+OPsdk0EtUuZdKKOfZPAf0Aw==:
 
 {"prompt":"What is 2 + 3?"}
-</pre><a href="#appendix-A-13" class="pilcrow">¶</a>
+</pre><a href="#appendix-B-13" class="pilcrow">¶</a>
 </div>
-<div class="lang-http sourcecode" id="appendix-A-14">
+<div class="lang-http sourcecode" id="appendix-B-14">
 <pre>
 HTTP/1.1 200 OK
 Date: Fri, 30 Nov 2029 12:00:03 GMT
 Cache-Control: no-store
 Content-Type: application/json
-</pre><a href="#appendix-A-14" class="pilcrow">¶</a>
+</pre><a href="#appendix-B-14" class="pilcrow">¶</a>
 </div>
 </section>
 </div>
 <div id="acknowledgments">
-<section id="appendix-B">
+<section id="appendix-C">
       <h2 id="name-acknowledgments">
 <a href="#name-acknowledgments" class="section-name selfRef">Acknowledgments</a>
       </h2>
-<p id="appendix-B-1">TODO.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
+<p id="appendix-C-1">TODO.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="changelog">
-<section id="appendix-C">
+<section id="appendix-D">
       <h2 id="name-changelog">
 <a href="#name-changelog" class="section-name selfRef">Changelog</a>
       </h2>
-<p id="appendix-C-1">draft-meunier-leak-crypto-key-00<a href="#appendix-C-1" class="pilcrow">¶</a></p>
+<p id="appendix-D-1">draft-meunier-leak-crypto-key-00<a href="#appendix-D-1" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="appendix-C-2.1">
-          <p id="appendix-C-2.1.1">Initial draft.<a href="#appendix-C-2.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="appendix-D-2.1">
+          <p id="appendix-D-2.1.1">Initial draft.<a href="#appendix-D-2.1.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 </section>
 </div>
 <div id="authors-addresses">
-<section id="appendix-D">
+<section id="appendix-E">
       <h2 id="name-authors-address">
 <a href="#name-authors-address" class="section-name selfRef">Author's Address</a>
       </h2>

@@ -1474,7 +1474,7 @@ exchange.<a href="#section-4-1" class="pilcrow">¶</a></p>
         <h3 id="name-discovering-the-endpoint">
 <a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-discovering-the-endpoint" class="section-name selfRef">Discovering the endpoint</a>
         </h3>
-<p id="section-4.1-1">In this example the script sends its key in <code>X-API-Key</code>.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+<p id="section-4.1-1">The script sends its key in <code>X-API-Key</code>.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
 <div class="lang-http sourcecode" id="section-4.1-2">
 <pre>
 X-API-Key: abcd1234
@@ -1491,8 +1491,7 @@ Link: &lt;/rotate&gt;; rel="api-key-rotation"
 <p id="section-4.1-6">The origin <span class="bcp14">MAY</span> also send <code>API-Key-Expires</code>, a Structured Field
 Item of type Date (<span>[<a href="#STRUCTURED-HEADERS" class="cite xref">STRUCTURED-HEADERS</a>]</span>). Either field can appear
 on its own.<a href="#section-4.1-6" class="pilcrow">¶</a></p>
-<p id="section-4.1-7">For example, if the key expires on 15 December 2029 at 00:00 UTC,
-the origin can send the following field.<a href="#section-4.1-7" class="pilcrow">¶</a></p>
+<p id="section-4.1-7">Here the key expires on 15 December 2029 at 00:00 UTC.<a href="#section-4.1-7" class="pilcrow">¶</a></p>
 <div class="lang-http sourcecode" id="section-4.1-8">
 <pre>
 API-Key-Expires: @1891987200
@@ -1518,8 +1517,7 @@ Even a private cache can serve more than one key.<a href="#section-4.1-11" class
 origin. It sends a POST without content to the rotation endpoint.
 For this POST the client <span class="bcp14">MUST</span> present the current key in Authorization
 using the Bearer scheme.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
-<p id="section-4.2-2">In this example the script uses Bearer to present the same key
-it sent in <code>X-API-Key</code>.<a href="#section-4.2-2" class="pilcrow">¶</a></p>
+<p id="section-4.2-2">The script presents the same key it sent in <code>X-API-Key</code>.<a href="#section-4.2-2" class="pilcrow">¶</a></p>
 <div class="lang-http sourcecode" id="section-4.2-3">
 <pre>
 POST /rotate HTTP/1.1
@@ -1539,7 +1537,7 @@ might also require a management credential in Authorization.<a href="#section-4.
 its rotation and enrollment permissions and issue one replacement
 in a single atomic operation. The replacement <span class="bcp14">MUST NOT</span> grant any
 additional permissions.<a href="#section-4.2-5" class="pilcrow">¶</a></p>
-<p id="section-4.2-6">On success the origin <span class="bcp14">MUST</span> return a 2xx response with
+<p id="section-4.2-6">On success the origin <span class="bcp14">MUST</span> return 200 (OK) with
 <code>Content-Type: application/octet-stream</code>, <code>Cache-Control: no-store</code>
 and <code>API-Key-Expires</code>. The entire response body is the replacement
 key. It <span class="bcp14">MUST</span> fit both the API's existing credential format and the
@@ -1558,8 +1556,7 @@ Cache-Control: no-store
 efgh5678
 </pre><a href="#section-4.2-8" class="pilcrow">¶</a>
 </div>
-<p id="section-4.2-9">In this example the script sends the following field on its next
-inference request.<a href="#section-4.2-9" class="pilcrow">¶</a></p>
+<p id="section-4.2-9">The script can now use its new key.<a href="#section-4.2-9" class="pilcrow">¶</a></p>
 <div class="lang-http sourcecode" id="section-4.2-10">
 <pre>
 X-API-Key: efgh5678
@@ -1605,8 +1602,7 @@ can still access the API. Overlap <span class="bcp14">MUST</span> end by the old
         </table>
 <p id="section-4.3-3">The client <span class="bcp14">MAY</span> request immediate retirement with <code>API-Key-Retire</code>,
 a Structured Field Item of type Boolean (<span>[<a href="#STRUCTURED-HEADERS" class="cite xref">STRUCTURED-HEADERS</a>]</span>).<a href="#section-4.3-3" class="pilcrow">¶</a></p>
-<p id="section-4.3-4">For example, to skip overlap the script can add the following
-field to its POST.<a href="#section-4.3-4" class="pilcrow">¶</a></p>
+<p id="section-4.3-4">To skip overlap the script can add this field to its POST.<a href="#section-4.3-4" class="pilcrow">¶</a></p>
 <div class="lang-http sourcecode" id="section-4.3-5">
 <pre>
 API-Key-Retire: ?1
