@@ -51,13 +51,6 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-
-
-Meunier                   Expires 15 June 2027                  [Page 1]
-
-Internet-Draft         API Key Rotation over HTTP          December 2026
-
-
    This Internet-Draft will expire on 15 June 2027.
 
 Copyright Notice
@@ -76,25 +69,25 @@ Copyright Notice
 
 Table of Contents
 
-   1.  Introduction  . . . . . . . . . . . . . . . . . . . . . . . .   2
-   2.  Terminology . . . . . . . . . . . . . . . . . . . . . . . . .   3
-   3.  Who can rotate a key? . . . . . . . . . . . . . . . . . . . .   4
-     3.1.  How long does access last?  . . . . . . . . . . . . . . .   5
-   4.  Rotation  . . . . . . . . . . . . . . . . . . . . . . . . . .   5
-     4.1.  Discovering the endpoint  . . . . . . . . . . . . . . . .   5
-     4.2.  Asking for a replacement  . . . . . . . . . . . . . . . .   6
-     4.3.  What happens to the old key?  . . . . . . . . . . . . . .   6
-     4.4.  What if the response is lost? . . . . . . . . . . . . . .   7
-   5.  Security Considerations . . . . . . . . . . . . . . . . . . .   7
-   6.  Privacy Considerations  . . . . . . . . . . . . . . . . . . .   8
-   7.  IANA Considerations . . . . . . . . . . . . . . . . . . . . .   8
-   8.  References  . . . . . . . . . . . . . . . . . . . . . . . . .   8
-     8.1.  Normative References  . . . . . . . . . . . . . . . . . .   8
-     8.2.  Informative References  . . . . . . . . . . . . . . . . .   9
-   Appendix A.  Example of API Key Rotation  . . . . . . . . . . . .   9
-   Acknowledgments . . . . . . . . . . . . . . . . . . . . . . . . .  10
-   Changelog . . . . . . . . . . . . . . . . . . . . . . . . . . . .  10
-   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  10
+   1.  Introduction
+   2.  Terminology
+   3.  Who can rotate a key?
+     3.1.  How long does access last?
+   4.  Rotation
+     4.1.  Discovering the endpoint
+     4.2.  Asking for a replacement
+     4.3.  What happens to the old key?
+     4.4.  What if the response is lost?
+   5.  Security Considerations
+   6.  Privacy Considerations
+   7.  IANA Considerations
+   8.  References
+     8.1.  Normative References
+     8.2.  Informative References
+   Appendix A.  Example of API Key Rotation
+   Acknowledgments
+   Changelog
+   Author's Address
 
 1.  Introduction
 
@@ -106,13 +99,6 @@ Table of Contents
    Giving the key an expiration date limits how long the copy works.  It
    also gives the script an expiration date unless someone replaces the
    key.
-
-
-
-Meunier                   Expires 15 June 2027                  [Page 2]
-
-Internet-Draft         API Key Rotation over HTTP          December 2026
-
 
    On 30 November the script downloads an invoice with a key that
    expires on 15 December.  By the time the script runs again, it will
@@ -150,25 +136,6 @@ Internet-Draft         API Key Rotation over HTTP          December 2026
 
    In this example, two clients share an API key.  The attacker has a
    copy of the same key.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-Meunier                   Expires 15 June 2027                  [Page 3]
-
-Internet-Draft         API Key Rotation over HTTP          December 2026
-
 
    +------------------+
    | Account holder   |
@@ -214,17 +181,6 @@ Internet-Draft         API Key Rotation over HTTP          December 2026
    The origin MUST notify the account holder of each rotation through a
    channel independent of the key.  It records which key changed and
    when, without revealing the secret.
-
-
-
-
-
-
-
-Meunier                   Expires 15 June 2027                  [Page 4]
-
-Internet-Draft         API Key Rotation over HTTP          December 2026
-
 
 3.1.  How long does access last?
 
@@ -272,16 +228,6 @@ Internet-Draft         API Key Rotation over HTTP          December 2026
    key, for instance with Cache-Control: no-store ([RFC9111]).  Even a
    private cache can serve more than one key.
 
-
-
-
-
-
-Meunier                   Expires 15 June 2027                  [Page 5]
-
-Internet-Draft         API Key Rotation over HTTP          December 2026
-
-
 4.2.  Asking for a replacement
 
    The client decides when to rotate within the policy set by the
@@ -328,16 +274,6 @@ Internet-Draft         API Key Rotation over HTTP          December 2026
 
                                   Table 1
 
-
-
-
-
-
-Meunier                   Expires 15 June 2027                  [Page 6]
-
-Internet-Draft         API Key Rotation over HTTP          December 2026
-
-
    The client MAY request immediate retirement with API-Key-Retire, a
    Structured Field Item of type Boolean ([RFC9651]).  If the value is
    true, the origin MUST retire the old key without overlap or reject
@@ -382,17 +318,6 @@ Internet-Draft         API Key Rotation over HTTP          December 2026
    granting rotation permission if it cannot account for existing
    copies.  On suspected compromise, the account holder SHOULD revoke
    the entire chain.
-
-
-
-
-
-
-
-Meunier                   Expires 15 June 2027                  [Page 7]
-
-Internet-Draft         API Key Rotation over HTTP          December 2026
-
 
    The origin can delegate issuance behind the endpoint.  It needs to
    control both the rotation link and its target.  For instance, a
@@ -443,13 +368,6 @@ Internet-Draft         API Key Rotation over HTTP          December 2026
               DOI 10.17487/RFC8288, October 2017,
               <https://www.rfc-editor.org/rfc/rfc8288>.
 
-
-
-Meunier                   Expires 15 June 2027                  [Page 8]
-
-Internet-Draft         API Key Rotation over HTTP          December 2026
-
-
    [RFC9110]  Fielding, R., Ed., Nottingham, M., Ed., and J. Reschke,
               Ed., "HTTP Semantics", STD 97, RFC 9110,
               DOI 10.17487/RFC9110, June 2022,
@@ -498,14 +416,6 @@ Appendix A.  Example of API Key Rotation
    The script asks for a replacement and immediate retirement of the old
    key.
 
-
-
-
-Meunier                   Expires 15 June 2027                  [Page 9]
-
-Internet-Draft         API Key Rotation over HTTP          December 2026
-
-
    POST /rotate HTTP/1.1
    Host: origin.example
    Authorization: Bearer abcd1234
@@ -552,9 +462,3 @@ Author's Address
    Thibault Meunier
    Cloudflare
    Email: ot-ietf@thibault.uk
-
-
-
-
-
-Meunier                   Expires 15 June 2027                 [Page 10]

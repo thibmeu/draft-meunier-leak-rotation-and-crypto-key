@@ -51,13 +51,6 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-
-
-Meunier                   Expires 15 June 2027                  [Page 1]
-
-Internet-Draft         From API Keys to Signatures         December 2026
-
-
    This Internet-Draft will expire on 15 June 2027.
 
 Copyright Notice
@@ -76,23 +69,23 @@ Copyright Notice
 
 Table of Contents
 
-   1.  Introduction  . . . . . . . . . . . . . . . . . . . . . . . .   2
-   2.  Relationship to API Key Rotation  . . . . . . . . . . . . . .   3
-   3.  Who controls the signing keys?  . . . . . . . . . . . . . . .   3
-     3.1.  How long does the association last? . . . . . . . . . . .   3
-     3.2.  What if the API key leaked? . . . . . . . . . . . . . . .   4
-   4.  Enrollment  . . . . . . . . . . . . . . . . . . . . . . . . .   4
-     4.1.  Obtaining a nonce . . . . . . . . . . . . . . . . . . . .   5
-     4.2.  Registering a URL . . . . . . . . . . . . . . . . . . . .   5
-     4.3.  Using the registered URL  . . . . . . . . . . . . . . . .   6
-   5.  Security Considerations . . . . . . . . . . . . . . . . . . .   6
-   6.  Privacy Considerations  . . . . . . . . . . . . . . . . . . .   7
-   7.  IANA Considerations . . . . . . . . . . . . . . . . . . . . .   7
-   8.  Normative References  . . . . . . . . . . . . . . . . . . . .   7
-   Appendix A.  Example of Enrollment  . . . . . . . . . . . . . . .   8
-   Acknowledgments . . . . . . . . . . . . . . . . . . . . . . . . .  10
-   Changelog . . . . . . . . . . . . . . . . . . . . . . . . . . . .  10
-   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  10
+   1.  Introduction
+   2.  Relationship to API Key Rotation
+   3.  Who controls the signing keys?
+     3.1.  How long does the association last?
+     3.2.  What if the API key leaked?
+   4.  Enrollment
+     4.1.  Obtaining a nonce
+     4.2.  Registering a URL
+     4.3.  Using the registered URL
+   5.  Security Considerations
+   6.  Privacy Considerations
+   7.  IANA Considerations
+   8.  Normative References
+   Appendix A.  Example of Enrollment
+   Acknowledgments
+   Changelog
+   Author's Address
 
 1.  Introduction
 
@@ -105,14 +98,6 @@ Table of Contents
    Verifying the signature tells the origin which key signed the
    request.  It does not tell the origin whose invoices the script can
    download.
-
-
-
-
-Meunier                   Expires 15 June 2027                  [Page 2]
-
-Internet-Draft         From API Keys to Signatures         December 2026
-
 
    The origin already has that information for the API key.  We describe
    how to associate those permissions with a Signature-Agent URL.  We
@@ -161,15 +146,6 @@ Internet-Draft         From API Keys to Signatures         December 2026
       expires?  It should find out before the next invoice request
       fails.
 
-
-
-
-
-Meunier                   Expires 15 June 2027                  [Page 3]
-
-Internet-Draft         From API Keys to Signatures         December 2026
-
-
 3.2.  What if the API key leaked?
 
    We assume the attacker has a copy of the API key and controls neither
@@ -214,17 +190,6 @@ Internet-Draft         From API Keys to Signatures         December 2026
        +--- Signed GET /invoices ------------------>|
        |<-- 200 OK ---------------------------------+
        |                                            |
-
-
-
-
-
-
-
-Meunier                   Expires 15 June 2027                  [Page 4]
-
-Internet-Draft         From API Keys to Signatures         December 2026
-
 
 4.1.  Obtaining a nonce
 
@@ -273,15 +238,6 @@ Internet-Draft         From API Keys to Signatures         December 2026
    with multiple URLs or signatures.  A failed check leaves the API key
    unchanged.
 
-
-
-
-
-Meunier                   Expires 15 June 2027                  [Page 5]
-
-Internet-Draft         From API Keys to Signatures         December 2026
-
-
    Two API keys for the same account can grant different permissions.
    The origin therefore allows only one active association per URL.  If
    the URL is already registered, the origin returns 409 (Conflict) and
@@ -329,15 +285,6 @@ Internet-Draft         From API Keys to Signatures         December 2026
 
       *Editor's note:* This section is a work in progress.
 
-
-
-
-
-Meunier                   Expires 15 June 2027                  [Page 6]
-
-Internet-Draft         From API Keys to Signatures         December 2026
-
-
    The origin checks eligibility and any required approval before
    fetching a directory.  It verifies the signature against the key
    published at the signed URL even when another directory advertises
@@ -382,17 +329,6 @@ Internet-Draft         From API Keys to Signatures         December 2026
    [RFC8288]  Nottingham, M., "Web Linking", RFC 8288,
               DOI 10.17487/RFC8288, October 2017,
               <https://www.rfc-editor.org/rfc/rfc8288>.
-
-
-
-
-
-
-
-Meunier                   Expires 15 June 2027                  [Page 7]
-
-Internet-Draft         From API Keys to Signatures         December 2026
-
 
    [RFC9110]  Fielding, R., Ed., Nottingham, M., Ed., and J. Reschke,
               Ed., "HTTP Semantics", STD 97, RFC 9110,
@@ -442,14 +378,6 @@ Appendix A.  Example of Enrollment
    The account holder has approved https://client.example/keys.json for
    this key.  The directory contains the following public key.
 
-
-
-
-Meunier                   Expires 15 June 2027                  [Page 8]
-
-Internet-Draft         From API Keys to Signatures         December 2026
-
-
    {"keys":[{
      "kty":"OKP",
      "crv":"Ed25519",
@@ -496,16 +424,6 @@ Internet-Draft         From API Keys to Signatures         December 2026
    On 31 December the script signs the request for its next invoice.  It
    no longer sends the API key.
 
-
-
-
-
-
-Meunier                   Expires 15 June 2027                  [Page 9]
-
-Internet-Draft         From API Keys to Signatures         December 2026
-
-
    GET /invoices/12 HTTP/1.1
    Host: origin.example
    Signature-Agent: sig="https://client.example/keys.json"
@@ -539,22 +457,3 @@ Author's Address
    Thibault Meunier
    Cloudflare
    Email: ot-ietf@thibault.uk
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-Meunier                   Expires 15 June 2027                 [Page 10]
