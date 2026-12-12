@@ -19,11 +19,11 @@ author:
     organization: Cloudflare
     email: ot-ietf@thibault.uk
 normative:
-  RFC8288:
-  RFC9110:
-  RFC9111:
-  RFC9457:
-  RFC9651:
+  WEB-LINKING: RFC8288
+  HTTP: RFC9110
+  HTTP-CACHE: RFC9111
+  PROBLEM-DETAILS: RFC9457
+  STRUCTURED-HEADERS: RFC9651
 informative:
   ANTHROPIC:
     title: "OpenAI SDK compatibility"
@@ -83,6 +83,9 @@ For instance, the script can use the same Chat Completions request
 format with OpenAI ({{OPENAI}}), Anthropic ({{ANTHROPIC}}), Gemini
 ({{GEMINI}}), OpenRouter ({{OPENROUTER}}) and Cloudflare AI Gateway
 ({{AI-GATEWAY}}). It still needs to know how to replace each key.
+
+> **Editor's note:** We could move these links to a section on
+> use cases.
 
 An origin can advertise rotation while clients that rely on manual
 rotation continue to use their existing keys. How a client presents
@@ -160,7 +163,7 @@ client loses the ability to rotate. Two legitimate clients sharing
 a key can see the same failure. Account holders SHOULD give each
 client its own key.
 
-The origin SHOULD, where possible, notify the account holder of each
+The origin SHOULD notify the account holder of each
 rotation through a channel independent of the key. It records which
 key changed and when, without revealing the secret.
 
@@ -177,28 +180,53 @@ first can keep renewing access until the account holder intervenes.
 
 # Rotation
 
+The following example shows how the script rotates its key
+between two inference requests. See {{example}} for the full
+exchange.
+
 ~~~aasvg
 +--------+                                   +--------+
 | Client |                                   | Origin |
 +---+----+                                   +---+----+
     |                                            |
-    +--- POST /v1/chat/completions, old key ---->|
+    +--- POST /infer with the old key ---------->|
     |<-- 200 OK, rotation link and expiry -------+
     |                                            |
     +--- POST /rotate with current key --------->|
     |<-- 200 OK, new key ------------------------+
     |                                            |
-    +--- POST /v1/chat/completions, new key ---->|
+    +--- POST /infer with the new key ---------->|
     |<-- 200 OK ---------------------------------+
     |                                            |
 ~~~
 
 ## Discovering the endpoint
 
+In this example the script sends its key in `X-API-Key`.
+
+~~~ http
+X-API-Key: abcd1234
+~~~
+
 An origin MAY advertise a rotation endpoint using the Link field
-({{RFC8288}}) with the relation type `api-key-rotation`. It MAY
-also send `API-Key-Expires`, a Structured Field Item of type Date
-({{RFC9651}}). Either field can appear on its own.
+({{WEB-LINKING}}) with the relation type `api-key-rotation`.
+
+For instance, the origin can advertise `/rotate` as follows.
+
+~~~ http
+Link: </rotate>; rel="api-key-rotation"
+~~~
+
+The origin MAY also send `API-Key-Expires`, a Structured Field
+Item of type Date ({{STRUCTURED-HEADERS}}). Either field can appear
+on its own.
+
+For example, if the key expires on 15 December 2029 at 00:00 UTC,
+the origin can send the following field.
+
+~~~ http
+API-Key-Expires: @1891987200
+~~~
 
 On an ordinary response the date applies to the key used for the
 request. Omitting it says nothing about how long the key will work.
@@ -209,7 +237,7 @@ own policy and MUST NOT follow redirects. For instance, a link
 cannot override a path configured when the client received the key.
 
 The origin MUST prevent reuse of key-specific fields for a different
-key, for instance with `Cache-Control: no-store` ({{RFC9111}}).
+key, for instance with `Cache-Control: no-store` ({{HTTP-CACHE}}).
 Even a private cache can serve more than one key.
 
 ## Asking for a replacement
@@ -217,9 +245,17 @@ Even a private cache can serve more than one key.
 The client decides when to rotate within the policy set by the
 origin. It sends a POST without content to the rotation endpoint.
 For this POST the client MUST present the current key in Authorization
-using the Bearer scheme. This applies
-even if the client uses `X-API-Key` for inference requests. In
-{{example}} the script uses Bearer for both.
+using the Bearer scheme.
+
+In this example the script uses Bearer to present the same key
+it sent in `X-API-Key`.
+
+~~~ http
+POST /rotate HTTP/1.1
+Host: origin.example
+Authorization: Bearer abcd1234
+Content-Length: 0
+~~~
 
 > **Editor's note:** Should we use Bearer or define a field for
 > the API key? Some keys do not fit the Bearer syntax. The origin
@@ -237,6 +273,26 @@ key. It MUST fit both the API's existing credential format and the
 Bearer syntax. The origin MUST give the replacement a finite
 lifetime and report its expiry in this response.
 
+For example, the origin can return a replacement key that expires
+on 15 January 2030 at 00:00 UTC.
+
+~~~ http
+HTTP/1.1 200 OK
+Content-Type: application/octet-stream
+Content-Length: 8
+API-Key-Expires: @1894665600
+Cache-Control: no-store
+
+efgh5678
+~~~
+
+In this example the script sends the following field on its next
+inference request.
+
+~~~ http
+X-API-Key: efgh5678
+~~~
+
 ## What happens to the old key? {#states}
 
 By default the origin retires the old key as soon as rotation or
@@ -251,19 +307,39 @@ can still access the API. Overlap MUST end by the old key's expiry.
 | Retired, expired or revoked | No | No |
 
 The client MAY request immediate retirement with `API-Key-Retire`,
-a Structured Field Item of type Boolean ({{RFC9651}}). If the value
-is true, the origin MUST retire the old key without overlap or
-reject the operation before making any change, for instance with
-409 (Conflict).
+a Structured Field Item of type Boolean ({{STRUCTURED-HEADERS}}).
+
+For example, to skip overlap the script can add the following
+field to its POST.
+
+~~~ http
+API-Key-Retire: ?1
+~~~
+
+If the value is true, the origin MUST retire the old key without
+overlap or reject the operation before making any change, for
+instance with 409 (Conflict).
 A false or absent value leaves overlap to the origin. A malformed
 value results in 400 (Bad Request).
 
 A missing or invalid key results in an error. This can be
-401 (Unauthorized) with a Bearer challenge ({{RFC9110}}).
+401 (Unauthorized) with a Bearer challenge ({{HTTP}}).
 The origin MAY distinguish expired and revoked keys using the
 problem types `https://example.org/api-key-expired` and
-`https://example.org/api-key-revoked` ({{RFC9457}}). These URIs
+`https://example.org/api-key-revoked` ({{PROBLEM-DETAILS}}). These URIs
 are placeholders pending registration.
+
+For instance, if the script waits until the key expires, the
+origin can respond as follows.
+
+~~~ http
+HTTP/1.1 401 Unauthorized
+WWW-Authenticate: Bearer
+Content-Type: application/problem+json
+Content-Length: 46
+
+{"type":"https://example.org/api-key-expired"}
+~~~
 
 A valid key without rotation permission and a second rotation
 during overlap both result in errors. For instance, the origin
@@ -336,20 +412,18 @@ types for expired and revoked keys.
 
 # Example of API Key Rotation {#example}
 
-The script makes a Chat Completions request over HTTPS. The path
-and model name depend on the provider. In this example the origin
-also supports rotation. We omit the inference response bodies.
-The JSON request bodies use LF for line breaks.
+The script makes an inference request over HTTPS using `X-API-Key`.
+The origin advertises rotation in its response. We omit the
+inference response bodies.
 
 ~~~ http
-POST /v1/chat/completions HTTP/1.1
+POST /infer HTTP/1.1
 Host: origin.example
-Authorization: Bearer abcd1234
+X-API-Key: abcd1234
 Content-Type: application/json
-Content-Length: 82
+Content-Length: 27
 
-{"model":"gpt-4.1-mini",
- "messages":[{"role":"user","content":"What is 2 + 2?"}]}
+{"prompt":"What is 2 + 2?"}
 ~~~
 
 ~~~ http
@@ -361,8 +435,9 @@ API-Key-Expires: @1891987200
 Content-Type: application/json
 ~~~
 
-The key expires on 15 December. The script asks for a replacement
-and immediate retirement of the old key.
+The key expires on 15 December. The script presents the same
+key in Authorization to ask for a replacement and immediate
+retirement of the old key.
 
 ~~~ http
 POST /rotate HTTP/1.1
@@ -388,14 +463,13 @@ key expires on 15 January. The script uses it for the next
 inference request.
 
 ~~~ http
-POST /v1/chat/completions HTTP/1.1
+POST /infer HTTP/1.1
 Host: origin.example
-Authorization: Bearer efgh5678
+X-API-Key: efgh5678
 Content-Type: application/json
-Content-Length: 82
+Content-Length: 27
 
-{"model":"gpt-4.1-mini",
- "messages":[{"role":"user","content":"What is 2 + 3?"}]}
+{"prompt":"What is 2 + 3?"}
 ~~~
 
 ~~~ http

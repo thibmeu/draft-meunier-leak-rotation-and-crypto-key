@@ -20,11 +20,11 @@ author:
     organization: Cloudflare
     email: ot-ietf@thibault.uk
 normative:
-  RFC8288:
-  RFC7638:
-  RFC9110:
-  RFC9421:
-  RFC9530:
+  WEB-LINKING: RFC8288
+  JWK-THUMBPRINT: RFC7638
+  HTTP: RFC9110
+  HTTP-MESSAGE-SIGNATURES: RFC9421
+  DIGEST-FIELDS: RFC9530
   SIGNATURE-AGENT: I-D.ietf-webbotauth-httpsig-protocol
   ROTATION:
     title: API Key Rotation over HTTP
@@ -73,13 +73,24 @@ requests with its own private key. The origin retires the API key.
 
 Consider a script that makes inference requests to three different
 providers. Each gets a copy of its API key on every request.
+
+For instance, the script can use the same Chat Completions request
+format with OpenAI ({{OPENAI}}), Anthropic ({{ANTHROPIC}}), Gemini
+({{GEMINI}}), OpenRouter ({{OPENROUTER}}) and Cloudflare AI Gateway
+({{AI-GATEWAY}}).
+
+> **Editor's note:** We could move these links to a section on
+> use cases.
+
 With SSH, the script can use a keystore to sign without ever
 sending its private key to the server.
 
-The script can do the same over HTTP ({{RFC9421}}). Signature-Agent
-({{Section 5.2.1 of SIGNATURE-AGENT}}) tells each provider where to find
-the public keys. Each provider decides what the script can access
-without involving a separate authorization server.
+The script can do the same with HTTP Message Signatures
+({{HTTP-MESSAGE-SIGNATURES}}).
+The `Signature-Agent` header ({{Section 5.2.1 of SIGNATURE-AGENT}})
+tells providers where to find the holder's public keys. Each
+provider decides what the script can access without involving a
+separate authorization server.
 
 Verifying the signature tells the origin which key signed the request.
 It does not tell the origin which models the script can use.
@@ -88,7 +99,7 @@ The origin already has that information for the API key. We describe
 how to associate those permissions with a Signature-Agent URL. We
 call this enrollment.
 
-# Relationship to API Key Rotation
+# Terminology {#terms}
 
 {::boilerplate bcp14-tagged}
 
@@ -132,7 +143,7 @@ does not extend that deadline.
 If the API key alone authorizes enrollment, an attacker with a
 copy can register their own URL first. Their signature proves
 they hold the private key. It says nothing about who was given
-the API key.
+the API key and who is in control of it now.
 
 The origin MUST obtain independent account-holder approval of the
 URL unless the account holder explicitly allows enrollment with
@@ -146,20 +157,44 @@ in that chain.
 
 # Enrollment
 
-The client publishes its keys at `https://client.example/keys.json`
+The client publishes its public keys in a directory
 ({{Section 5.5.1 of SIGNATURE-AGENT}}). The origin can also host the
 directory and supply its URL during account setup.
 
+For example, the script can publish the following key at
+`https://client.example/keys.json`.
+
+~~~ json
+{"keys":[{
+  "kty":"OKP",
+  "crv":"Ed25519",
+  "x":"Z9r4jz5P1aofS5cS4wvy6l70dRIzYgeMsHJZ_x-DDtg"
+}]}
+~~~
+
 The origin advertises a separate endpoint using the link relation
-`api-key-enrollment` ({{RFC8288}}). The client MUST apply the endpoint
-policy in {{ROTATION}}, including the prohibition on redirects.
+`api-key-enrollment` ({{WEB-LINKING}}).
+
+For instance, the origin can advertise `/enroll` as follows.
+
+~~~ http
+Link: </enroll>; rel="api-key-enrollment"
+~~~
+
+The client MUST apply the endpoint policy in {{ROTATION}},
+including the prohibition on redirects.
 
 Each signed request MUST carry one Ed25519 signature labeled `sig`
-({{RFC9421}}) and one Signature-Agent member with the same label.
+({{HTTP-MESSAGE-SIGNATURES}}) and one Signature-Agent member
+with the same label.
 The signature parameters MUST be `created`, `expires` and `keyid`,
 plus `nonce` when requested. The `keyid` is the base64url encoded
-SHA-256 JWK thumbprint ({{RFC7638}}) without padding.
-See {{example}}.
+SHA-256 JWK thumbprint ({{JWK-THUMBPRINT}}) without padding.
+
+The following example shows how the script enrolls its directory
+and signs its next request. See {{example}} for the full exchange.
+In the examples, a backslash at the end of a line and the
+following line break are for display only.
 
 ~~~aasvg
 +--------+                                   +--------+
@@ -174,16 +209,27 @@ See {{example}}.
     |                                            |
     |<-- 2xx ------------------------------------+
     |                                            |
-    +--- Signed POST /v1/chat/completions ------>|
+    +--- Signed POST /infer -------------------->|
     |<-- 200 OK ---------------------------------+
     |                                            |
 ~~~
 
 ## Obtaining a nonce
 
-The client sends an empty POST with its API key as in {{ROTATION}}
-and the directory URL in the `sig` member of Signature-Agent.
-This request changes no permissions.
+The client sends an empty POST with its API key in Authorization
+using the Bearer scheme ({{ROTATION}}) and the directory URL in
+the `sig` member of Signature-Agent. This request changes no
+permissions.
+
+For example, the script can ask to enroll its directory as follows.
+
+~~~ http
+POST /enroll HTTP/1.1
+Host: origin.example
+Authorization: Bearer abcd1234
+Content-Length: 0
+Signature-Agent: sig="https://client.example/keys.json"
+~~~
 
 A missing or invalid key results in the Bearer challenge defined
 in {{ROTATION}}. Pending approval, the origin returns 403 (Forbidden)
@@ -191,26 +237,51 @@ without Accept-Signature.
 
 For an eligible key with the required approval, the origin MUST
 return a 4xx response with `Cache-Control: no-store` and
-Accept-Signature ({{Section 5 of RFC9421}}). A 401 response also
-requires WWW-Authenticate ({{Section 15.5.2 of RFC9110}}).
+Accept-Signature ({{Section 5 of HTTP-MESSAGE-SIGNATURES}}). A 401
+response also requires WWW-Authenticate ({{Section 15.5.2 of HTTP}}).
 The requested signature covers the following components in order.
 
-* `@method`
-* `@target-uri`
-* `authorization`
-* The `sig` member of `signature-agent`, selected with the `key`
-  component parameter.
+* `@method` as defined in {{Section 2.2.1 of HTTP-MESSAGE-SIGNATURES}}
+* `@target-uri` as defined in {{Section 2.2.2 of HTTP-MESSAGE-SIGNATURES}}
+* `authorization` as defined in {{Section 11.6.2 of HTTP}}
+* One value within `signature-agent`, as defined in {{SIGNATURE-AGENT}},
+  selected with the `key` component parameter.
 
 The origin requests `created` and `expires` and supplies an
 unpredictable, short-lived `nonce`. It MUST bind the nonce to the
 API key, endpoint and exact directory URL. The client MUST NOT
 sign in response to a challenge that does not match this profile.
 
+In this example the origin uses a 403 response to ask the script
+to sign its next POST.
+
+~~~ http
+HTTP/1.1 403 Forbidden
+Cache-Control: no-store
+Content-Length: 0
+Accept-Signature: sig=("@method" "@target-uri" "authorization"\
+ "signature-agent";key="sig");created;expires;\
+nonce="TRK93_IrrwP_CNU3U_eNjMb_LVzA0FtJ"
+~~~
+
 ## Registering a URL
 
 The client repeats the empty POST once with the requested signature.
 Covering Authorization binds the signature to the API key whose
 permissions the client wants to associate with the URL.
+
+In this example the script adds the following two fields to its
+POST. The `nonce` comes from Accept-Signature and the `keyid`
+identifies the key in the directory.
+
+~~~ http
+Signature-Input: sig=("@method" "@target-uri" "authorization"\
+ "signature-agent";key="sig");created=1890734402;\
+expires=1890734462;nonce="TRK93_IrrwP_CNU3U_eNjMb_LVzA0FtJ";\
+keyid="_0bwKGT7QgbwV-I28yE3uaWotFNvz5AoXH4L3FoSLPM"
+Signature: sig=:5bUAJ3/AVPA6JkmrqTp98Pp2EIvB5DwGFw0PH74xKw43VNG2M2\
+An6Oey5OkoWCI51noyw+VuXLa5r1yI29GVDg==:
+~~~
 
 The origin MUST check the key, permission, challenge binding,
 times and coverage. It MUST verify the signature with the key
@@ -230,7 +301,14 @@ the URL with at most the permissions of the API key.
 
 The origin MUST include `Cache-Control: no-store` on a successful
 (2xx) response. A client receiving 202 (Accepted) MUST NOT assume
-enrollment has completed ({{Section 15.3.3 of RFC9110}}).
+enrollment has completed ({{Section 15.3.3 of HTTP}}).
+
+In this example the origin has registered the URL.
+
+~~~ http
+HTTP/1.1 204 No Content
+Cache-Control: no-store
+~~~
 
 The retirement rules in {{ROTATION}} apply. Until retirement the
 old key can still access the API. It cannot rotate or enroll again.
@@ -245,10 +323,32 @@ For access to this account the origin MUST require coverage of the
 Signature-Agent member, `@method` and `@target-uri`.
 
 For requests with content the client also covers Content-Digest
-({{RFC9530}}) and the origin verifies it. Otherwise, someone could
+({{DIGEST-FIELDS}}) and the origin verifies it. Otherwise, someone could
 change the model or the prompt without invalidating the signature.
 The origin requires coverage of any other field that changes the
 authorized operation.
+
+For example, the script signs Content-Type and Content-Digest
+along with the method, target URI and directory URL for its next
+inference request.
+
+~~~ http
+POST /infer HTTP/1.1
+Host: origin.example
+Signature-Agent: sig="https://client.example/keys.json"
+Content-Type: application/json
+Content-Length: 27
+Content-Digest: sha-256=:\
+eDozxW2RRVYHMr5J+68kAqrwZMtj8m54DJYOSU3Zzs4=:
+Signature-Input: sig=("@method" "@target-uri" "signature-agent";\
+key="sig" "content-type" "content-digest");created=1890734403;\
+expires=1890734463;\
+keyid="_0bwKGT7QgbwV-I28yE3uaWotFNvz5AoXH4L3FoSLPM"
+Signature: sig=:oMJ3GSx8meuLChkT9/CuNyJJu1x9fks7GGNQLBOx1b7/1I/rnQ\
+nJRtJ7X1hqw6+OPsdk0EtUuZdKKOfZPAf0Aw==:
+
+{"prompt":"What is 2 + 3?"}
+~~~
 
 The origin MUST verify the signature against the registered
 directory, check its validity period and ensure the association
@@ -294,25 +394,19 @@ TODO. Register the `api-key-enrollment` link relation.
 
 # Example of Enrollment {#example}
 
-The script can use the same Chat Completions request
-format with OpenAI ({{OPENAI}}), Anthropic ({{ANTHROPIC}}), Gemini
-({{GEMINI}}), OpenRouter ({{OPENROUTER}}) and Cloudflare AI Gateway
-({{AI-GATEWAY}}).
-
-In this example the origin also offers enrollment. All requests
-use HTTPS. We omit the inference response bodies. The JSON request
-bodies use LF for line breaks. A backslash at the end of a line
-and the following line break are for display only.
+The script makes an inference request over HTTPS using `X-API-Key`.
+The origin offers enrollment. We omit the inference response bodies.
+A backslash at the end of a line and the following line break are
+for display only.
 
 ~~~ http
-POST /v1/chat/completions HTTP/1.1
+POST /infer HTTP/1.1
 Host: origin.example
-Authorization: Bearer abcd1234
+X-API-Key: abcd1234
 Content-Type: application/json
-Content-Length: 82
+Content-Length: 27
 
-{"model":"gpt-4.1-mini",
- "messages":[{"role":"user","content":"What is 2 + 2?"}]}
+{"prompt":"What is 2 + 2?"}
 ~~~
 
 ~~~ http
@@ -331,7 +425,7 @@ for this key. The directory contains the following public key.
 {"keys":[{
   "kty":"OKP",
   "crv":"Ed25519",
-  "x":"UpWuiNWm4-lY55GPeV8wVvccGYC0ekc7iORWfgxsrbw"
+  "x":"Z9r4jz5P1aofS5cS4wvy6l70dRIzYgeMsHJZ_x-DDtg"
 }]}
 ~~~
 
@@ -368,9 +462,9 @@ Signature-Agent: sig="https://client.example/keys.json"
 Signature-Input: sig=("@method" "@target-uri" "authorization"\
  "signature-agent";key="sig");created=1890734402;\
 expires=1890734462;nonce="TRK93_IrrwP_CNU3U_eNjMb_LVzA0FtJ";\
-keyid="nzbXjgd4yl0TN-ZZis0bq63pIdF72sKpZPMk13PqKy4"
-Signature: sig=:kpfNBPcvkyquM+X3K3w7DjTPDo4lmr5ZOZ/NX3FExVJmC1mvCL\
-s7O+omh63VH4bXi7clmWeuOT6WG0EFxtgTCA==:
+keyid="_0bwKGT7QgbwV-I28yE3uaWotFNvz5AoXH4L3FoSLPM"
+Signature: sig=:5bUAJ3/AVPA6JkmrqTp98Pp2EIvB5DwGFw0PH74xKw43VNG2M2\
+An6Oey5OkoWCI51noyw+VuXLa5r1yI29GVDg==:
 ~~~
 
 ~~~ http
@@ -383,22 +477,21 @@ The script signs its next inference request. It no longer sends
 the API key.
 
 ~~~ http
-POST /v1/chat/completions HTTP/1.1
+POST /infer HTTP/1.1
 Host: origin.example
 Signature-Agent: sig="https://client.example/keys.json"
 Content-Type: application/json
-Content-Length: 82
+Content-Length: 27
 Content-Digest: sha-256=:\
-e5qQ1Nfh1MKNlvaHiB6kVNAyggvAmFVoyIwadJV6+bU=:
+eDozxW2RRVYHMr5J+68kAqrwZMtj8m54DJYOSU3Zzs4=:
 Signature-Input: sig=("@method" "@target-uri" "signature-agent";\
 key="sig" "content-type" "content-digest");created=1890734403;\
 expires=1890734463;\
-keyid="nzbXjgd4yl0TN-ZZis0bq63pIdF72sKpZPMk13PqKy4"
-Signature: sig=:9BQuLhx8MpLqgOwr3KrWTrQUO+KB3zH2ieiY8W1fnMnrThFhqT\
-tijb966Dix715H/SBpn42eDLI6I0SvvoAmCw==:
+keyid="_0bwKGT7QgbwV-I28yE3uaWotFNvz5AoXH4L3FoSLPM"
+Signature: sig=:oMJ3GSx8meuLChkT9/CuNyJJu1x9fks7GGNQLBOx1b7/1I/rnQ\
+nJRtJ7X1hqw6+OPsdk0EtUuZdKKOfZPAf0Aw==:
 
-{"model":"gpt-4.1-mini",
- "messages":[{"role":"user","content":"What is 2 + 3?"}]}
+{"prompt":"What is 2 + 3?"}
 ~~~
 
 ~~~ http
