@@ -19,13 +19,37 @@ author:
     organization: Cloudflare
     email: ot-ietf@thibault.uk
 normative:
-  RFC6750:
   RFC8288:
   RFC9110:
   RFC9111:
   RFC9457:
   RFC9651:
 informative:
+  ANTHROPIC:
+    title: "OpenAI SDK compatibility"
+    target: https://platform.claude.com/docs/en/api/openai-sdk
+    author:
+      - org: Anthropic
+  GEMINI:
+    title: "OpenAI compatibility"
+    target: https://ai.google.dev/gemini-api/docs/openai
+    author:
+      - org: Google
+  AI-GATEWAY:
+    title: "AI Gateway REST API"
+    target: https://developers.cloudflare.com/ai-gateway/usage/rest-api/
+    author:
+      - org: Cloudflare
+  OPENROUTER:
+    title: "Create a chat completion"
+    target: https://openrouter.ai/docs/api/api-reference/chat/create-a-chat-completion
+    author:
+      - org: OpenRouter
+  OPENAI:
+    title: "Create chat completion"
+    target: https://platform.openai.com/docs/api-reference/chat/create
+    author:
+      - org: OpenAI
   KEY-LEAKS:
     title: Keeping secrets out of public repositories
     target: https://github.blog/news-insights/product-news/keeping-secrets-out-of-public-repositories/
@@ -43,19 +67,22 @@ when the key expires and where to ask for a replacement.
 
 # Introduction
 
-Consider a script that downloads invoices from three providers on the
-last day of each month. All three providers let you copy a key from
-their website. Each has a different way to replace it.
+Consider a script that makes inference requests to three different
+providers. All three providers let you copy an API key from their
+website. Each has a different way to manage it.
 
 A key checked into a public repository can leak ({{KEY-LEAKS}}).
 Giving the key an expiration date limits how long the copy works.
 It also gives the script an expiration date unless someone replaces
 the key.
 
-On 30 November the script downloads an invoice with a key that expires
-on 15 December. By the time the script runs again, it will be too late.
-The response carrying the November invoice could already tell the
-script when the key expires and where to rotate it.
+The response to an inference request could already tell the script
+when its key expires and where to rotate it.
+
+For instance, the script can use the same Chat Completions request
+format with OpenAI ({{OPENAI}}), Anthropic ({{ANTHROPIC}}), Gemini
+({{GEMINI}}), OpenRouter ({{OPENROUTER}}) and Cloudflare AI Gateway
+({{AI-GATEWAY}}). It still needs to know how to replace each key.
 
 An origin can advertise rotation while clients that rely on manual
 rotation continue to use their existing keys. How a client presents
@@ -67,7 +94,7 @@ one provider might use `X-API-Key` and another `Authorization`.
 {::boilerplate bcp14-tagged}
 
 **API key**
-: A bearer credential a client presents to access an HTTP API.
+: An opaque credential a client presents to access an HTTP API.
 
 **Origin**
 : The server exposing the API. It issues API keys or delegates
@@ -117,9 +144,9 @@ the key alone, the origin cannot tell which copy was used.
 
 # Who can rotate a key? {#trust}
 
-Permission to download invoices does not imply permission to replace
-the key used to download them. The origin MUST explicitly authorize
-rotation for each key.
+Permission to make inference requests does not imply permission
+to replace the key used to make them. The origin MUST explicitly
+authorize rotation for each key.
 
 If the key alone authorizes rotation, any of the three holders in
 {{system}} can rotate it. An origin can also require a management
@@ -133,9 +160,9 @@ client loses the ability to rotate. Two legitimate clients sharing
 a key can see the same failure. Account holders SHOULD give each
 client its own key.
 
-The origin SHOULD notify the account holder of each rotation through
-a channel independent of the key. It records which key changed and
-when, without revealing the secret.
+The origin SHOULD, where possible, notify the account holder of each
+rotation through a channel independent of the key. It records which
+key changed and when, without revealing the secret.
 
 ## How long does access last? {#lifetime}
 
@@ -155,13 +182,13 @@ first can keep renewing access until the account holder intervenes.
 | Client |                                   | Origin |
 +---+----+                                   +---+----+
     |                                            |
-    +--- GET /invoices with current key -------->|
+    +--- POST /v1/chat/completions, old key ---->|
     |<-- 200 OK, rotation link and expiry -------+
     |                                            |
     +--- POST /rotate with current key --------->|
     |<-- 200 OK, new key ------------------------+
     |                                            |
-    +--- GET /invoices with new key ------------>|
+    +--- POST /v1/chat/completions, new key ---->|
     |<-- 200 OK ---------------------------------+
     |                                            |
 ~~~
@@ -190,8 +217,9 @@ Even a private cache can serve more than one key.
 The client decides when to rotate within the policy set by the
 origin. It sends a POST without content to the rotation endpoint.
 For this POST the client MUST present the current key in Authorization
-using the Bearer scheme ({{Section 2.1 of RFC6750}}). The script
-in {{example}} continues to use `X-API-Key` to download invoices.
+using the Bearer scheme. This applies
+even if the client uses `X-API-Key` for inference requests. In
+{{example}} the script uses Bearer for both.
 
 > **Editor's note:** Should we use Bearer or define a field for
 > the API key? Some keys do not fit the Bearer syntax. The origin
@@ -202,7 +230,7 @@ its rotation and enrollment permissions and issue one replacement
 in a single atomic operation. The replacement MUST NOT grant any
 additional permissions.
 
-On success the origin MUST return 200 (OK) with
+On success the origin MUST return a 2xx response with
 `Content-Type: application/octet-stream`, `Cache-Control: no-store`
 and `API-Key-Expires`. The entire response body is the replacement
 key. It MUST fit both the API's existing credential format and the
@@ -225,24 +253,28 @@ can still access the API. Overlap MUST end by the old key's expiry.
 The client MAY request immediate retirement with `API-Key-Retire`,
 a Structured Field Item of type Boolean ({{RFC9651}}). If the value
 is true, the origin MUST retire the old key without overlap or
-reject the operation with 409 (Conflict) before making any change.
+reject the operation before making any change, for instance with
+409 (Conflict).
 A false or absent value leaves overlap to the origin. A malformed
 value results in 400 (Bad Request).
 
-A missing or invalid key results in 401 (Unauthorized) with a
-Bearer challenge ({{RFC9110}}). The origin MAY distinguish expired
-and revoked keys using the problem types
-`https://example.org/api-key-expired` and
+A missing or invalid key results in an error. This can be
+401 (Unauthorized) with a Bearer challenge ({{RFC9110}}).
+The origin MAY distinguish expired and revoked keys using the
+problem types `https://example.org/api-key-expired` and
 `https://example.org/api-key-revoked` ({{RFC9457}}). These URIs
 are placeholders pending registration.
 
-A valid key without rotation permission results in 403 (Forbidden).
-A second rotation during overlap results in 409 (Conflict).
+A valid key without rotation permission and a second rotation
+during overlap both result in errors. For instance, the origin
+can return 403 (Forbidden) for the former and 409 (Conflict)
+for the latter.
 
 ## What if the response is lost?
 
-Suppose the script times out and can still download invoices.
-Did the rotation fail, or is the old key still in overlap?
+Suppose the rotation request times out and the script can still
+make inference requests with the old key. Did the rotation fail,
+or is the old key still in overlap?
 
 When the origin generates the new secret, recovery is a security
 issue. If presenting the old key were enough to recover the new
@@ -304,14 +336,20 @@ types for expired and revoked keys.
 
 # Example of API Key Rotation {#example}
 
-On 30 November the script downloads its November invoice over HTTPS.
-The origin tells it that its key expires on 15 December, before
-the script runs again.
+The script makes a Chat Completions request over HTTPS. The path
+and model name depend on the provider. In this example the origin
+also supports rotation. We omit the inference response bodies.
+The JSON request bodies use LF for line breaks.
 
 ~~~ http
-GET /invoices/11 HTTP/1.1
+POST /v1/chat/completions HTTP/1.1
 Host: origin.example
-X-API-Key: abcd1234
+Authorization: Bearer abcd1234
+Content-Type: application/json
+Content-Length: 82
+
+{"model":"gpt-4.1-mini",
+ "messages":[{"role":"user","content":"What is 2 + 2?"}]}
 ~~~
 
 ~~~ http
@@ -321,13 +359,10 @@ Cache-Control: no-store
 Link: </rotate>; rel="api-key-rotation"
 API-Key-Expires: @1891987200
 Content-Type: application/json
-Content-Length: 14
-
-["invoice-11"]
 ~~~
 
-The script asks for a replacement and immediate retirement of
-the old key.
+The key expires on 15 December. The script asks for a replacement
+and immediate retirement of the old key.
 
 ~~~ http
 POST /rotate HTTP/1.1
@@ -349,23 +384,25 @@ efgh5678
 ~~~
 
 The script saves the eight bytes of the response body. The new
-key expires on 15 January. On 31 December the script uses it in
-the same field as before.
+key expires on 15 January. The script uses it for the next
+inference request.
 
 ~~~ http
-GET /invoices/12 HTTP/1.1
+POST /v1/chat/completions HTTP/1.1
 Host: origin.example
-X-API-Key: efgh5678
+Authorization: Bearer efgh5678
+Content-Type: application/json
+Content-Length: 82
+
+{"model":"gpt-4.1-mini",
+ "messages":[{"role":"user","content":"What is 2 + 3?"}]}
 ~~~
 
 ~~~ http
 HTTP/1.1 200 OK
-Date: Mon, 31 Dec 2029 12:00:00 GMT
+Date: Fri, 30 Nov 2029 12:00:02 GMT
 Cache-Control: no-store
 Content-Type: application/json
-Content-Length: 14
-
-["invoice-12"]
 ~~~
 
 # Acknowledgments

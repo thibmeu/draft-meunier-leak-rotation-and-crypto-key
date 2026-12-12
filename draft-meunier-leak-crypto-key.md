@@ -25,7 +25,7 @@ normative:
   RFC9110:
   RFC9421:
   RFC9530:
-  WEBBOTAUTH: I-D.ietf-webbotauth-httpsig-protocol
+  SIGNATURE-AGENT: I-D.ietf-webbotauth-httpsig-protocol
   ROTATION:
     title: API Key Rotation over HTTP
     author:
@@ -33,6 +33,32 @@ normative:
     seriesinfo:
       Internet-Draft: draft-meunier-leak-rotation-00
     date: December 2026
+informative:
+  ANTHROPIC:
+    title: "OpenAI SDK compatibility"
+    target: https://platform.claude.com/docs/en/api/openai-sdk
+    author:
+      - org: Anthropic
+  GEMINI:
+    title: "OpenAI compatibility"
+    target: https://ai.google.dev/gemini-api/docs/openai
+    author:
+      - org: Google
+  AI-GATEWAY:
+    title: "AI Gateway REST API"
+    target: https://developers.cloudflare.com/ai-gateway/usage/rest-api/
+    author:
+      - org: Cloudflare
+  OPENROUTER:
+    title: "Create a chat completion"
+    target: https://openrouter.ai/docs/api/api-reference/chat/create-a-chat-completion
+    author:
+      - org: OpenRouter
+  OPENAI:
+    title: "Create chat completion"
+    target: https://platform.openai.com/docs/api-reference/chat/create
+    author:
+      - org: OpenAI
 ...
 
 --- abstract
@@ -45,18 +71,18 @@ requests with its own private key. The origin retires the API key.
 
 # Introduction
 
-Consider a script that downloads invoices from three providers.
-Each gets a copy of its API key on every request. With SSH, the
-script can use a keystore to sign without ever sending its
-private key to the server.
+Consider a script that makes inference requests to three different
+providers. Each gets a copy of its API key on every request.
+With SSH, the script can use a keystore to sign without ever
+sending its private key to the server.
 
 The script can do the same over HTTP ({{RFC9421}}). Signature-Agent
-({{Section 5.2.1 of WEBBOTAUTH}}) tells each provider where to find
+({{Section 5.2.1 of SIGNATURE-AGENT}}) tells each provider where to find
 the public keys. Each provider decides what the script can access
 without involving a separate authorization server.
 
 Verifying the signature tells the origin which key signed the request.
-It does not tell the origin whose invoices the script can download.
+It does not tell the origin which models the script can use.
 
 The origin already has that information for the API key. We describe
 how to associate those permissions with a Signature-Agent URL. We
@@ -78,8 +104,9 @@ succeed.
 # Who controls the signing keys?
 
 The account holder authorizes enrollment for a given API key. This
-grants an additional permission. Permission to download invoices
-does not imply permission to decide who else can download them.
+grants an additional permission. Permission to make inference
+requests does not imply permission to decide who else can make
+them on the same account.
 
 The script could register a public key with each provider. When
 that key changes, all three providers would need the new one.
@@ -98,7 +125,7 @@ the API key but MUST NOT outlast the original authorization
 does not extend that deadline.
 
 > **Editor's note:** How does the script learn when the association
-> expires? It should find out before the next invoice request fails.
+> expires? It should find out before the next inference request fails.
 
 ## What if the API key leaked?
 
@@ -120,7 +147,7 @@ in that chain.
 # Enrollment
 
 The client publishes its keys at `https://client.example/keys.json`
-({{Section 5.5.1 of WEBBOTAUTH}}). The origin can also host the
+({{Section 5.5.1 of SIGNATURE-AGENT}}). The origin can also host the
 directory and supply its URL during account setup.
 
 The origin advertises a separate endpoint using the link relation
@@ -147,7 +174,7 @@ See {{example}}.
     |                                            |
     |<-- 2xx ------------------------------------+
     |                                            |
-    +--- Signed GET /invoices ------------------>|
+    +--- Signed POST /v1/chat/completions ------>|
     |<-- 200 OK ---------------------------------+
     |                                            |
 ~~~
@@ -215,13 +242,13 @@ coverage of `api-key-retire` as the last component.
 
 The client omits the API key and signs each request.
 For access to this account the origin MUST require coverage of the
-Signature-Agent member, `@method` and `@target-uri`. Covering only
-the authority would let a signature for November's invoice also
-work for December's.
+Signature-Agent member, `@method` and `@target-uri`.
 
 For requests with content the client also covers Content-Digest
-({{RFC9530}}) and the origin verifies it. The origin requires coverage
-of any other field that changes the authorized operation.
+({{RFC9530}}) and the origin verifies it. Otherwise, someone could
+change the model or the prompt without invalidating the signature.
+The origin requires coverage of any other field that changes the
+authorized operation.
 
 The origin MUST verify the signature against the registered
 directory, check its validity period and ensure the association
@@ -233,7 +260,7 @@ fresh nonce atomically with the operation.
 A signature can otherwise be replayed until it expires.
 
 If the enrollment response is lost, the client still has its private
-key. It can try a signed GET for an invoice. If that fails, the
+key. It can sign its next inference request. If that fails, the
 account holder can check which URL the origin registered.
 
 # Security Considerations
@@ -267,14 +294,25 @@ TODO. Register the `api-key-enrollment` link relation.
 
 # Example of Enrollment {#example}
 
-The script downloads its November invoice over HTTPS. In this
-example the origin offers enrollment. A backslash at the end of a line
+The script can use the same Chat Completions request
+format with OpenAI ({{OPENAI}}), Anthropic ({{ANTHROPIC}}), Gemini
+({{GEMINI}}), OpenRouter ({{OPENROUTER}}) and Cloudflare AI Gateway
+({{AI-GATEWAY}}).
+
+In this example the origin also offers enrollment. All requests
+use HTTPS. We omit the inference response bodies. The JSON request
+bodies use LF for line breaks. A backslash at the end of a line
 and the following line break are for display only.
 
 ~~~ http
-GET /invoices/11 HTTP/1.1
+POST /v1/chat/completions HTTP/1.1
 Host: origin.example
-X-API-Key: abcd1234
+Authorization: Bearer abcd1234
+Content-Type: application/json
+Content-Length: 82
+
+{"model":"gpt-4.1-mini",
+ "messages":[{"role":"user","content":"What is 2 + 2?"}]}
 ~~~
 
 ~~~ http
@@ -284,9 +322,6 @@ Cache-Control: no-store
 Link: </enroll>; rel="api-key-enrollment"
 API-Key-Expires: @1891987200
 Content-Type: application/json
-Content-Length: 14
-
-["invoice-11"]
 ~~~
 
 The account holder has approved `https://client.example/keys.json`
@@ -296,7 +331,7 @@ for this key. The directory contains the following public key.
 {"keys":[{
   "kty":"OKP",
   "crv":"Ed25519",
-  "x":"YBARJiEm0R78qQUmy90pmYGyMsEthTt84sraGng3c_A"
+  "x":"UpWuiNWm4-lY55GPeV8wVvccGYC0ekc7iORWfgxsrbw"
 }]}
 ~~~
 
@@ -333,9 +368,9 @@ Signature-Agent: sig="https://client.example/keys.json"
 Signature-Input: sig=("@method" "@target-uri" "authorization"\
  "signature-agent";key="sig");created=1890734402;\
 expires=1890734462;nonce="TRK93_IrrwP_CNU3U_eNjMb_LVzA0FtJ";\
-keyid="Kivd7hWgMAxIznzuy3uKP9DmrdhqYFtqBiBtkQFY4Vs"
-Signature: sig=:d8WRzws3myA7jcoRK3Dj5lcjxLDfdKHynDgLgaudpwVREWBmM/\
-f4syKVaKehB/aRjH98f792BcPnOPnHifi1AQ==:
+keyid="nzbXjgd4yl0TN-ZZis0bq63pIdF72sKpZPMk13PqKy4"
+Signature: sig=:kpfNBPcvkyquM+X3K3w7DjTPDo4lmr5ZOZ/NX3FExVJmC1mvCL\
+s7O+omh63VH4bXi7clmWeuOT6WG0EFxtgTCA==:
 ~~~
 
 ~~~ http
@@ -344,28 +379,33 @@ Date: Fri, 30 Nov 2029 12:00:02 GMT
 Cache-Control: no-store
 ~~~
 
-On 31 December the script signs the request for its next invoice.
-It no longer sends the API key.
+The script signs its next inference request. It no longer sends
+the API key.
 
 ~~~ http
-GET /invoices/12 HTTP/1.1
+POST /v1/chat/completions HTTP/1.1
 Host: origin.example
 Signature-Agent: sig="https://client.example/keys.json"
+Content-Type: application/json
+Content-Length: 82
+Content-Digest: sha-256=:\
+e5qQ1Nfh1MKNlvaHiB6kVNAyggvAmFVoyIwadJV6+bU=:
 Signature-Input: sig=("@method" "@target-uri" "signature-agent";\
-key="sig");created=1893412800;expires=1893412860;\
-keyid="Kivd7hWgMAxIznzuy3uKP9DmrdhqYFtqBiBtkQFY4Vs"
-Signature: sig=:LXoGsqjajslpawwSQiFqQd3Tq6aMKxS5eCDuxFweEqSjnYTlpJ\
-Q0JldZN/5QbkDk2kRKkN8mNUGbS0W8JRgDDg==:
+key="sig" "content-type" "content-digest");created=1890734403;\
+expires=1890734463;\
+keyid="nzbXjgd4yl0TN-ZZis0bq63pIdF72sKpZPMk13PqKy4"
+Signature: sig=:9BQuLhx8MpLqgOwr3KrWTrQUO+KB3zH2ieiY8W1fnMnrThFhqT\
+tijb966Dix715H/SBpn42eDLI6I0SvvoAmCw==:
+
+{"model":"gpt-4.1-mini",
+ "messages":[{"role":"user","content":"What is 2 + 3?"}]}
 ~~~
 
 ~~~ http
 HTTP/1.1 200 OK
-Date: Mon, 31 Dec 2029 12:00:00 GMT
+Date: Fri, 30 Nov 2029 12:00:03 GMT
 Cache-Control: no-store
 Content-Type: application/json
-Content-Length: 14
-
-["invoice-12"]
 ~~~
 
 # Acknowledgments
