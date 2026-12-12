@@ -1,0 +1,376 @@
+---
+title: API Key Rotation over HTTP
+docname: draft-meunier-leak-rotation-latest
+category: std
+submissiontype: IETF
+v: 3
+area: "Security"
+venue:
+  group: "LEAK"
+  type: ""
+  mail: "leak@ietf.org"
+  subscribe: "https://mailman3.ietf.org/mailman3/lists/leak.ietf.org/"
+  arch: "https://mailarchive.ietf.org/arch/browse/leak/"
+  github: "thibmeu/draft-meunier-leak-rotation-and-crypto-key"
+  latest: "https://thibmeu.github.io/draft-meunier-leak-rotation-and-crypto-key/draft-meunier-leak-rotation.html"
+
+author:
+  - fullname: Thibault Meunier
+    organization: Cloudflare
+    email: ot-ietf@thibault.uk
+normative:
+  RFC6750:
+  RFC8288:
+  RFC9110:
+  RFC9111:
+  RFC9457:
+  RFC9651:
+informative:
+  KEY-LEAKS:
+    title: Keeping secrets out of public repositories
+    target: https://github.blog/news-insights/product-news/keeping-secrets-out-of-public-repositories/
+    author:
+      - org: GitHub
+...
+
+--- abstract
+
+This document describes how a client can rotate an API key before
+it expires. In an ordinary API response, the origin tells the client
+when the key expires and where to ask for a replacement.
+
+--- middle
+
+# Introduction
+
+Consider a script that downloads invoices from three providers on the
+last day of each month. All three providers let you copy a key from
+their website. Each has a different way to replace it.
+
+A key checked into a public repository can leak ({{KEY-LEAKS}}).
+Giving the key an expiration date limits how long the copy works.
+It also gives the script an expiration date unless someone replaces
+the key.
+
+On 30 November the script downloads an invoice with a key that expires
+on 15 December. By the time the script runs again, it will be too late.
+The response carrying the November invoice could already tell the
+script when the key expires and where to rotate it.
+
+An origin can advertise rotation while clients that rely on manual
+rotation continue to use their existing keys.
+
+# Terminology {#terms}
+
+{::boilerplate bcp14-tagged}
+
+**API key**
+: A bearer credential a client presents to access an HTTP API.
+
+**Origin**
+: The server exposing the API. It issues API keys or delegates
+  issuance to a separate issuer. It associates each key with an
+  account and a set of permissions.
+
+**Account holder**
+: A person or organization that can manage and revoke keys through
+  a separate channel, for instance by logging in to the origin's
+  website.
+
+**Client**
+: Software that makes requests on behalf of the account holder.
+  An account holder can have several clients.
+
+**Attacker**
+: Someone who obtained a copy of the API key. We assume the attacker
+  has no access to the running clients or the account holder's
+  management channel.
+
+In this example, two clients share an API key. The attacker has a
+copy of the same key.
+
+~~~aasvg
++------------------+
+| Account holder   |
+| +--------------+ |
+| | Client A     | |    API key
+| |              +------------+
+| +--------------+ |          |
+| +--------------+ |          |    +--------+     +-------------+
+| | Client B     | |  API key |    |        |     | H(API key)  |
+| |              +------------+--->| Origin +---->|      |      |
+| +--------------+ |          |    |        |     |      v      |
++------------------+          |    +--------+     | Account ID  |
+                              |                   +-------------+
+  +--------------+            |
+  | Attacker     |    API key |
+  |              +------------+
+  +--------------+
+~~~
+{: #system title="Three copies of the same API key"}
+
+The origin looks up the account using a hash of the API key,
+H(API key). All three requests lead to the same account. From
+the key alone, the origin cannot tell which copy was used.
+
+# Who can rotate a key? {#trust}
+
+Permission to download invoices does not imply permission to replace
+the key used to download them. The origin MUST explicitly authorize
+rotation for each key.
+
+If the key alone authorizes rotation, any of the three holders in
+{{system}} can rotate it. An origin can also require a management
+credential or restrict where rotation requests come from.
+
+The origin issues at most one replacement per key. Otherwise an
+attacker could keep a separate key while the client continued to
+work. If the client rotates first, the leaked copy becomes useless
+once the old key is retired. If the attacker rotates first, the
+client loses the ability to rotate. Two legitimate clients sharing
+a key can see the same failure. Account holders SHOULD give each
+client its own key.
+
+The origin MUST notify the account holder of each rotation through
+a channel independent of the key. It records which key changed and
+when, without revealing the secret.
+
+## How long does access last? {#lifetime}
+
+Suppose the account holder grants the script access for a year and
+the origin issues keys that last a month. With a week of access left,
+the script can only get a key valid for that last week.
+
+The origin sets the lifetime of the authorization separately from
+that of each key. A replacement MUST NOT outlast that authorization.
+If the origin allows indefinite renewal, an attacker who rotates
+first can keep renewing access until the account holder intervenes.
+
+# Rotation
+
+~~~aasvg
++--------+                                   +--------+
+| Client |                                   | Origin |
++---+----+                                   +---+----+
+    |                                            |
+    +--- GET /invoices with current key -------->|
+    |<-- 200 OK, rotation link and expiry -------+
+    |                                            |
+    +--- POST /rotate with current key --------->|
+    |<-- 200 OK, new key ------------------------+
+    |                                            |
+    +--- GET /invoices with new key ------------>|
+    |<-- 200 OK ---------------------------------+
+    |                                            |
+~~~
+
+## Discovering the endpoint
+
+An origin MAY advertise a rotation endpoint using the Link field
+({{RFC8288}}) with the relation type `api-key-rotation`. It MAY
+also send `API-Key-Expires`, a Structured Field Item of type Date
+({{RFC9651}}). Either field can appear on its own.
+
+On an ordinary response the date applies to the key used for the
+request. Omitting it says nothing about how long the key will work.
+
+The client resolves the target against the request URI. It MUST
+only send the key to a same-origin HTTPS endpoint allowed by its
+own policy and MUST NOT follow redirects. For instance, a link
+cannot override a path configured when the client received the key.
+
+The origin MUST prevent reuse of key-specific fields for a different
+key, for instance with `Cache-Control: no-store` ({{RFC9111}}).
+Even a private cache can serve more than one key.
+
+## Asking for a replacement
+
+The client decides when to rotate within the policy set by the
+origin. It sends a POST without content to the rotation endpoint.
+It MUST present the current key in Authorization using the Bearer
+scheme ({{Section 2.1 of RFC6750}}), even if it uses `X-API-Key`
+to download invoices. See {{example}}.
+
+> **Editor's note:** What if the origin also requires a management
+> credential in Authorization? We could use a dedicated field for
+> the API key or explore a field for multiple credentials, such as
+> `Authorizations`. We also need to consider existing keys that
+> do not fit the Bearer syntax.
+
+The origin MUST check that the key is current and eligible, consume
+its rotation and enrollment permissions and issue one replacement
+in a single atomic operation. The replacement MUST NOT grant any
+additional permissions.
+
+On success the origin MUST return 200 (OK) with
+`Content-Type: application/octet-stream`, `Cache-Control: no-store`
+and `API-Key-Expires`. The entire response body is the replacement
+key. It MUST fit both the API's existing credential format and the
+Bearer syntax. The origin MUST give the replacement a finite
+lifetime and report its expiry in this response.
+
+## What happens to the old key? {#states}
+
+By default the origin retires the old key as soon as rotation or
+enrollment succeeds. It MAY allow a bounded overlap, for instance
+to let outstanding requests finish. Until retirement, any copy
+can still access the API. Overlap MUST end by the old key's expiry.
+
+| Key state | Access the API | Rotate or enroll |
+|-----------|----------------|------------------|
+| Current | If authorized | If authorized |
+| In overlap | Until retirement | No |
+| Retired, expired or revoked | No | No |
+
+The client MAY request immediate retirement with `API-Key-Retire`,
+a Structured Field Item of type Boolean ({{RFC9651}}). If the value
+is true, the origin MUST retire the old key without overlap or
+reject the operation with 409 (Conflict) before making any change.
+A false or absent value leaves overlap to the origin. A malformed
+value results in 400 (Bad Request).
+
+A missing or invalid key results in 401 (Unauthorized) with a
+Bearer challenge ({{RFC9110}}). The origin MAY distinguish expired
+and revoked keys using the problem types
+`https://example.org/api-key-expired` and
+`https://example.org/api-key-revoked` ({{RFC9457}}). These URIs
+are placeholders pending registration.
+
+A valid key without rotation permission results in 403 (Forbidden).
+A second rotation during overlap results in 409 (Conflict).
+
+## What if the response is lost?
+
+Suppose the script times out and can still download invoices.
+Did the rotation fail, or is the old key still in overlap?
+If presenting the old key were enough to recover the new one, anyone
+with a leaked copy could do the same.
+
+The account holder checks the rotation history through the management
+channel. If the old key is still current, the script can try again.
+Only one attempt can succeed. If the origin issued a key that the
+script lost, the account holder revokes the chain and provisions
+a new key.
+
+> **Editor's note:** A client could save a secret retry value before
+> sending the request. Requiring both that value and the old key on
+> retry would let the origin return the same replacement for a short
+> time. Is automatic recovery worth the risk of retaining the
+> replacement secret?
+
+# Security Considerations
+
+> **Editor's note:** This section is a work in progress.
+
+Enabling rotation for an existing key also enables it for every
+copy that has already leaked. An origin SHOULD issue a fresh key
+when granting rotation permission if it cannot account for existing
+copies. On suspected compromise, the account holder SHOULD revoke
+the entire chain.
+
+The origin can delegate issuance behind the endpoint. It needs
+to control both the rotation link and its target.
+For instance, a tenant able to insert a link into an API response
+could point it at a resource they control on the same origin.
+
+The client MUST NOT put the key in the URL. The client, origin
+and intermediaries that terminate TLS MUST exclude the Authorization
+field and the rotation response body from logs.
+
+The origin MUST let the account holder revoke the entire chain
+independently of any key in it. Revocation ends overlap, covers
+all replacements already issued and prevents further rotation or
+enrollment. The origin MUST bound and document the time it takes
+all servers to enforce retirement and revocation.
+
+# Privacy Considerations
+
+Rotation records can reveal when a client is active. A source
+address can help investigate an unexpected rotation. It can also
+identify a user and does not prove which copy of a key was used.
+
+# IANA Considerations
+
+TODO. Register the `api-key-rotation` link relation, the
+`API-Key-Expires` and `API-Key-Retire` fields and the two problem
+types for expired and revoked keys.
+
+--- back
+
+# Example of API Key Rotation {#example}
+
+On 30 November the script downloads its November invoice over HTTPS.
+The origin tells it that its key expires on 15 December, before
+the script runs again.
+
+~~~ http
+GET /invoices/11 HTTP/1.1
+Host: origin.example
+X-API-Key: abcd1234
+~~~
+
+~~~ http
+HTTP/1.1 200 OK
+Date: Fri, 30 Nov 2029 12:00:00 GMT
+Cache-Control: no-store
+Link: </rotate>; rel="api-key-rotation"
+API-Key-Expires: @1891987200
+Content-Type: application/json
+Content-Length: 14
+
+["invoice-11"]
+~~~
+
+The script asks for a replacement and immediate retirement of
+the old key.
+
+~~~ http
+POST /rotate HTTP/1.1
+Host: origin.example
+Authorization: Bearer abcd1234
+API-Key-Retire: ?1
+Content-Length: 0
+~~~
+
+~~~ http
+HTTP/1.1 200 OK
+Date: Fri, 30 Nov 2029 12:00:01 GMT
+Content-Type: application/octet-stream
+Content-Length: 8
+API-Key-Expires: @1894665600
+Cache-Control: no-store
+
+efgh5678
+~~~
+
+The script saves the eight bytes of the response body. The new
+key expires on 15 January. On 31 December the script uses it in
+the same field as before.
+
+~~~ http
+GET /invoices/12 HTTP/1.1
+Host: origin.example
+X-API-Key: efgh5678
+~~~
+
+~~~ http
+HTTP/1.1 200 OK
+Date: Mon, 31 Dec 2029 12:00:00 GMT
+Cache-Control: no-store
+Content-Type: application/json
+Content-Length: 14
+
+["invoice-12"]
+~~~
+
+# Acknowledgments
+{:numbered="false"}
+
+TODO.
+
+# Changelog
+{:numbered="false"}
+
+draft-meunier-leak-rotation-00
+
+- Initial draft.

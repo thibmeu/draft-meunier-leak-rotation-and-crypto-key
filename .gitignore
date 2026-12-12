@@ -1,0 +1,12 @@
+node_modules/
+/.refcache/
+/draft-*.xml
+/draft-*.html
+/draft-*.txt
+/lib/
+/.*.mk
+/.venv/
+/.gems/
+/versioned/
+/archive.json
+/Gemfile.lock
