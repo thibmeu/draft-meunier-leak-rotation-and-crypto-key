@@ -1163,7 +1163,7 @@ requests with its own private key. The origin retires the API key.<a href="#sect
             </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4">
-            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-enrollment" class="internal xref">Enrollment</a></p>
+            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-enrolment" class="internal xref">Enrolment</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.1">
                 <p id="section-toc.1-1.4.2.1.1"><a href="#section-4.1" class="auto internal xref">4.1</a>.  <a href="#name-obtaining-a-nonce" class="internal xref">Obtaining a nonce</a></p>
@@ -1200,10 +1200,10 @@ requests with its own private key. The origin retires the API key.<a href="#sect
             <p id="section-toc.1-1.9.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-inference-apis-as-a-use-cas" class="internal xref">Inference APIs as a use case</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10">
-            <p id="section-toc.1-1.10.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-example-of-enrollment" class="internal xref">Example of Enrollment</a></p>
+            <p id="section-toc.1-1.10.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-example-of-enrolment" class="internal xref">Example of Enrolment</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11">
-            <p id="section-toc.1-1.11.1"><a href="#appendix-C" class="auto internal xref"></a><a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
+            <p id="section-toc.1-1.11.1"><a href="#appendix-C" class="auto internal xref"></a><a href="#name-acknowledgements" class="internal xref">Acknowledgements</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12">
             <p id="section-toc.1-1.12.1"><a href="#appendix-D" class="auto internal xref"></a><a href="#name-changelog" class="internal xref">Changelog</a></p>
@@ -1223,7 +1223,7 @@ requests with its own private key. The origin retires the API key.<a href="#sect
 <p id="section-1-1">Consider a script that makes inference requests to three different
 providers. Each gets a copy of its API key on every request.<a href="#section-1-1" class="pilcrow">¶</a></p>
 <p id="section-1-2">With SSH public key authentication, the account holder can
-authorize a public key on each server. The script proves it holds
+authorise a public key on each server. The script proves it holds
 the corresponding private key by signing data specific to the
 session. The script can do this without sending the private key
 to the server.<a href="#section-1-2" class="pilcrow">¶</a></p>
@@ -1235,9 +1235,9 @@ its public keys using the <code>Signature-Agent</code> header
 It does not tell the origin which models the script can use.<a href="#section-1-4" class="pilcrow">¶</a></p>
 <p id="section-1-5">The origin already has that information for the API key. We describe
 how to associate those permissions with a Signature-Agent URL. We
-call this enrollment.<a href="#section-1-5" class="pilcrow">¶</a></p>
-<p id="section-1-6">Each provider decides which requests to authorize. There is no
-need for a separate authorization server or for the providers to
+call this enrolment.<a href="#section-1-5" class="pilcrow">¶</a></p>
+<p id="section-1-6">Each provider decides which requests to authorise. There is no
+need for a separate authorisation server or for the providers to
 agree on a common authority.<a href="#section-1-6" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -1251,11 +1251,11 @@ agree on a common authority.<a href="#section-1-6" class="pilcrow">¶</a></p>
 described in BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</span> <span>[<a href="#RFC8174" class="cite xref">RFC8174</a>]</span> when, and only when, they
 appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶</a></p>
 <p id="section-2-2">We use the terminology and system model of <span>[<a href="#ROTATION" class="cite xref">ROTATION</a>]</span>. An origin
-can support either operation. The client can enroll without
+can support either operation. The client can enrol without
 rotating first.<a href="#section-2-2" class="pilcrow">¶</a></p>
-<p id="section-2-3">Rotation replaces a bearer credential with another. Enrollment lets
+<p id="section-2-3">Rotation replaces a bearer credential with another. Enrolment lets
 the client stop sending one. Both operations consume the same key.
-If two copies race to rotate or enroll, at most one operation can
+If two copies race to rotate or enrol, at most one operation can
 succeed.<a href="#section-2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -1264,14 +1264,14 @@ succeed.<a href="#section-2-3" class="pilcrow">¶</a></p>
       <h2 id="name-who-controls-the-signing-ke">
 <a href="#section-3" class="section-number selfRef">3. </a><a href="#name-who-controls-the-signing-ke" class="section-name selfRef">Who controls the signing keys?</a>
       </h2>
-<p id="section-3-1">The account holder authorizes enrollment for a given API key. This
+<p id="section-3-1">The account holder authorises enrolment for a given API key. This
 grants an additional permission. Permission to make inference
 requests does not imply permission to decide who else can make
 them on the same account.<a href="#section-3-1" class="pilcrow">¶</a></p>
 <p id="section-3-2">The script could register a public key with each provider. When
 that key changes, all three providers would need the new one.<a href="#section-3-2" class="pilcrow">¶</a></p>
 <p id="section-3-3">Registering a directory URL lets the client publish a second key,
-switch to it and remove the first in one place. Enrollment proves
+switch to it and remove the first in one place. Enrolment proves
 possession of one private key, but every key in the directory can
 exercise the same permissions. The account holder therefore needs
 to trust whoever can change the directory.<a href="#section-3-3" class="pilcrow">¶</a></p>
@@ -1281,7 +1281,7 @@ to trust whoever can change the directory.<a href="#section-3-3" class="pilcrow"
 <a href="#section-3.1" class="section-number selfRef">3.1. </a><a href="#name-how-long-does-the-associati" class="section-name selfRef">How long does the association last?</a>
         </h3>
 <p id="section-3.1-1">The origin <span class="bcp14">MUST</span> set an expiry for the association. It can outlast
-the API key but <span class="bcp14">MUST NOT</span> outlast the original authorization
+the API key but <span class="bcp14">MUST NOT</span> outlast the original authorisation
 (<span>[<a href="#ROTATION" class="cite xref">ROTATION</a>]</span>). Publishing another key or signing a fresh request
 does not extend that deadline.<a href="#section-3.1-1" class="pilcrow">¶</a></p>
 <ul class="normal ulEmpty">
@@ -1297,15 +1297,15 @@ expires? It should find out before the next inference request fails.<a href="#se
         <h3 id="name-what-if-the-api-key-leaked">
 <a href="#section-3.2" class="section-number selfRef">3.2. </a><a href="#name-what-if-the-api-key-leaked" class="section-name selfRef">What if the API key leaked?</a>
         </h3>
-<p id="section-3.2-1">If the API key alone authorizes enrollment, an attacker with a
+<p id="section-3.2-1">If the API key alone authorises enrolment, an attacker with a
 copy can register their own URL first. Their signature proves
 they hold the private key. It says nothing about who was given
 the API key and who is in control of it now.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
 <p id="section-3.2-2">The origin <span class="bcp14">MUST</span> obtain independent account-holder approval of the
-URL unless the account holder explicitly allows enrollment with
+URL unless the account holder explicitly allows enrolment with
 the API key alone. In either case the origin <span class="bcp14">SHOULD</span> notify
 the account holder through the management channel and record the
-URL and time of enrollment.<a href="#section-3.2-2" class="pilcrow">¶</a></p>
+URL and time of enrolment.<a href="#section-3.2-2" class="pilcrow">¶</a></p>
 <p id="section-3.2-3">The account holder can remove the association through that channel.
 Revoking the chain also removes any association made with a key
 in that chain.<a href="#section-3.2-3" class="pilcrow">¶</a></p>
@@ -1313,10 +1313,10 @@ in that chain.<a href="#section-3.2-3" class="pilcrow">¶</a></p>
 </div>
 </section>
 </div>
-<div id="enrollment">
+<div id="enrolment">
 <section id="section-4">
-      <h2 id="name-enrollment">
-<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-enrollment" class="section-name selfRef">Enrollment</a>
+      <h2 id="name-enrolment">
+<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-enrolment" class="section-name selfRef">Enrolment</a>
       </h2>
 <p id="section-4-1">The client publishes its public keys in a directory
 (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-webbotauth-httpsig-protocol-01#section-5.5.1" class="relref">Section 5.5.1</a> of [<a href="#SIGNATURE-AGENT" class="cite xref">SIGNATURE-AGENT</a>]</span>). The origin can also host the
@@ -1342,13 +1342,13 @@ Link: &lt;/enroll&gt;; rel="api-key-enrollment"
 </div>
 <p id="section-4-7">The client <span class="bcp14">MUST</span> apply the endpoint policy in <span>[<a href="#ROTATION" class="cite xref">ROTATION</a>]</span>,
 including the prohibition on redirects.<a href="#section-4-7" class="pilcrow">¶</a></p>
-<p id="section-4-8">Each signed request <span class="bcp14">MUST</span> carry one Ed25519 signature labeled <code>sig</code>
+<p id="section-4-8">Each signed request <span class="bcp14">MUST</span> carry one Ed25519 signature labelled <code>sig</code>
 (<span>[<a href="#HTTP-MESSAGE-SIGNATURES" class="cite xref">HTTP-MESSAGE-SIGNATURES</a>]</span>) and one Signature-Agent member
 with the same label.
 The signature parameters <span class="bcp14">MUST</span> be <code>created</code>, <code>expires</code> and <code>keyid</code>,
 plus <code>nonce</code> when requested. The <code>keyid</code> is the base64url encoded
 SHA-256 JWK thumbprint (<span>[<a href="#JWK-THUMBPRINT" class="cite xref">JWK-THUMBPRINT</a>]</span>) without padding.<a href="#section-4-8" class="pilcrow">¶</a></p>
-<p id="section-4-9">The following example shows how the script enrolls its directory
+<p id="section-4-9">The following example shows how the script enrols its directory
 and signs its next request. See <a href="#example" class="auto internal xref">Appendix B</a> for the full exchange.
 In the examples, a backslash at the end of a line and the
 following line break are for display only.<a href="#section-4-9" class="pilcrow">¶</a></p>
@@ -1507,8 +1507,8 @@ approval, consume the current key and unused nonce and associate
 the URL with at most the permissions of the API key.<a href="#section-4.2-6" class="pilcrow">¶</a></p>
 <p id="section-4.2-7">The origin <span class="bcp14">MUST</span> include <code>Cache-Control: no-store</code> on a successful
 (2xx) response. A client receiving 202 (Accepted) <span class="bcp14">MUST NOT</span> assume
-enrollment has completed (<span><a href="https://rfc-editor.org/rfc/rfc9110#section-15.3.3" class="relref">Section 15.3.3</a> of [<a href="#HTTP" class="cite xref">HTTP</a>]</span>).<a href="#section-4.2-7" class="pilcrow">¶</a></p>
-<p id="section-4.2-8">Here the origin confirms enrollment with 204 (No Content).<a href="#section-4.2-8" class="pilcrow">¶</a></p>
+enrolment has completed (<span><a href="https://rfc-editor.org/rfc/rfc9110#section-15.3.3" class="relref">Section 15.3.3</a> of [<a href="#HTTP" class="cite xref">HTTP</a>]</span>).<a href="#section-4.2-7" class="pilcrow">¶</a></p>
+<p id="section-4.2-8">Here the origin confirms enrolment with 204 (No Content).<a href="#section-4.2-8" class="pilcrow">¶</a></p>
 <div class="lang-http sourcecode" id="section-4.2-9">
 <pre>
 HTTP/1.1 204 No Content
@@ -1516,7 +1516,7 @@ Cache-Control: no-store
 </pre><a href="#section-4.2-9" class="pilcrow">¶</a>
 </div>
 <p id="section-4.2-10">The retirement rules in <span>[<a href="#ROTATION" class="cite xref">ROTATION</a>]</span> apply. Until retirement the
-old key can still access the API. It cannot rotate or enroll again.
+old key can still access the API. It cannot rotate or enrol again.
 To skip overlap the client sends <code>API-Key-Retire: ?1</code> on both POSTs.
 If present, the origin <span class="bcp14">MUST</span> bind the value to the nonce and require
 coverage of <code>api-key-retire</code> as the last component.<a href="#section-4.2-10" class="pilcrow">¶</a></p>
@@ -1534,7 +1534,7 @@ Signature-Agent member, <code>@method</code> and <code>@target-uri</code>.<a hre
 (<span>[<a href="#DIGEST-FIELDS" class="cite xref">DIGEST-FIELDS</a>]</span>) and the origin verifies it. Otherwise, someone could
 change the model or the prompt without invalidating the signature.
 The origin requires coverage of any other field that changes the
-authorized operation.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
+authorised operation.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
 <p id="section-4.3-3">On its next inference request the script also signs Content-Type
 and Content-Digest.<a href="#section-4.3-3" class="pilcrow">¶</a></p>
 <div class="lang-http sourcecode" id="section-4.3-4">
@@ -1563,7 +1563,7 @@ response to another client, for instance with <code>Cache-Control: no-store</cod
 <p id="section-4.3-6">For operations that must run only once, the origin consumes a
 fresh nonce atomically with the operation.
 A signature can otherwise be replayed until it expires.<a href="#section-4.3-6" class="pilcrow">¶</a></p>
-<p id="section-4.3-7">If the enrollment response is lost, the client still has its private
+<p id="section-4.3-7">If the enrolment response is lost, the client still has its private
 key. It can sign its next inference request. If that fails, the
 account holder can check which URL the origin registered.<a href="#section-4.3-7" class="pilcrow">¶</a></p>
 </section>
@@ -1584,7 +1584,7 @@ on every fetch to avoid exposing internal services.<a href="#section-5-2" class=
 <p id="section-5-3">Removing a key from the directory can take time to reach caches.
 Revoking the association at the origin disables access even with
 a cached public key.<a href="#section-5-3" class="pilcrow">¶</a></p>
-<p id="section-5-4">The enrollment signature base includes the API key in
+<p id="section-5-4">The enrolment signature base includes the API key in
 Authorization. The client and origin <span class="bcp14">MUST</span> exclude both the field and
 the signature base from logs, including when verification fails.<a href="#section-5-4" class="pilcrow">¶</a></p>
 </section>
@@ -1697,7 +1697,7 @@ format with OpenAI (<span>[<a href="#OPENAI" class="cite xref">OPENAI</a>]</span
 (<span>[<a href="#GEMINI" class="cite xref">GEMINI</a>]</span>), OpenRouter (<span>[<a href="#OPENROUTER" class="cite xref">OPENROUTER</a>]</span>) and Cloudflare AI Gateway
 (<span>[<a href="#AI-GATEWAY" class="cite xref">AI-GATEWAY</a>]</span>).<a href="#appendix-A-1" class="pilcrow">¶</a></p>
 <p id="appendix-A-2">Suppose the script has an API key for each of three providers.
-If they support enrollment, the script can register the same
+If they support enrolment, the script can register the same
 directory with all three. One provider might let it use a single
 model while another lets it use several. When the script changes
 signing keys, it updates the directory once.<a href="#appendix-A-2" class="pilcrow">¶</a></p>
@@ -1705,11 +1705,11 @@ signing keys, it updates the directory once.<a href="#appendix-A-2" class="pilcr
 </div>
 <div id="example">
 <section id="appendix-B">
-      <h2 id="name-example-of-enrollment">
-<a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-example-of-enrollment" class="section-name selfRef">Example of Enrollment</a>
+      <h2 id="name-example-of-enrolment">
+<a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-example-of-enrolment" class="section-name selfRef">Example of Enrolment</a>
       </h2>
 <p id="appendix-B-1">The script makes an inference request over HTTPS using <code>X-API-Key</code>.
-The origin offers enrollment. We omit the inference response bodies.
+The origin offers enrolment. We omit the inference response bodies.
 A backslash at the end of a line and the following line break are
 for display only.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
 <div class="lang-http sourcecode" id="appendix-B-2">
@@ -1744,7 +1744,7 @@ for this key. The directory contains the following public key.<a href="#appendix
 }]}
 </pre><a href="#appendix-B-5" class="pilcrow">¶</a>
 </div>
-<p id="appendix-B-6">The script asks to enroll that URL. The origin asks the script
+<p id="appendix-B-6">The script asks to enrol that URL. The origin asks the script
 to sign the request with a fresh nonce.<a href="#appendix-B-6" class="pilcrow">¶</a></p>
 <div class="lang-http sourcecode" id="appendix-B-7">
 <pre>
@@ -1821,10 +1821,10 @@ Content-Type: application/json
 </div>
 </section>
 </div>
-<div id="acknowledgments">
+<div id="acknowledgements">
 <section id="appendix-C">
-      <h2 id="name-acknowledgments">
-<a href="#name-acknowledgments" class="section-name selfRef">Acknowledgments</a>
+      <h2 id="name-acknowledgements">
+<a href="#name-acknowledgements" class="section-name selfRef">Acknowledgements</a>
       </h2>
 <p id="appendix-C-1">TODO.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
 </section>
