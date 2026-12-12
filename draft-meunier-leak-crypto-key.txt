@@ -253,14 +253,13 @@ Table of Contents
    also requires WWW-Authenticate (Section 15.5.2 of [HTTP]).  The
    requested signature covers the following components in order.
 
-   *  @method as defined in Section 2.2.1 of [HTTP-MESSAGE-SIGNATURES]
+   @method  as defined in Section 2.2.1 of [HTTP-MESSAGE-SIGNATURES]
 
-   *  @target-uri as defined in Section 2.2.2 of
-      [HTTP-MESSAGE-SIGNATURES]
+   @target-uri  as defined in Section 2.2.2 of [HTTP-MESSAGE-SIGNATURES]
 
-   *  authorization as defined in Section 11.6.2 of [HTTP]
+   authorization  as defined in Section 11.6.2 of [HTTP]
 
-   *  One value within signature-agent, as defined in [SIGNATURE-AGENT],
+   One value within signature-agent  as defined in [SIGNATURE-AGENT],
       selected with the key component parameter.
 
    The origin requests created and expires and supplies an
@@ -432,7 +431,7 @@ Table of Contents
 
    [ROTATION] Meunier, T., "API Key Rotation over HTTP", Work in
               Progress, Internet-Draft, draft-meunier-leak-rotation-00,
-              December 2026, <https://datatracker.ietf.org/doc/html/
+              12 December 2026, <https://datatracker.ietf.org/doc/html/
               draft-meunier-leak-rotation-00>.
 
    [SIGNATURE-AGENT]
