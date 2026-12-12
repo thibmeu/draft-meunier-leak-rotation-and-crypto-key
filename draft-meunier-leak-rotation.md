@@ -202,7 +202,7 @@ exchange.
 
 ## Discovering the endpoint
 
-In this example the script sends its key in `X-API-Key`.
+The script sends its key in `X-API-Key`.
 
 ~~~ http
 X-API-Key: abcd1234
@@ -221,8 +221,7 @@ The origin MAY also send `API-Key-Expires`, a Structured Field
 Item of type Date ({{STRUCTURED-HEADERS}}). Either field can appear
 on its own.
 
-For example, if the key expires on 15 December 2029 at 00:00 UTC,
-the origin can send the following field.
+Here the key expires on 15 December 2029 at 00:00 UTC.
 
 ~~~ http
 API-Key-Expires: @1891987200
@@ -247,8 +246,7 @@ origin. It sends a POST without content to the rotation endpoint.
 For this POST the client MUST present the current key in Authorization
 using the Bearer scheme.
 
-In this example the script uses Bearer to present the same key
-it sent in `X-API-Key`.
+The script presents the same key it sent in `X-API-Key`.
 
 ~~~ http
 POST /rotate HTTP/1.1
@@ -266,7 +264,7 @@ its rotation and enrollment permissions and issue one replacement
 in a single atomic operation. The replacement MUST NOT grant any
 additional permissions.
 
-On success the origin MUST return a 2xx response with
+On success the origin MUST return 200 (OK) with
 `Content-Type: application/octet-stream`, `Cache-Control: no-store`
 and `API-Key-Expires`. The entire response body is the replacement
 key. It MUST fit both the API's existing credential format and the
@@ -286,8 +284,7 @@ Cache-Control: no-store
 efgh5678
 ~~~
 
-In this example the script sends the following field on its next
-inference request.
+The script can now use its new key.
 
 ~~~ http
 X-API-Key: efgh5678
@@ -309,8 +306,7 @@ can still access the API. Overlap MUST end by the old key's expiry.
 The client MAY request immediate retirement with `API-Key-Retire`,
 a Structured Field Item of type Boolean ({{STRUCTURED-HEADERS}}).
 
-For example, to skip overlap the script can add the following
-field to its POST.
+To skip overlap the script can add this field to its POST.
 
 ~~~ http
 API-Key-Retire: ?1

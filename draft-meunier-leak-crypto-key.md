@@ -74,23 +74,16 @@ requests with its own private key. The origin retires the API key.
 Consider a script that makes inference requests to three different
 providers. Each gets a copy of its API key on every request.
 
-For instance, the script can use the same Chat Completions request
-format with OpenAI ({{OPENAI}}), Anthropic ({{ANTHROPIC}}), Gemini
-({{GEMINI}}), OpenRouter ({{OPENROUTER}}) and Cloudflare AI Gateway
-({{AI-GATEWAY}}).
+With SSH public key authentication, the account holder can
+authorize a public key on each server. The script proves it holds
+the corresponding private key by signing data specific to the
+session. The script can do this without sending the private key
+to the server.
 
-> **Editor's note:** We could move these links to a section on
-> use cases.
-
-With SSH, the script can use a keystore to sign without ever
-sending its private key to the server.
-
-The script can do the same with HTTP Message Signatures
-({{HTTP-MESSAGE-SIGNATURES}}).
-The `Signature-Agent` header ({{Section 5.2.1 of SIGNATURE-AGENT}})
-tells providers where to find the holder's public keys. Each
-provider decides what the script can access without involving a
-separate authorization server.
+Over HTTP, the script signs each request
+({{HTTP-MESSAGE-SIGNATURES}}) and tells the origin where to find
+its public keys using the `Signature-Agent` header
+({{Section 5.2.1 of SIGNATURE-AGENT}}).
 
 Verifying the signature tells the origin which key signed the request.
 It does not tell the origin which models the script can use.
@@ -98,6 +91,10 @@ It does not tell the origin which models the script can use.
 The origin already has that information for the API key. We describe
 how to associate those permissions with a Signature-Agent URL. We
 call this enrollment.
+
+Each provider decides which requests to authorize. There is no
+need for a separate authorization server or for the providers to
+agree on a common authority.
 
 # Terminology {#terms}
 
@@ -221,7 +218,7 @@ using the Bearer scheme ({{ROTATION}}) and the directory URL in
 the `sig` member of Signature-Agent. This request changes no
 permissions.
 
-For example, the script can ask to enroll its directory as follows.
+The script starts with an unsigned POST to `/enroll`.
 
 ~~~ http
 POST /enroll HTTP/1.1
@@ -270,9 +267,8 @@ The client repeats the empty POST once with the requested signature.
 Covering Authorization binds the signature to the API key whose
 permissions the client wants to associate with the URL.
 
-In this example the script adds the following two fields to its
-POST. The `nonce` comes from Accept-Signature and the `keyid`
-identifies the key in the directory.
+The script adds two fields to its POST. The `nonce` comes from
+Accept-Signature and the `keyid` identifies the key in the directory.
 
 ~~~ http
 Signature-Input: sig=("@method" "@target-uri" "authorization"\
@@ -303,7 +299,7 @@ The origin MUST include `Cache-Control: no-store` on a successful
 (2xx) response. A client receiving 202 (Accepted) MUST NOT assume
 enrollment has completed ({{Section 15.3.3 of HTTP}}).
 
-In this example the origin has registered the URL.
+Here the origin confirms enrollment with 204 (No Content).
 
 ~~~ http
 HTTP/1.1 204 No Content
@@ -328,9 +324,8 @@ change the model or the prompt without invalidating the signature.
 The origin requires coverage of any other field that changes the
 authorized operation.
 
-For example, the script signs Content-Type and Content-Digest
-along with the method, target URI and directory URL for its next
-inference request.
+On its next inference request the script also signs Content-Type
+and Content-Digest.
 
 ~~~ http
 POST /infer HTTP/1.1
@@ -391,6 +386,19 @@ requests from the same client.
 TODO. Register the `api-key-enrollment` link relation.
 
 --- back
+
+# Inference APIs as a use case
+
+For instance, the script can use the same Chat Completions request
+format with OpenAI ({{OPENAI}}), Anthropic ({{ANTHROPIC}}), Gemini
+({{GEMINI}}), OpenRouter ({{OPENROUTER}}) and Cloudflare AI Gateway
+({{AI-GATEWAY}}).
+
+Suppose the script has an API key for each of three providers.
+If they support enrollment, the script can register the same
+directory with all three. One provider might let it use a single
+model while another lets it use several. When the script changes
+signing keys, it updates the directory once.
 
 # Example of Enrollment {#example}
 
