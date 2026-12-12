@@ -5,7 +5,7 @@ docname: draft-meunier-leak-crypto-key-latest
 category: std
 submissiontype: IETF
 v: 3
-area: "Security"
+area: "ART"
 venue:
   group: "LEAK"
   type: ""
@@ -46,10 +46,14 @@ requests with its own private key. The origin retires the API key.
 # Introduction
 
 Consider a script that downloads invoices from three providers.
-Each gets a copy of its API key on every request. The script could
-instead use a keystore that signs requests without exposing the
-private key to the script ({{RFC9421}}). Signature-Agent
-({{WEBBOTAUTH}}) tells each provider where to find the public keys.
+Each gets a copy of its API key on every request. With SSH, the
+script can use a keystore to sign without ever sending its
+private key to the server.
+
+The script can do the same over HTTP ({{RFC9421}}). Signature-Agent
+({{Section 5.2.1 of WEBBOTAUTH}}) tells each provider where to find
+the public keys. Each provider decides what the script can access
+without involving a separate authorization server.
 
 Verifying the signature tells the origin which key signed the request.
 It does not tell the origin whose invoices the script can download.
@@ -62,9 +66,9 @@ call this enrollment.
 
 {::boilerplate bcp14-tagged}
 
-We use the terminology and system model of {{ROTATION}}. The client
-can enroll directly with an existing key. It need not rotate first.
-An origin can support either operation independently.
+We use the terminology and system model of {{ROTATION}}. An origin
+can support either operation. The client can enroll without
+rotating first.
 
 Rotation replaces a bearer credential with another. Enrollment lets
 the client stop sending one. Both operations consume the same key.
@@ -98,31 +102,36 @@ does not extend that deadline.
 
 ## What if the API key leaked?
 
-We assume the attacker has a copy of the API key and controls
-neither the client's signing keys nor its directory. If the API key
-alone authorizes enrollment, the attacker can register their own
-URL first. They can produce a perfectly valid signature.
+If the API key alone authorizes enrollment, an attacker with a
+copy can register their own URL first. Their signature proves
+they hold the private key. It says nothing about who was given
+the API key.
 
 The origin MUST obtain independent account-holder approval of the
 URL unless the account holder explicitly allows enrollment with
-the API key alone. In either case the origin MUST notify the
-account holder through the management channel and record the URL
-and time of enrollment.
+the API key alone. In either case the origin SHOULD notify
+the account holder through the management channel and record the
+URL and time of enrollment.
 
-The account holder can remove the association and revoke the entire
-key chain through that channel. Revocation of the chain also
-removes any association established with a key in that chain.
+The account holder can remove the association through that channel.
+Revoking the chain also removes any association made with a key
+in that chain.
 
 # Enrollment
 
-The client publishes its keys at `https://client.example/keys.json`.
-The origin can also host the directory and supply its URL during
-account setup.
+The client publishes its keys at `https://client.example/keys.json`
+({{Section 5.5.1 of WEBBOTAUTH}}). The origin can also host the
+directory and supply its URL during account setup.
 
 The origin advertises a separate endpoint using the link relation
-`api-key-enrollment` ({{RFC8288}}). Losing a signature field cannot
-turn enrollment into rotation. The client MUST apply the endpoint
+`api-key-enrollment` ({{RFC8288}}). The client MUST apply the endpoint
 policy in {{ROTATION}}, including the prohibition on redirects.
+
+Each signed request MUST carry one Ed25519 signature labeled `sig`
+({{RFC9421}}) and one Signature-Agent member with the same label.
+The signature parameters MUST be `created`, `expires` and `keyid`,
+plus `nonce` when requested. The `keyid` is the base64url encoded
+SHA-256 JWK thumbprint ({{RFC7638}}) without padding.
 See {{example}}.
 
 ~~~aasvg
@@ -131,7 +140,7 @@ See {{example}}.
 +---+----+                                   +---+----+
     |                                            |
     +--- POST /enroll with API key ------------->|
-    |<-- 403 Forbidden, Accept-Signature --------+
+    |<-- 4xx, Accept-Signature ------------------+
     |                                            |
     +--- Signed POST /enroll with API key ------>|
     |    and Signature-Agent URL                 |
@@ -145,19 +154,19 @@ See {{example}}.
 
 ## Obtaining a nonce
 
-The client presents its API key in Authorization as in {{ROTATION}}
+The client sends an empty POST with its API key as in {{ROTATION}}
 and the directory URL in the `sig` member of Signature-Agent.
-Both POSTs have empty bodies. The first changes no permissions.
+This request changes no permissions.
 
 A missing or invalid key results in the Bearer challenge defined
-in {{ROTATION}}. If approval is outstanding, the origin returns
-403 (Forbidden) without a challenge. The client can start again
-once the account holder approves that URL for that key.
+in {{ROTATION}}. Pending approval, the origin returns 403 (Forbidden)
+without Accept-Signature.
 
 For an eligible key with the required approval, the origin MUST
-return 403 (Forbidden) with `Cache-Control: no-store` and
-Accept-Signature ({{Section 5 of RFC9421}}). It requests a single
-signature labeled `sig` covering the following components in order.
+return a 4xx response with `Cache-Control: no-store` and
+Accept-Signature ({{Section 5 of RFC9421}}). A 401 response also
+requires WWW-Authenticate ({{Section 15.5.2 of RFC9110}}).
+The requested signature covers the following components in order.
 
 * `@method`
 * `@target-uri`
@@ -165,27 +174,23 @@ signature labeled `sig` covering the following components in order.
 * The `sig` member of `signature-agent`, selected with the `key`
   component parameter.
 
-The challenge includes the `created` and `expires` flags, the tag
-`web-bot-auth` and an unpredictable, short-lived `nonce`. The origin
-MUST bind the nonce to the API key, endpoint and exact directory
-URL. The client MUST NOT sign a request in response to a challenge
-that does not match this profile.
+The origin requests `created` and `expires` and supplies an
+unpredictable, short-lived `nonce`. It MUST bind the nonce to the
+API key, endpoint and exact directory URL. The client MUST NOT
+sign in response to a challenge that does not match this profile.
 
 ## Registering a URL
 
-The client repeats the POST once, signing the requested components
-({{RFC9421}}). Covering Authorization binds the signature to the
-key whose permissions the client wants to associate with the URL.
-The client MUST include the nonce and the `keyid`, tag and time
-parameters of {{WEBBOTAUTH}}. The `keyid` is the base64url encoded
-SHA-256 JWK thumbprint ({{RFC7638}}) without padding.
+The client repeats the empty POST once with the requested signature.
+Covering Authorization binds the signature to the API key whose
+permissions the client wants to associate with the URL.
 
-The origin MUST check the key, permission, challenge binding, times
-and coverage. It verifies the thumbprint and signature with the
-public key obtained from the signed URL following {{WEBBOTAUTH}}.
-It MUST reject invalid signatures, stale or reused nonces and
-requests with multiple URLs or signatures. A failed check leaves
-the API key unchanged.
+The origin MUST check the key, permission, challenge binding,
+times and coverage. It MUST verify the signature with the key
+whose thumbprint matches `keyid` in the directory at the signed
+URL. It MUST reject stale or reused nonces, multiple URLs or
+signatures and any request that fails these checks. A failed
+check leaves the API key unchanged.
 
 Two API keys for the same account can grant different permissions.
 The origin therefore allows only one active association per URL.
@@ -197,9 +202,8 @@ approval, consume the current key and unused nonce and associate
 the URL with at most the permissions of the API key.
 
 The origin MUST include `Cache-Control: no-store` on a successful
-(2xx) response. For instance, it can return 204 (No Content).
-A client receiving 202 (Accepted) MUST NOT assume enrollment has
-completed ({{Section 15.3.3 of RFC9110}}).
+(2xx) response. A client receiving 202 (Accepted) MUST NOT assume
+enrollment has completed ({{Section 15.3.3 of RFC9110}}).
 
 The retirement rules in {{ROTATION}} apply. Until retirement the
 old key can still access the API. It cannot rotate or enroll again.
@@ -209,7 +213,7 @@ coverage of `api-key-retire` as the last component.
 
 ## Using the registered URL
 
-The client omits the API key and signs requests using {{WEBBOTAUTH}}.
+The client omits the API key and signs each request.
 For access to this account the origin MUST require coverage of the
 Signature-Agent member, `@method` and `@target-uri`. Covering only
 the authority would let a signature for November's invoice also
@@ -219,24 +223,24 @@ For requests with content the client also covers Content-Digest
 ({{RFC9530}}) and the origin verifies it. The origin requires coverage
 of any other field that changes the authorized operation.
 
-On each request the origin checks that the signature is valid and
-the association is active and unexpired. For operations that must
-run only once, it consumes a fresh nonce atomically with the
-operation. A signature can otherwise be replayed until it expires.
+The origin MUST verify the signature against the registered
+directory, check its validity period and ensure the association
+is active and unexpired. It MUST prevent caches from serving the
+response to another client, for instance with `Cache-Control: no-store`.
 
-If the enrollment response is lost, the client still has its private key.
-It can try a signed request for a resource it could previously access.
-A failure alone does not tell the client whether enrollment succeeded.
-The account holder can check which URL the origin registered.
+For operations that must run only once, the origin consumes a
+fresh nonce atomically with the operation.
+A signature can otherwise be replayed until it expires.
+
+If the enrollment response is lost, the client still has its private
+key. It can try a signed GET for an invoice. If that fails, the
+account holder can check which URL the origin registered.
 
 # Security Considerations
 
-> **Editor's note:** This section is a work in progress.
-
 The origin checks eligibility and any required approval before
-fetching a directory. It verifies the signature against the key
-published at the signed URL even when another directory advertises
-the same key identifier.
+fetching a directory. It MUST NOT reassign a URL while signatures
+from an earlier association can still be accepted.
 
 The origin MUST restrict directory fetches to permitted HTTPS
 destinations and MUST NOT follow redirects. It checks the destination
@@ -246,8 +250,8 @@ Removing a key from the directory can take time to reach caches.
 Revoking the association at the origin disables access even with
 a cached public key.
 
-The signature base includes the API key in the Authorization
-field. The client and origin MUST exclude both the field and
+The enrollment signature base includes the API key in
+Authorization. The client and origin MUST exclude both the field and
 the signature base from logs, including when verification fails.
 
 # Privacy Considerations
@@ -292,7 +296,7 @@ for this key. The directory contains the following public key.
 {"keys":[{
   "kty":"OKP",
   "crv":"Ed25519",
-  "x":"2l8iXnyapv-9hIwGpR11LWGl8w_TeL7CsFqVts5cVxQ"
+  "x":"YBARJiEm0R78qQUmy90pmYGyMsEthTt84sraGng3c_A"
 }]}
 ~~~
 
@@ -314,7 +318,7 @@ Cache-Control: no-store
 Content-Length: 0
 Accept-Signature: sig=("@method" "@target-uri" "authorization"\
  "signature-agent";key="sig");created;expires;\
-nonce="tpKuiQWr0bOBozCCYFAcJZyBzWdrTvfq";tag="web-bot-auth"
+nonce="TRK93_IrrwP_CNU3U_eNjMb_LVzA0FtJ"
 ~~~
 
 The script repeats the request with a signature. The origin
@@ -328,11 +332,10 @@ Content-Length: 0
 Signature-Agent: sig="https://client.example/keys.json"
 Signature-Input: sig=("@method" "@target-uri" "authorization"\
  "signature-agent";key="sig");created=1890734402;\
-expires=1890734462;nonce="tpKuiQWr0bOBozCCYFAcJZyBzWdrTvfq";\
-tag="web-bot-auth";\
-keyid="_J_ytCrnJT6EG3Ebbnq9X5Bu7bSHG1mGhRP3JZ8ga6g"
-Signature: sig=:hjMkW3jF3q256H0MlQOyVvDgvilXUAzWZhlb1H8q+zEKL4oFkd\
-vyXXenRSdZdvyIYuxXmIPVYcDIJVsN1n+ZAQ==:
+expires=1890734462;nonce="TRK93_IrrwP_CNU3U_eNjMb_LVzA0FtJ";\
+keyid="Kivd7hWgMAxIznzuy3uKP9DmrdhqYFtqBiBtkQFY4Vs"
+Signature: sig=:d8WRzws3myA7jcoRK3Dj5lcjxLDfdKHynDgLgaudpwVREWBmM/\
+f4syKVaKehB/aRjH98f792BcPnOPnHifi1AQ==:
 ~~~
 
 ~~~ http
@@ -350,10 +353,9 @@ Host: origin.example
 Signature-Agent: sig="https://client.example/keys.json"
 Signature-Input: sig=("@method" "@target-uri" "signature-agent";\
 key="sig");created=1893412800;expires=1893412860;\
-tag="web-bot-auth";\
-keyid="_J_ytCrnJT6EG3Ebbnq9X5Bu7bSHG1mGhRP3JZ8ga6g"
-Signature: sig=:K4JW9sQKNc8A+GyKmKTNxz2HVxog0/Hv1k+IesVZZKNnBFq6Jo\
-d4Lhe8UZfNmVS70isLeB+GPr6HvKXRyn5LDw==:
+keyid="Kivd7hWgMAxIznzuy3uKP9DmrdhqYFtqBiBtkQFY4Vs"
+Signature: sig=:LXoGsqjajslpawwSQiFqQd3Tq6aMKxS5eCDuxFweEqSjnYTlpJ\
+Q0JldZN/5QbkDk2kRKkN8mNUGbS0W8JRgDDg==:
 ~~~
 
 ~~~ http

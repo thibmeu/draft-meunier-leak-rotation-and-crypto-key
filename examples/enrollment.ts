@@ -20,7 +20,7 @@ const created = Math.floor(Date.now() / 1000)
 const expires = created + 60
 const member = '"signature-agent";key="sig"'
 const components = `("@method" "@target-uri" "authorization" ${member})`
-const challenge = `nonce="${nonce}";tag="web-bot-auth"`
+const challenge = `nonce="${nonce}"`
 const params = `${components};created=${created};expires=${expires};${challenge};keyid="${keyid}"`
 console.log(`Accept-Signature: sig=${components};created;expires;${challenge}`)
 

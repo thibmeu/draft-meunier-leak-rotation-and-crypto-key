@@ -4,7 +4,7 @@ docname: draft-meunier-leak-rotation-latest
 category: std
 submissiontype: IETF
 v: 3
-area: "Security"
+area: "ART"
 venue:
   group: "LEAK"
   type: ""
@@ -58,7 +58,9 @@ The response carrying the November invoice could already tell the
 script when the key expires and where to rotate it.
 
 An origin can advertise rotation while clients that rely on manual
-rotation continue to use their existing keys.
+rotation continue to use their existing keys. How a client presents
+its key on ordinary API requests is up to the API. For instance,
+one provider might use `X-API-Key` and another `Authorization`.
 
 # Terminology {#terms}
 
@@ -131,7 +133,7 @@ client loses the ability to rotate. Two legitimate clients sharing
 a key can see the same failure. Account holders SHOULD give each
 client its own key.
 
-The origin MUST notify the account holder of each rotation through
+The origin SHOULD notify the account holder of each rotation through
 a channel independent of the key. It records which key changed and
 when, without revealing the secret.
 
@@ -187,15 +189,13 @@ Even a private cache can serve more than one key.
 
 The client decides when to rotate within the policy set by the
 origin. It sends a POST without content to the rotation endpoint.
-It MUST present the current key in Authorization using the Bearer
-scheme ({{Section 2.1 of RFC6750}}), even if it uses `X-API-Key`
-to download invoices. See {{example}}.
+For this POST the client MUST present the current key in Authorization
+using the Bearer scheme ({{Section 2.1 of RFC6750}}). The script
+in {{example}} continues to use `X-API-Key` to download invoices.
 
-> **Editor's note:** What if the origin also requires a management
-> credential in Authorization? We could use a dedicated field for
-> the API key or explore a field for multiple credentials, such as
-> `Authorizations`. We also need to consider existing keys that
-> do not fit the Bearer syntax.
+> **Editor's note:** Should we use Bearer or define a field for
+> the API key? Some keys do not fit the Bearer syntax. The origin
+> might also require a management credential in Authorization.
 
 The origin MUST check that the key is current and eligible, consume
 its rotation and enrollment permissions and issue one replacement
@@ -243,8 +243,11 @@ A second rotation during overlap results in 409 (Conflict).
 
 Suppose the script times out and can still download invoices.
 Did the rotation fail, or is the old key still in overlap?
-If presenting the old key were enough to recover the new one, anyone
-with a leaked copy could do the same.
+
+When the origin generates the new secret, recovery is a security
+issue. If presenting the old key were enough to recover the new
+one, anyone with a leaked copy could do the same. A client that
+registers its own public key already has the private key.
 
 The account holder checks the rotation history through the management
 channel. If the old key is still current, the script can try again.
@@ -273,15 +276,17 @@ to control both the rotation link and its target.
 For instance, a tenant able to insert a link into an API response
 could point it at a resource they control on the same origin.
 
-The client MUST NOT put the key in the URL. The client, origin
-and intermediaries that terminate TLS MUST exclude the Authorization
-field and the rotation response body from logs.
+The client MUST NOT put the key in the rotation URL. The client,
+origin and intermediaries that terminate TLS MUST exclude the API
+key from logs, including the rotation response body and whichever
+field carries the key on ordinary requests.
 
 The origin MUST let the account holder revoke the entire chain
 independently of any key in it. Revocation ends overlap, covers
 all replacements already issued and prevents further rotation or
-enrollment. The origin MUST bound and document the time it takes
-all servers to enforce retirement and revocation.
+enrollment. The origin SHOULD bound and document the time it
+takes all servers to enforce retirement and revocation. Asking for
+immediate retirement skips overlap. It does not shorten this delay.
 
 # Privacy Considerations
 
