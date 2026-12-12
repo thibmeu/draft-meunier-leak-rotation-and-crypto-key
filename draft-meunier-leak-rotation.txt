@@ -1,0 +1,560 @@
+
+
+
+
+Network Working Group                                         T. Meunier
+Internet-Draft                                                Cloudflare
+Intended status: Standards Track                        12 December 2026
+Expires: 15 June 2027
+
+
+                       API Key Rotation over HTTP
+                   draft-meunier-leak-rotation-latest
+
+Abstract
+
+   This document describes how a client can rotate an API key before it
+   expires.  In an ordinary API response, the origin tells the client
+   when the key expires and where to ask for a replacement.
+
+About This Document
+
+   This note is to be removed before publishing as an RFC.
+
+   The latest revision of this draft can be found at
+   https://thibmeu.github.io/draft-meunier-leak-rotation-and-crypto-key/
+   draft-meunier-leak-rotation.html.  Status information for this
+   document may be found at https://datatracker.ietf.org/doc/draft-
+   meunier-leak-rotation/.
+
+   Discussion of this document takes place on the LEAK mailing list
+   (mailto:leak@ietf.org), which is archived at
+   https://mailarchive.ietf.org/arch/browse/leak/.  Subscribe at
+   https://mailman3.ietf.org/mailman3/lists/leak.ietf.org/.
+
+   Source for this draft and an issue tracker can be found at
+   https://github.com/thibmeu/draft-meunier-leak-rotation-and-crypto-
+   key.
+
+Status of This Memo
+
+   This Internet-Draft is submitted in full conformance with the
+   provisions of BCP 78 and BCP 79.
+
+   Internet-Drafts are working documents of the Internet Engineering
+   Task Force (IETF).  Note that other groups may also distribute
+   working documents as Internet-Drafts.  The list of current Internet-
+   Drafts is at https://datatracker.ietf.org/drafts/current/.
+
+   Internet-Drafts are draft documents valid for a maximum of six months
+   and may be updated, replaced, or obsoleted by other documents at any
+   time.  It is inappropriate to use Internet-Drafts as reference
+   material or to cite them other than as "work in progress."
+
+
+
+Meunier                   Expires 15 June 2027                  [Page 1]
+
+Internet-Draft         API Key Rotation over HTTP          December 2026
+
+
+   This Internet-Draft will expire on 15 June 2027.
+
+Copyright Notice
+
+   Copyright (c) 2026 IETF Trust and the persons identified as the
+   document authors.  All rights reserved.
+
+   This document is subject to BCP 78 and the IETF Trust's Legal
+   Provisions Relating to IETF Documents (https://trustee.ietf.org/
+   license-info) in effect on the date of publication of this document.
+   Please review these documents carefully, as they describe your rights
+   and restrictions with respect to this document.  Code Components
+   extracted from this document must include Revised BSD License text as
+   described in Section 4.e of the Trust Legal Provisions and are
+   provided without warranty as described in the Revised BSD License.
+
+Table of Contents
+
+   1.  Introduction  . . . . . . . . . . . . . . . . . . . . . . . .   2
+   2.  Terminology . . . . . . . . . . . . . . . . . . . . . . . . .   3
+   3.  Who can rotate a key? . . . . . . . . . . . . . . . . . . . .   4
+     3.1.  How long does access last?  . . . . . . . . . . . . . . .   5
+   4.  Rotation  . . . . . . . . . . . . . . . . . . . . . . . . . .   5
+     4.1.  Discovering the endpoint  . . . . . . . . . . . . . . . .   5
+     4.2.  Asking for a replacement  . . . . . . . . . . . . . . . .   6
+     4.3.  What happens to the old key?  . . . . . . . . . . . . . .   6
+     4.4.  What if the response is lost? . . . . . . . . . . . . . .   7
+   5.  Security Considerations . . . . . . . . . . . . . . . . . . .   7
+   6.  Privacy Considerations  . . . . . . . . . . . . . . . . . . .   8
+   7.  IANA Considerations . . . . . . . . . . . . . . . . . . . . .   8
+   8.  References  . . . . . . . . . . . . . . . . . . . . . . . . .   8
+     8.1.  Normative References  . . . . . . . . . . . . . . . . . .   8
+     8.2.  Informative References  . . . . . . . . . . . . . . . . .   9
+   Appendix A.  Example of API Key Rotation  . . . . . . . . . . . .   9
+   Acknowledgments . . . . . . . . . . . . . . . . . . . . . . . . .  10
+   Changelog . . . . . . . . . . . . . . . . . . . . . . . . . . . .  10
+   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  10
+
+1.  Introduction
+
+   Consider a script that downloads invoices from three providers on the
+   last day of each month.  All three providers let you copy a key from
+   their website.  Each has a different way to replace it.
+
+   A key checked into a public repository can leak ([KEY-LEAKS]).
+   Giving the key an expiration date limits how long the copy works.  It
+   also gives the script an expiration date unless someone replaces the
+   key.
+
+
+
+Meunier                   Expires 15 June 2027                  [Page 2]
+
+Internet-Draft         API Key Rotation over HTTP          December 2026
+
+
+   On 30 November the script downloads an invoice with a key that
+   expires on 15 December.  By the time the script runs again, it will
+   be too late.  The response carrying the November invoice could
+   already tell the script when the key expires and where to rotate it.
+
+   An origin can advertise rotation while clients that rely on manual
+   rotation continue to use their existing keys.
+
+2.  Terminology
+
+   The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+   "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
+   "OPTIONAL" in this document are to be interpreted as described in
+   BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in all
+   capitals, as shown here.
+
+   *API key*  A bearer credential a client presents to access an HTTP
+      API.
+
+   *Origin*  The server exposing the API.  It issues API keys or
+      delegates issuance to a separate issuer.  It associates each key
+      with an account and a set of permissions.
+
+   *Account holder*  A person or organization that can manage and revoke
+      keys through a separate channel, for instance by logging in to the
+      origin's website.
+
+   *Client*  Software that makes requests on behalf of the account
+      holder.  An account holder can have several clients.
+
+   *Attacker*  Someone who obtained a copy of the API key.  We assume
+      the attacker has no access to the running clients or the account
+      holder's management channel.
+
+   In this example, two clients share an API key.  The attacker has a
+   copy of the same key.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Meunier                   Expires 15 June 2027                  [Page 3]
+
+Internet-Draft         API Key Rotation over HTTP          December 2026
+
+
+   +------------------+
+   | Account holder   |
+   | +--------------+ |
+   | | Client A     | |    API key
+   | |              +------------+
+   | +--------------+ |          |
+   | +--------------+ |          |    +--------+     +-------------+
+   | | Client B     | |  API key |    |        |     | H(API key)  |
+   | |              +------------+--->| Origin +---->|      |      |
+   | +--------------+ |          |    |        |     |      v      |
+   +------------------+          |    +--------+     | Account ID  |
+                                 |                   +-------------+
+     +--------------+            |
+     | Attacker     |    API key |
+     |              +------------+
+     +--------------+
+
+                 Figure 1: Three copies of the same API key
+
+   The origin looks up the account using a hash of the API key, H(API
+   key).  All three requests lead to the same account.  From the key
+   alone, the origin cannot tell which copy was used.
+
+3.  Who can rotate a key?
+
+   Permission to download invoices does not imply permission to replace
+   the key used to download them.  The origin MUST explicitly authorize
+   rotation for each key.
+
+   If the key alone authorizes rotation, any of the three holders in
+   Figure 1 can rotate it.  An origin can also require a management
+   credential or restrict where rotation requests come from.
+
+   The origin issues at most one replacement per key.  Otherwise an
+   attacker could keep a separate key while the client continued to
+   work.  If the client rotates first, the leaked copy becomes useless
+   once the old key is retired.  If the attacker rotates first, the
+   client loses the ability to rotate.  Two legitimate clients sharing a
+   key can see the same failure.  Account holders SHOULD give each
+   client its own key.
+
+   The origin MUST notify the account holder of each rotation through a
+   channel independent of the key.  It records which key changed and
+   when, without revealing the secret.
+
+
+
+
+
+
+
+Meunier                   Expires 15 June 2027                  [Page 4]
+
+Internet-Draft         API Key Rotation over HTTP          December 2026
+
+
+3.1.  How long does access last?
+
+   Suppose the account holder grants the script access for a year and
+   the origin issues keys that last a month.  With a week of access
+   left, the script can only get a key valid for that last week.
+
+   The origin sets the lifetime of the authorization separately from
+   that of each key.  A replacement MUST NOT outlast that authorization.
+   If the origin allows indefinite renewal, an attacker who rotates
+   first can keep renewing access until the account holder intervenes.
+
+4.  Rotation
+
+   +--------+                                   +--------+
+   | Client |                                   | Origin |
+   +---+----+                                   +---+----+
+       |                                            |
+       +--- GET /invoices with current key -------->|
+       |<-- 200 OK, rotation link and expiry -------+
+       |                                            |
+       +--- POST /rotate with current key --------->|
+       |<-- 200 OK, new key ------------------------+
+       |                                            |
+       +--- GET /invoices with new key ------------>|
+       |<-- 200 OK ---------------------------------+
+       |                                            |
+
+4.1.  Discovering the endpoint
+
+   An origin MAY advertise a rotation endpoint using the Link field
+   ([RFC8288]) with the relation type api-key-rotation.  It MAY also
+   send API-Key-Expires, a Structured Field Item of type Date
+   ([RFC9651]).  Either field can appear on its own.
+
+   On an ordinary response the date applies to the key used for the
+   request.  Omitting it says nothing about how long the key will work.
+
+   The client resolves the target against the request URI.  It MUST only
+   send the key to a same-origin HTTPS endpoint allowed by its own
+   policy and MUST NOT follow redirects.  For instance, a link cannot
+   override a path configured when the client received the key.
+
+   The origin MUST prevent reuse of key-specific fields for a different
+   key, for instance with Cache-Control: no-store ([RFC9111]).  Even a
+   private cache can serve more than one key.
+
+
+
+
+
+
+Meunier                   Expires 15 June 2027                  [Page 5]
+
+Internet-Draft         API Key Rotation over HTTP          December 2026
+
+
+4.2.  Asking for a replacement
+
+   The client decides when to rotate within the policy set by the
+   origin.  It sends a POST without content to the rotation endpoint.
+   It MUST present the current key in Authorization using the Bearer
+   scheme (Section 2.1 of [RFC6750]), even if it uses X-API-Key to
+   download invoices.  See Appendix A.
+
+      *Editor's note:* What if the origin also requires a management
+      credential in Authorization?  We could use a dedicated field for
+      the API key or explore a field for multiple credentials, such as
+      Authorizations.  We also need to consider existing keys that do
+      not fit the Bearer syntax.
+
+   The origin MUST check that the key is current and eligible, consume
+   its rotation and enrollment permissions and issue one replacement in
+   a single atomic operation.  The replacement MUST NOT grant any
+   additional permissions.
+
+   On success the origin MUST return 200 (OK) with Content-Type:
+   application/octet-stream, Cache-Control: no-store and API-Key-
+   Expires.  The entire response body is the replacement key.  It MUST
+   fit both the API's existing credential format and the Bearer syntax.
+   The origin MUST give the replacement a finite lifetime and report its
+   expiry in this response.
+
+4.3.  What happens to the old key?
+
+   By default the origin retires the old key as soon as rotation or
+   enrollment succeeds.  It MAY allow a bounded overlap, for instance to
+   let outstanding requests finish.  Until retirement, any copy can
+   still access the API.  Overlap MUST end by the old key's expiry.
+
+   +=============================+==================+==================+
+   | Key state                   | Access the API   | Rotate or enroll |
+   +=============================+==================+==================+
+   | Current                     | If authorized    | If authorized    |
+   +-----------------------------+------------------+------------------+
+   | In overlap                  | Until retirement | No               |
+   +-----------------------------+------------------+------------------+
+   | Retired, expired            | No               | No               |
+   | or revoked                  |                  |                  |
+   +-----------------------------+------------------+------------------+
+
+                                  Table 1
+
+
+
+
+
+
+Meunier                   Expires 15 June 2027                  [Page 6]
+
+Internet-Draft         API Key Rotation over HTTP          December 2026
+
+
+   The client MAY request immediate retirement with API-Key-Retire, a
+   Structured Field Item of type Boolean ([RFC9651]).  If the value is
+   true, the origin MUST retire the old key without overlap or reject
+   the operation with 409 (Conflict) before making any change.  A false
+   or absent value leaves overlap to the origin.  A malformed value
+   results in 400 (Bad Request).
+
+   A missing or invalid key results in 401 (Unauthorized) with a Bearer
+   challenge ([RFC9110]).  The origin MAY distinguish expired and
+   revoked keys using the problem types https://example.org/api-key-
+   expired and https://example.org/api-key-revoked ([RFC9457]).  These
+   URIs are placeholders pending registration.
+
+   A valid key without rotation permission results in 403 (Forbidden).
+   A second rotation during overlap results in 409 (Conflict).
+
+4.4.  What if the response is lost?
+
+   Suppose the script times out and can still download invoices.  Did
+   the rotation fail, or is the old key still in overlap?  If presenting
+   the old key were enough to recover the new one, anyone with a leaked
+   copy could do the same.
+
+   The account holder checks the rotation history through the management
+   channel.  If the old key is still current, the script can try again.
+   Only one attempt can succeed.  If the origin issued a key that the
+   script lost, the account holder revokes the chain and provisions a
+   new key.
+
+      *Editor's note:* A client could save a secret retry value before
+      sending the request.  Requiring both that value and the old key on
+      retry would let the origin return the same replacement for a short
+      time.  Is automatic recovery worth the risk of retaining the
+      replacement secret?
+
+5.  Security Considerations
+
+      *Editor's note:* This section is a work in progress.
+
+   Enabling rotation for an existing key also enables it for every copy
+   that has already leaked.  An origin SHOULD issue a fresh key when
+   granting rotation permission if it cannot account for existing
+   copies.  On suspected compromise, the account holder SHOULD revoke
+   the entire chain.
+
+
+
+
+
+
+
+Meunier                   Expires 15 June 2027                  [Page 7]
+
+Internet-Draft         API Key Rotation over HTTP          December 2026
+
+
+   The origin can delegate issuance behind the endpoint.  It needs to
+   control both the rotation link and its target.  For instance, a
+   tenant able to insert a link into an API response could point it at a
+   resource they control on the same origin.
+
+   The client MUST NOT put the key in the URL.  The client, origin and
+   intermediaries that terminate TLS MUST exclude the Authorization
+   field and the rotation response body from logs.
+
+   The origin MUST let the account holder revoke the entire chain
+   independently of any key in it.  Revocation ends overlap, covers all
+   replacements already issued and prevents further rotation or
+   enrollment.  The origin MUST bound and document the time it takes all
+   servers to enforce retirement and revocation.
+
+6.  Privacy Considerations
+
+   Rotation records can reveal when a client is active.  A source
+   address can help investigate an unexpected rotation.  It can also
+   identify a user and does not prove which copy of a key was used.
+
+7.  IANA Considerations
+
+   TODO.  Register the api-key-rotation link relation, the API-Key-
+   Expires and API-Key-Retire fields and the two problem types for
+   expired and revoked keys.
+
+8.  References
+
+8.1.  Normative References
+
+   [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
+              Requirement Levels", BCP 14, RFC 2119,
+              DOI 10.17487/RFC2119, March 1997,
+              <https://www.rfc-editor.org/rfc/rfc2119>.
+
+   [RFC6750]  Jones, M. and D. Hardt, "The OAuth 2.0 Authorization
+              Framework: Bearer Token Usage", RFC 6750,
+              DOI 10.17487/RFC6750, October 2012,
+              <https://www.rfc-editor.org/rfc/rfc6750>.
+
+   [RFC8174]  Leiba, B., "Ambiguity of Uppercase vs Lowercase in RFC
+              2119 Key Words", BCP 14, RFC 8174, DOI 10.17487/RFC8174,
+              May 2017, <https://www.rfc-editor.org/rfc/rfc8174>.
+
+   [RFC8288]  Nottingham, M., "Web Linking", RFC 8288,
+              DOI 10.17487/RFC8288, October 2017,
+              <https://www.rfc-editor.org/rfc/rfc8288>.
+
+
+
+Meunier                   Expires 15 June 2027                  [Page 8]
+
+Internet-Draft         API Key Rotation over HTTP          December 2026
+
+
+   [RFC9110]  Fielding, R., Ed., Nottingham, M., Ed., and J. Reschke,
+              Ed., "HTTP Semantics", STD 97, RFC 9110,
+              DOI 10.17487/RFC9110, June 2022,
+              <https://www.rfc-editor.org/rfc/rfc9110>.
+
+   [RFC9111]  Fielding, R., Ed., Nottingham, M., Ed., and J. Reschke,
+              Ed., "HTTP Caching", STD 98, RFC 9111,
+              DOI 10.17487/RFC9111, June 2022,
+              <https://www.rfc-editor.org/rfc/rfc9111>.
+
+   [RFC9457]  Nottingham, M., Wilde, E., and S. Dalal, "Problem Details
+              for HTTP APIs", RFC 9457, DOI 10.17487/RFC9457, July 2023,
+              <https://www.rfc-editor.org/rfc/rfc9457>.
+
+   [RFC9651]  Nottingham, M. and P. Kamp, "Structured Field Values for
+              HTTP", RFC 9651, DOI 10.17487/RFC9651, September 2024,
+              <https://www.rfc-editor.org/rfc/rfc9651>.
+
+8.2.  Informative References
+
+   [KEY-LEAKS]
+              GitHub, "Keeping secrets out of public repositories",
+              n.d., <https://github.blog/news-insights/product-news/
+              keeping-secrets-out-of-public-repositories/>.
+
+Appendix A.  Example of API Key Rotation
+
+   On 30 November the script downloads its November invoice over HTTPS.
+   The origin tells it that its key expires on 15 December, before the
+   script runs again.
+
+   GET /invoices/11 HTTP/1.1
+   Host: origin.example
+   X-API-Key: abcd1234
+
+   HTTP/1.1 200 OK
+   Date: Fri, 30 Nov 2029 12:00:00 GMT
+   Cache-Control: no-store
+   Link: </rotate>; rel="api-key-rotation"
+   API-Key-Expires: @1891987200
+   Content-Type: application/json
+   Content-Length: 14
+
+   ["invoice-11"]
+
+   The script asks for a replacement and immediate retirement of the old
+   key.
+
+
+
+
+Meunier                   Expires 15 June 2027                  [Page 9]
+
+Internet-Draft         API Key Rotation over HTTP          December 2026
+
+
+   POST /rotate HTTP/1.1
+   Host: origin.example
+   Authorization: Bearer abcd1234
+   API-Key-Retire: ?1
+   Content-Length: 0
+
+   HTTP/1.1 200 OK
+   Date: Fri, 30 Nov 2029 12:00:01 GMT
+   Content-Type: application/octet-stream
+   Content-Length: 8
+   API-Key-Expires: @1894665600
+   Cache-Control: no-store
+
+   efgh5678
+
+   The script saves the eight bytes of the response body.  The new key
+   expires on 15 January.  On 31 December the script uses it in the same
+   field as before.
+
+   GET /invoices/12 HTTP/1.1
+   Host: origin.example
+   X-API-Key: efgh5678
+
+   HTTP/1.1 200 OK
+   Date: Mon, 31 Dec 2029 12:00:00 GMT
+   Cache-Control: no-store
+   Content-Type: application/json
+   Content-Length: 14
+
+   ["invoice-12"]
+
+Acknowledgments
+
+   TODO.
+
+Changelog
+
+   draft-meunier-leak-rotation-00
+
+   *  Initial draft.
+
+Author's Address
+
+   Thibault Meunier
+   Cloudflare
+   Email: ot-ietf@thibault.uk
+
+
+
+
+
+Meunier                   Expires 15 June 2027                 [Page 10]
