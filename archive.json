@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-13T10:50:48.526122+00:00",
+  "timestamp": "2026-12-15T17:40:50.335766+00:00",
   "repo": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
   "labels": [
     {
@@ -52,6 +52,16 @@
       "name": "wontfix",
       "description": "This will not be worked on",
       "color": "ffffff"
+    },
+    {
+      "name": "draft-rotation",
+      "description": "draft-meunier-leak-rotation",
+      "color": "0E8A16"
+    },
+    {
+      "name": "draft-crypto-key",
+      "description": "draft-meunier-leak-crypto-key",
+      "color": "5319E7"
     }
   ],
   "issues": [
@@ -68,6 +78,152 @@
       "body": "And other work. There are multiple prior work that has been done by the group (GNAP or Security BCP for instance). The approach taken here is minimal, yet, we should ensure that these are mentioned.",
       "createdAt": "2026-12-12T16:24:36Z",
       "updatedAt": "2026-12-12T16:24:36Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 2,
+      "id": "I_kwDOWQZLL88AAAABoBP_4w",
+      "title": "Consider well-known discovery outside ordinary API calls",
+      "url": "https://github.com/thibmeu/draft-meunier-leak-rotation-and-crypto-key/issues/2",
+      "state": "OPEN",
+      "author": "thibmeu",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [
+        "draft-rotation"
+      ],
+      "body": "In `draft-meunier-leak-rotation`, rotation is only advertised via `Link` and `API-Key-Expires` on ordinary API responses. `HEAD` already avoids full responses, but in-band discovery still does not work for secret managers or cron jobs that want to rotate without touching an API endpoint, does not work once a key has expired, and forces `Cache-Control: no-store` on otherwise cacheable `GET` endpoints. Consider complementing this with a well-known URI or explicitly documenting these cases as out of scope.",
+      "createdAt": "2026-12-13T12:53:03Z",
+      "updatedAt": "2026-12-13T12:53:03Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 3,
+      "id": "I_kwDOWQZLL88AAAABoBQBYw",
+      "title": "Revisit lost-response recovery on /rotate",
+      "url": "https://github.com/thibmeu/draft-meunier-leak-rotation-and-crypto-key/issues/3",
+      "state": "OPEN",
+      "author": "thibmeu",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [
+        "draft-rotation"
+      ],
+      "body": "`draft-meunier-leak-rotation` falls back to manual account-holder revocation if the `200 OK` is lost. During overlap, a dropped response leaves the client seeing working API calls and `409 Conflict` on retry, which is indistinguishable from an attacker rotating first. Decide whether to keep manual recovery or add a bounded retry window (for example with `Idempotency-Key`).",
+      "createdAt": "2026-12-13T12:53:05Z",
+      "updatedAt": "2026-12-13T12:53:05Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 4,
+      "id": "I_kwDOWQZLL88AAAABoBQDPw",
+      "title": "Reconsider Authorization: Bearer for /rotate and /enroll",
+      "url": "https://github.com/thibmeu/draft-meunier-leak-rotation-and-crypto-key/issues/4",
+      "state": "OPEN",
+      "author": "thibmeu",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [
+        "draft-rotation",
+        "draft-crypto-key"
+      ],
+      "body": "Both drafts require presenting the current API key in `Authorization: Bearer`. That collides with origins requiring a separate management credential in `Authorization` (HTTP allows only one `Authorization` header) and with legacy keys that do not fit Bearer syntax. Decide whether to define a dedicated request header (for instance `Authorizations` or an API-key-specific field) instead of overloading `Authorization`.",
+      "createdAt": "2026-12-13T12:53:07Z",
+      "updatedAt": "2026-12-13T12:53:07Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 5,
+      "id": "I_kwDOWQZLL88AAAABoBQFeA",
+      "title": "Decide on the /rotate response format beyond application/octet-stream",
+      "url": "https://github.com/thibmeu/draft-meunier-leak-rotation-and-crypto-key/issues/5",
+      "state": "OPEN",
+      "author": "thibmeu",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [
+        "draft-rotation"
+      ],
+      "body": "`application/octet-stream` in `draft-meunier-leak-rotation` is a placeholder. Raw bytes leave no room for extra metadata (overlap end time, key ID, policy) and silently turn trailing whitespace into key bytes, while a single dedicated content type may also be tricky if response structure varies by deployment. Decide on the response format, and if keeping a raw or simple body, add `X-Content-Type-Options: nosniff` and guidance against HTTP compression.",
+      "createdAt": "2026-12-13T12:53:10Z",
+      "updatedAt": "2026-12-13T12:53:10Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 6,
+      "id": "I_kwDOWQZLL88AAAABoBQHHw",
+      "title": "Defer Signature-Agent URL normalisation to where it is defined",
+      "url": "https://github.com/thibmeu/draft-meunier-leak-rotation-and-crypto-key/issues/6",
+      "state": "OPEN",
+      "author": "thibmeu",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [
+        "draft-crypto-key"
+      ],
+      "body": "`draft-meunier-leak-crypto-key` compares exact directory URLs for nonce binding and the `409 Conflict` uniqueness check, while `SIGNATURE-AGENT` Section 5.5 strips the query string and applies RFC 3986 normalisation. Reference the comparison rules where `Signature-Agent` is defined instead of specifying exact matching here, so query strings or port spellings cannot bypass the one-association-per-URL rule.",
+      "createdAt": "2026-12-13T12:53:12Z",
+      "updatedAt": "2026-12-13T12:53:12Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 7,
+      "id": "I_kwDOWQZLL88AAAABoBQI0g",
+      "title": "Define how clients learn and handle association expiry",
+      "url": "https://github.com/thibmeu/draft-meunier-leak-rotation-and-crypto-key/issues/7",
+      "state": "OPEN",
+      "author": "thibmeu",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [
+        "draft-crypto-key"
+      ],
+      "body": "Tracking the editor's note in `draft-meunier-leak-crypto-key`: the origin sets an expiry for the enrolled association, but the client has no way to learn when it expires before requests fail. Also clarify whether renewal once the association nears expiry is strictly out-of-band via the account holder, since the API key is already retired.",
+      "createdAt": "2026-12-13T12:53:14Z",
+      "updatedAt": "2026-12-13T12:53:14Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 8,
+      "id": "I_kwDOWQZLL88AAAABoBQKTg",
+      "title": "Tighten the enrolment HTTP signature profile",
+      "url": "https://github.com/thibmeu/draft-meunier-leak-rotation-and-crypto-key/issues/8",
+      "state": "OPEN",
+      "author": "thibmeu",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [
+        "draft-crypto-key"
+      ],
+      "body": "In `draft-meunier-leak-crypto-key`, bound the maximum `expires - created` window (needed to enforce the URL reassignment rule), specify how `alg` and algorithm agility are handled beyond Ed25519, and decide whether subsequent API requests should really reject other HTTP Message Signatures or labels besides `sig`.",
+      "createdAt": "2026-12-13T12:53:15Z",
+      "updatedAt": "2026-12-13T12:53:15Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 9,
+      "id": "I_kwDOWQZLL88AAAABoBQL2Q",
+      "title": "Missing normative references and HTTP/security cleanup",
+      "url": "https://github.com/thibmeu/draft-meunier-leak-rotation-and-crypto-key/issues/9",
+      "state": "OPEN",
+      "author": "thibmeu",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [
+        "draft-rotation",
+        "draft-crypto-key"
+      ],
+      "body": "Remaining reference and editorial fixes across both drafts: add normative references to RFC 9111 and RFC 9651 in `draft-meunier-leak-crypto-key`, cite RFC 9110 Sections 4.3.1 and 4.3.4 for same-origin and TLS checks, align the RFC 9457 problem type placeholders with the IANA Problem Types registry, clarify `Cache-Control: no-store` vs. other cache controls, and note DNS-rebinding/fetch limits plus third-party directory privacy in `draft-meunier-leak-crypto-key`.",
+      "createdAt": "2026-12-13T12:53:18Z",
+      "updatedAt": "2026-12-13T12:53:18Z",
       "closedAt": null,
       "comments": []
     }
