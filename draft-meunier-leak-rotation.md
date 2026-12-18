@@ -19,6 +19,7 @@ author:
     organization: Cloudflare
     email: ot-ietf@thibault.uk
 normative:
+  JSON: RFC8259
   WEB-LINKING: RFC8288
   HTTP: RFC9110
   HTTP-CACHE: RFC9111
@@ -265,23 +266,27 @@ in a single atomic operation. The replacement MUST NOT grant any
 additional permissions.
 
 On success the origin MUST return 200 (OK) with
-`Content-Type: application/octet-stream`, `Cache-Control: no-store`
-and `API-Key-Expires`. The entire response body is the replacement
-key. It MUST fit both the API's existing credential format and the
-Bearer syntax. The origin MUST give the replacement a finite
-lifetime and report its expiry in this response.
+`Content-Type: application/json`, `Cache-Control: no-store`
+and `API-Key-Expires`. The response body is a JSON object
+({{JSON}}) with an `api_key` member whose string value is the
+replacement key. It MUST fit both the API's existing credential
+format and the Bearer syntax. The origin MUST give the replacement
+a finite lifetime and report its expiry in this response.
+
+Clients MUST ignore unrecognized members of the response
+object.
 
 For example, the origin can return a replacement key that expires
 on 15 January 2030 at 00:00 UTC.
 
 ~~~ http
 HTTP/1.1 200 OK
-Content-Type: application/octet-stream
-Content-Length: 8
+Content-Type: application/json
+Content-Length: 22
 API-Key-Expires: @1894665600
 Cache-Control: no-store
 
-efgh5678
+{"api_key":"efgh5678"}
 ~~~
 
 The script can now use its new key.
@@ -446,16 +451,16 @@ Content-Length: 0
 ~~~ http
 HTTP/1.1 200 OK
 Date: Fri, 30 Nov 2029 12:00:01 GMT
-Content-Type: application/octet-stream
-Content-Length: 8
+Content-Type: application/json
+Content-Length: 22
 API-Key-Expires: @1894665600
 Cache-Control: no-store
 
-efgh5678
+{"api_key":"efgh5678"}
 ~~~
 
-The script saves the eight bytes of the response body. The new
-key expires on 15 January. The script uses it for the next
+The script saves the value of `api_key` from the response body.
+The new key expires on 15 January. The script uses it for the next
 inference request.
 
 ~~~ http
