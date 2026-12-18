@@ -19,7 +19,9 @@ author:
     organization: Cloudflare
     email: ot-ietf@thibault.uk
 normative:
+  JSON: RFC8259
   WEB-LINKING: RFC8288
+  WELL-KNOWN: RFC8615
   HTTP: RFC9110
   HTTP-CACHE: RFC9111
   PROBLEM-DETAILS: RFC9457
@@ -230,10 +232,41 @@ API-Key-Expires: @1891987200
 On an ordinary response the date applies to the key used for the
 request. Omitting it says nothing about how long the key will work.
 
-The client resolves the target against the request URI. It MUST
+An origin MAY advertise a rotation endpoint for all its APIs at
+`/.well-known/api-key-rotation` ({{WELL-KNOWN}}). A client MAY
+fetch this URI over HTTPS from the API origin only if it has no
+rotation link.
+
+On a GET request to this URI, the origin returns 200 (OK) with
+`Content-Type: application/json` and a JSON object ({{JSON}})
+containing a `rotation_endpoint` member whose string value is the
+URI reference of the rotation endpoint.
+
+For example, the origin can advertise `/rotate` as follows.
+
+~~~ http
+GET /.well-known/api-key-rotation HTTP/1.1
+Host: origin.example
+~~~
+
+~~~ http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 31
+
+{"rotation_endpoint":"/rotate"}
+~~~
+
+The client MUST NOT send the API key when requesting the
+well-known URI. The origin MUST NOT require authentication
+for this request.
+
+Whether discovered through the Link field or the well-known URI,
+the client resolves the target against the request URI. It MUST
 only send the key to a same-origin HTTPS endpoint allowed by its
-own policy and MUST NOT follow redirects. For instance, a link
-cannot override a path configured when the client received the key.
+own policy and MUST NOT follow redirects. For instance, a link or
+well-known document cannot override a path configured when the
+client received the key.
 
 The origin MUST prevent reuse of key-specific fields for a different
 key, for instance with `Cache-Control: no-store` ({{HTTP-CACHE}}).
@@ -375,8 +408,8 @@ when granting rotation permission if it cannot account for existing
 copies. On suspected compromise, the account holder SHOULD revoke
 the entire chain.
 
-The origin can delegate issuance behind the endpoint. It needs
-to control both the rotation link and its target.
+The origin can delegate issuance but MUST control the rotation
+link, the well-known document and the endpoints they advertise.
 For instance, a tenant able to insert a link into an API response
 could point it at a resource they control on the same origin.
 
@@ -401,8 +434,9 @@ identify a user and does not prove which copy of a key was used.
 # IANA Considerations
 
 TODO. Register the `api-key-rotation` link relation, the
-`API-Key-Expires` and `API-Key-Retire` fields and the two problem
-types for expired and revoked keys.
+`api-key-rotation` well-known URI, the `API-Key-Expires` and
+`API-Key-Retire` fields and the two problem types for expired and
+revoked keys.
 
 --- back
 
@@ -474,6 +508,28 @@ Date: Fri, 30 Nov 2029 12:00:02 GMT
 Cache-Control: no-store
 Content-Type: application/json
 ~~~
+
+## Discovery via Well-Known URI
+
+Without a rotation link, the script can discover the endpoint
+from the well-known URI.
+
+~~~ http
+GET /.well-known/api-key-rotation HTTP/1.1
+Host: origin.example
+~~~
+
+~~~ http
+HTTP/1.1 200 OK
+Date: Fri, 30 Nov 2029 12:00:00 GMT
+Content-Type: application/json
+Content-Length: 31
+
+{"rotation_endpoint":"/rotate"}
+~~~
+
+The script then sends the same POST request to `/rotate` as in the
+example above.
 
 # Acknowledgements
 {:numbered="false"}
