@@ -233,8 +233,11 @@ API-Key-Expires: @1891987200
 On an ordinary response the date applies to the key used for the
 request. Omitting it says nothing about how long the key will work.
 
-Alternatively, an origin MAY publish the rotation endpoint at the
-well-known URI `/.well-known/api-key-rotation` ({{WELL-KNOWN}}).
+An origin MAY advertise a rotation endpoint for all its APIs at
+`/.well-known/api-key-rotation` ({{WELL-KNOWN}}). A client MAY
+fetch this URI over HTTPS from the API origin only if it has no
+rotation link.
+
 On a GET request to this URI, the origin returns 200 (OK) with
 `Content-Type: application/json` and a JSON object ({{JSON}})
 containing a `rotation_endpoint` member whose string value is the
@@ -413,8 +416,8 @@ when granting rotation permission if it cannot account for existing
 copies. On suspected compromise, the account holder SHOULD revoke
 the entire chain.
 
-The origin can delegate issuance behind the endpoint. It needs
-to control both the rotation link and its target.
+The origin can delegate issuance but MUST control the rotation
+link, the well-known document and the endpoints they advertise.
 For instance, a tenant able to insert a link into an API response
 could point it at a resource they control on the same origin.
 
@@ -525,9 +528,8 @@ Content-Type: application/json
 
 ## Discovery via Well-Known URI
 
-Alternatively, if the origin does not send a Link field, the script
-can discover the rotation endpoint from the well-known URI before
-sending the rotation request.
+Without a rotation link, the script can discover the endpoint
+from the well-known URI.
 
 ~~~ http
 GET /.well-known/api-key-rotation HTTP/1.1
