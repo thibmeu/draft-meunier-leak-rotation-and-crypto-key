@@ -1504,40 +1504,42 @@ API-Key-Expires: @1891987200
 </div>
 <p id="section-4.1-9">On an ordinary response the date applies to the key used for the
 request. Omitting it says nothing about how long the key will work.<a href="#section-4.1-9" class="pilcrow">¶</a></p>
-<p id="section-4.1-10">Alternatively, an origin <span class="bcp14">MAY</span> publish the rotation endpoint at the
-well-known URI <code>/.well-known/api-key-rotation</code> (<span>[<a href="#WELL-KNOWN" class="cite xref">WELL-KNOWN</a>]</span>).
-On a GET request to this URI, the origin returns 200 (OK) with
+<p id="section-4.1-10">An origin <span class="bcp14">MAY</span> advertise a rotation endpoint for all its APIs at
+<code>/.well-known/api-key-rotation</code> (<span>[<a href="#WELL-KNOWN" class="cite xref">WELL-KNOWN</a>]</span>). A client <span class="bcp14">MAY</span>
+fetch this URI over HTTPS from the API origin only if it has no
+rotation link.<a href="#section-4.1-10" class="pilcrow">¶</a></p>
+<p id="section-4.1-11">On a GET request to this URI, the origin returns 200 (OK) with
 <code>Content-Type: application/json</code> and a JSON object (<span>[<a href="#JSON" class="cite xref">JSON</a>]</span>)
 containing a <code>rotation_endpoint</code> member whose string value is the
-URI reference of the rotation endpoint.<a href="#section-4.1-10" class="pilcrow">¶</a></p>
-<p id="section-4.1-11">For example, the origin can advertise <code>/rotate</code> as follows.<a href="#section-4.1-11" class="pilcrow">¶</a></p>
-<div class="lang-http sourcecode" id="section-4.1-12">
+URI reference of the rotation endpoint.<a href="#section-4.1-11" class="pilcrow">¶</a></p>
+<p id="section-4.1-12">For example, the origin can advertise <code>/rotate</code> as follows.<a href="#section-4.1-12" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-4.1-13">
 <pre>
 GET /.well-known/api-key-rotation HTTP/1.1
 Host: origin.example
-</pre><a href="#section-4.1-12" class="pilcrow">¶</a>
+</pre><a href="#section-4.1-13" class="pilcrow">¶</a>
 </div>
-<div class="lang-http sourcecode" id="section-4.1-13">
+<div class="lang-http sourcecode" id="section-4.1-14">
 <pre>
 HTTP/1.1 200 OK
 Content-Type: application/json
 Content-Length: 31
 
 {"rotation_endpoint":"/rotate"}
-</pre><a href="#section-4.1-13" class="pilcrow">¶</a>
+</pre><a href="#section-4.1-14" class="pilcrow">¶</a>
 </div>
-<p id="section-4.1-14">The client <span class="bcp14">MUST NOT</span> send the API key when requesting the
+<p id="section-4.1-15">The client <span class="bcp14">MUST NOT</span> send the API key when requesting the
 well-known URI. The origin <span class="bcp14">MUST NOT</span> require authentication
-for this request.<a href="#section-4.1-14" class="pilcrow">¶</a></p>
-<p id="section-4.1-15">Whether discovered through the Link field or the well-known URI,
+for this request.<a href="#section-4.1-15" class="pilcrow">¶</a></p>
+<p id="section-4.1-16">Whether discovered through the Link field or the well-known URI,
 the client resolves the target against the request URI. It <span class="bcp14">MUST</span>
 only send the key to a same-origin HTTPS endpoint allowed by its
 own policy and <span class="bcp14">MUST NOT</span> follow redirects. For instance, a link or
 well-known document cannot override a path configured when the
-client received the key.<a href="#section-4.1-15" class="pilcrow">¶</a></p>
-<p id="section-4.1-16">The origin <span class="bcp14">MUST</span> prevent reuse of key-specific fields for a different
+client received the key.<a href="#section-4.1-16" class="pilcrow">¶</a></p>
+<p id="section-4.1-17">The origin <span class="bcp14">MUST</span> prevent reuse of key-specific fields for a different
 key, for instance with <code>Cache-Control: no-store</code> (<span>[<a href="#HTTP-CACHE" class="cite xref">HTTP-CACHE</a>]</span>).
-Even a private cache can serve more than one key.<a href="#section-4.1-16" class="pilcrow">¶</a></p>
+Even a private cache can serve more than one key.<a href="#section-4.1-17" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="asking-for-a-replacement">
@@ -1714,8 +1716,8 @@ copy that has already leaked. An origin <span class="bcp14">SHOULD</span> issue 
 when granting rotation permission if it cannot account for existing
 copies. On suspected compromise, the account holder <span class="bcp14">SHOULD</span> revoke
 the entire chain.<a href="#section-5-2" class="pilcrow">¶</a></p>
-<p id="section-5-3">The origin can delegate issuance behind the endpoint. It needs
-to control both the rotation link and its target.
+<p id="section-5-3">The origin can delegate issuance but <span class="bcp14">MUST</span> control the rotation
+link, the well-known document and the endpoints they advertise.
 For instance, a tenant able to insert a link into an API response
 could point it at a resource they control on the same origin.<a href="#section-5-3" class="pilcrow">¶</a></p>
 <p id="section-5-4">The client <span class="bcp14">MUST NOT</span> put the key in the rotation URL. The client,
@@ -1916,9 +1918,8 @@ Content-Type: application/json
         <h3 id="name-discovery-via-well-known-ur">
 <a href="#appendix-A.1" class="section-number selfRef">A.1. </a><a href="#name-discovery-via-well-known-ur" class="section-name selfRef">Discovery via Well-Known URI</a>
         </h3>
-<p id="appendix-A.1-1">Alternatively, if the origin does not send a Link field, the script
-can discover the rotation endpoint from the well-known URI before
-sending the rotation request.<a href="#appendix-A.1-1" class="pilcrow">¶</a></p>
+<p id="appendix-A.1-1">Without a rotation link, the script can discover the endpoint
+from the well-known URI.<a href="#appendix-A.1-1" class="pilcrow">¶</a></p>
 <div class="lang-http sourcecode" id="appendix-A.1-2">
 <pre>
 GET /.well-known/api-key-rotation HTTP/1.1

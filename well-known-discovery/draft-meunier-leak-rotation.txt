@@ -245,11 +245,14 @@ Table of Contents
    On an ordinary response the date applies to the key used for the
    request.  Omitting it says nothing about how long the key will work.
 
-   Alternatively, an origin MAY publish the rotation endpoint at the
-   well-known URI /.well-known/api-key-rotation ([WELL-KNOWN]).  On a
-   GET request to this URI, the origin returns 200 (OK) with Content-
-   Type: application/json and a JSON object ([JSON]) containing a
-   rotation_endpoint member whose string value is the URI reference of
+   An origin MAY advertise a rotation endpoint for all its APIs at
+   /.well-known/api-key-rotation ([WELL-KNOWN]).  A client MAY fetch
+   this URI over HTTPS from the API origin only if it has no rotation
+   link.
+
+   On a GET request to this URI, the origin returns 200 (OK) with
+   Content-Type: application/json and a JSON object ([JSON]) containing
+   a rotation_endpoint member whose string value is the URI reference of
    the rotation endpoint.
 
    For example, the origin can advertise /rotate as follows.
@@ -407,10 +410,10 @@ Table of Contents
    copies.  On suspected compromise, the account holder SHOULD revoke
    the entire chain.
 
-   The origin can delegate issuance behind the endpoint.  It needs to
-   control both the rotation link and its target.  For instance, a
-   tenant able to insert a link into an API response could point it at a
-   resource they control on the same origin.
+   The origin can delegate issuance but MUST control the rotation link,
+   the well-known document and the endpoints they advertise.  For
+   instance, a tenant able to insert a link into an API response could
+   point it at a resource they control on the same origin.
 
    The client MUST NOT put the key in the rotation URL.  The client,
    origin and intermediaries that terminate TLS MUST exclude the API key
@@ -572,9 +575,8 @@ Appendix A.  Example of API Key Rotation
 
 A.1.  Discovery via Well-Known URI
 
-   Alternatively, if the origin does not send a Link field, the script
-   can discover the rotation endpoint from the well-known URI before
-   sending the rotation request.
+   Without a rotation link, the script can discover the endpoint from
+   the well-known URI.
 
    GET /.well-known/api-key-rotation HTTP/1.1
    Host: origin.example
