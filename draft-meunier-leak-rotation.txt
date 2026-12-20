@@ -4,8 +4,8 @@
 
 Network Working Group                                         T. Meunier
 Internet-Draft                                                Cloudflare
-Intended status: Standards Track                        12 December 2026
-Expires: 15 June 2027
+Intended status: Standards Track                        20 December 2026
+Expires: 23 June 2027
 
 
                        API Key Rotation over HTTP
@@ -51,7 +51,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 15 June 2027.
+   This Internet-Draft will expire on 23 June 2027.
 
 Copyright Notice
 
@@ -277,22 +277,25 @@ Table of Contents
    additional permissions.
 
    On success the origin MUST return 200 (OK) with Content-Type:
-   application/octet-stream, Cache-Control: no-store and API-Key-
-   Expires.  The entire response body is the replacement key.  It MUST
-   fit both the API's existing credential format and the Bearer syntax.
-   The origin MUST give the replacement a finite lifetime and report its
-   expiry in this response.
+   application/json, Cache-Control: no-store and API-Key-Expires.  The
+   response body is a JSON object ([JSON]) with an api_key member whose
+   string value is the replacement key.  It MUST fit both the API's
+   existing credential format and the Bearer syntax.  The origin MUST
+   give the replacement a finite lifetime and report its expiry in this
+   response.
+
+   Clients MUST ignore unrecognized members of the response object.
 
    For example, the origin can return a replacement key that expires on
    15 January 2030 at 00:00 UTC.
 
    HTTP/1.1 200 OK
-   Content-Type: application/octet-stream
-   Content-Length: 8
+   Content-Type: application/json
+   Content-Length: 22
    API-Key-Expires: @1894665600
    Cache-Control: no-store
 
-   efgh5678
+   {"api_key":"efgh5678"}
 
    The script can now use its new key.
 
@@ -427,6 +430,11 @@ Table of Contents
               DOI 10.17487/RFC9111, June 2022,
               <https://www.rfc-editor.org/rfc/rfc9111>.
 
+   [JSON]     Bray, T., Ed., "The JavaScript Object Notation (JSON) Data
+              Interchange Format", STD 90, RFC 8259,
+              DOI 10.17487/RFC8259, December 2017,
+              <https://www.rfc-editor.org/rfc/rfc8259>.
+
    [PROBLEM-DETAILS]
               Nottingham, M., Wilde, E., and S. Dalal, "Problem Details
               for HTTP APIs", RFC 9457, DOI 10.17487/RFC9457, July 2023,
@@ -512,16 +520,16 @@ Appendix A.  Example of API Key Rotation
 
    HTTP/1.1 200 OK
    Date: Fri, 30 Nov 2029 12:00:01 GMT
-   Content-Type: application/octet-stream
-   Content-Length: 8
+   Content-Type: application/json
+   Content-Length: 22
    API-Key-Expires: @1894665600
    Cache-Control: no-store
 
-   efgh5678
+   {"api_key":"efgh5678"}
 
-   The script saves the eight bytes of the response body.  The new key
-   expires on 15 January.  The script uses it for the next inference
-   request.
+   The script saves the value of api_key from the response body.  The
+   new key expires on 15 January.  The script uses it for the next
+   inference request.
 
    POST /infer HTTP/1.1
    Host: origin.example

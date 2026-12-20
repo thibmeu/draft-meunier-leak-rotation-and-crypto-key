@@ -1046,7 +1046,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Meunier</td>
-<td class="center">Expires 15 June 2027</td>
+<td class="center">Expires 23 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1059,12 +1059,12 @@ svg {
 <dd class="internet-draft">draft-meunier-leak-rotation-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-12" class="published">12 December 2026</time>
+<time datetime="2026-12-20" class="published">20 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-15">15 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-23">23 June 2027</time></dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
@@ -1116,7 +1116,7 @@ when the key expires and where to ask for a replacement.<a href="#section-abstra
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 15 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 23 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1538,29 +1538,32 @@ its rotation and enrolment permissions and issue one replacement
 in a single atomic operation. The replacement <span class="bcp14">MUST NOT</span> grant any
 additional permissions.<a href="#section-4.2-5" class="pilcrow">¶</a></p>
 <p id="section-4.2-6">On success the origin <span class="bcp14">MUST</span> return 200 (OK) with
-<code>Content-Type: application/octet-stream</code>, <code>Cache-Control: no-store</code>
-and <code>API-Key-Expires</code>. The entire response body is the replacement
-key. It <span class="bcp14">MUST</span> fit both the API's existing credential format and the
-Bearer syntax. The origin <span class="bcp14">MUST</span> give the replacement a finite
-lifetime and report its expiry in this response.<a href="#section-4.2-6" class="pilcrow">¶</a></p>
-<p id="section-4.2-7">For example, the origin can return a replacement key that expires
-on 15 January 2030 at 00:00 UTC.<a href="#section-4.2-7" class="pilcrow">¶</a></p>
-<div class="lang-http sourcecode" id="section-4.2-8">
+<code>Content-Type: application/json</code>, <code>Cache-Control: no-store</code>
+and <code>API-Key-Expires</code>. The response body is a JSON object
+(<span>[<a href="#JSON" class="cite xref">JSON</a>]</span>) with an <code>api_key</code> member whose string value is the
+replacement key. It <span class="bcp14">MUST</span> fit both the API's existing credential
+format and the Bearer syntax. The origin <span class="bcp14">MUST</span> give the replacement
+a finite lifetime and report its expiry in this response.<a href="#section-4.2-6" class="pilcrow">¶</a></p>
+<p id="section-4.2-7">Clients <span class="bcp14">MUST</span> ignore unrecognized members of the response
+object.<a href="#section-4.2-7" class="pilcrow">¶</a></p>
+<p id="section-4.2-8">For example, the origin can return a replacement key that expires
+on 15 January 2030 at 00:00 UTC.<a href="#section-4.2-8" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-4.2-9">
 <pre>
 HTTP/1.1 200 OK
-Content-Type: application/octet-stream
-Content-Length: 8
+Content-Type: application/json
+Content-Length: 22
 API-Key-Expires: @1894665600
 Cache-Control: no-store
 
-efgh5678
-</pre><a href="#section-4.2-8" class="pilcrow">¶</a>
+{"api_key":"efgh5678"}
+</pre><a href="#section-4.2-9" class="pilcrow">¶</a>
 </div>
-<p id="section-4.2-9">The script can now use its new key.<a href="#section-4.2-9" class="pilcrow">¶</a></p>
-<div class="lang-http sourcecode" id="section-4.2-10">
+<p id="section-4.2-10">The script can now use its new key.<a href="#section-4.2-10" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-4.2-11">
 <pre>
 X-API-Key: efgh5678
-</pre><a href="#section-4.2-10" class="pilcrow">¶</a>
+</pre><a href="#section-4.2-11" class="pilcrow">¶</a>
 </div>
 </section>
 </div>
@@ -1737,6 +1740,10 @@ types for expired and revoked keys.<a href="#section-7-1" class="pilcrow">¶</a>
         <dd>
 <span class="refAuthor">Fielding, R., Ed.</span>, <span class="refAuthor">Nottingham, M., Ed.</span>, and <span class="refAuthor">J. Reschke, Ed.</span>, <span class="refTitle">"HTTP Caching"</span>, <span class="seriesInfo">STD 98</span>, <span class="seriesInfo">RFC 9111</span>, <span class="seriesInfo">DOI 10.17487/RFC9111</span>, <time datetime="2022-06" class="refDate">June 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9111">https://www.rfc-editor.org/rfc/rfc9111</a>&gt;</span>. </dd>
 <dd class="break"></dd>
+<dt id="JSON">[JSON]</dt>
+        <dd>
+<span class="refAuthor">Bray, T., Ed.</span>, <span class="refTitle">"The JavaScript Object Notation (JSON) Data Interchange Format"</span>, <span class="seriesInfo">STD 90</span>, <span class="seriesInfo">RFC 8259</span>, <span class="seriesInfo">DOI 10.17487/RFC8259</span>, <time datetime="2017-12" class="refDate">December 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8259">https://www.rfc-editor.org/rfc/rfc8259</a>&gt;</span>. </dd>
+<dd class="break"></dd>
 <dt id="PROBLEM-DETAILS">[PROBLEM-DETAILS]</dt>
         <dd>
 <span class="refAuthor">Nottingham, M.</span>, <span class="refAuthor">Wilde, E.</span>, and <span class="refAuthor">S. Dalal</span>, <span class="refTitle">"Problem Details for HTTP APIs"</span>, <span class="seriesInfo">RFC 9457</span>, <span class="seriesInfo">DOI 10.17487/RFC9457</span>, <time datetime="2023-07" class="refDate">July 2023</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9457">https://www.rfc-editor.org/rfc/rfc9457</a>&gt;</span>. </dd>
@@ -1840,16 +1847,16 @@ Content-Length: 0
 <pre>
 HTTP/1.1 200 OK
 Date: Fri, 30 Nov 2029 12:00:01 GMT
-Content-Type: application/octet-stream
-Content-Length: 8
+Content-Type: application/json
+Content-Length: 22
 API-Key-Expires: @1894665600
 Cache-Control: no-store
 
-efgh5678
+{"api_key":"efgh5678"}
 </pre><a href="#appendix-A-6" class="pilcrow">¶</a>
 </div>
-<p id="appendix-A-7">The script saves the eight bytes of the response body. The new
-key expires on 15 January. The script uses it for the next
+<p id="appendix-A-7">The script saves the value of <code>api_key</code> from the response body.
+The new key expires on 15 January. The script uses it for the next
 inference request.<a href="#appendix-A-7" class="pilcrow">¶</a></p>
 <div class="lang-http sourcecode" id="appendix-A-8">
 <pre>
