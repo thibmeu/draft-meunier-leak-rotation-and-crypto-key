@@ -25,6 +25,7 @@ normative:
   HTTP-CACHE: RFC9111
   PROBLEM-DETAILS: RFC9457
   STRUCTURED-HEADERS: RFC9651
+  IDEMPOTENCY-KEY: I-D.ietf-httpapi-idempotency-key-header
 informative:
   ANTHROPIC:
     title: "OpenAI SDK compatibility"
@@ -245,7 +246,8 @@ Even a private cache can serve more than one key.
 The client decides when to rotate within the policy set by the
 origin. It sends a POST without content to the rotation endpoint.
 For this POST the client MUST present the current key in Authorization
-using the Bearer scheme.
+using the Bearer scheme and MUST include an Idempotency-Key field
+({{IDEMPOTENCY-KEY}}) with a fresh, unpredictable value.
 
 The script presents the same key it sent in `X-API-Key`.
 
@@ -253,6 +255,7 @@ The script presents the same key it sent in `X-API-Key`.
 POST /rotate HTTP/1.1
 Host: origin.example
 Authorization: Bearer abcd1234
+Idempotency-Key: "8e03978e-40d5-43e8-bc93-6894a57f9324"
 Content-Length: 0
 ~~~
 
@@ -260,10 +263,12 @@ Content-Length: 0
 > the API key? Some keys do not fit the Bearer syntax. The origin
 > might also require a management credential in Authorization.
 
-The origin MUST check that the key is current and eligible, consume
-its rotation and enrolment permissions and issue one replacement
-in a single atomic operation. The replacement MUST NOT grant any
-additional permissions.
+A missing or malformed Idempotency-Key value results in 400 (Bad
+Request). The origin MUST check that the key is current and
+eligible, consume its rotation and enrolment permissions, issue
+one replacement and bind the result to the old key and
+Idempotency-Key value in a single atomic operation. The
+replacement MUST NOT grant any additional permissions.
 
 On success the origin MUST return 200 (OK) with
 `Content-Type: application/json`, `Cache-Control: no-store`
@@ -343,9 +348,9 @@ Content-Length: 46
 ~~~
 
 A valid key without rotation permission and a second rotation
-during overlap both result in errors. For instance, the origin
-can return 403 (Forbidden) for the former and 409 (Conflict)
-for the latter.
+with a different Idempotency-Key value during overlap both result
+in errors. For instance, the origin can return 403 (Forbidden) for
+the former and 409 (Conflict) for the latter.
 
 ## What if the response is lost?
 
@@ -358,17 +363,35 @@ issue. If presenting the old key were enough to recover the new
 one, anyone with a leaked copy could do the same. A client that
 registers its own public key already has the private key.
 
-The account holder checks the rotation history through the management
-channel. If the old key is still current, the script can try again.
-Only one attempt can succeed. If the origin issued a key that the
-script lost, the account holder revokes the chain and provisions
-a new key.
+The client saves its Idempotency-Key value before sending the
+request. If the response is lost, it retries the same POST to the
+same endpoint with the same old key, Idempotency-Key value and
+`API-Key-Retire` field, if any. Once it saves the replacement, it
+discards the Idempotency-Key value.
 
-> **Editor's note:** A client could save a secret retry value before
-> sending the request. Requiring both that value and the old key on
-> retry would let the origin return the same replacement for a short
-> time. Is automatic recovery worth the risk of retaining the
-> replacement secret?
+The origin MUST bound and document a recovery window. A window of
+10 minutes is RECOMMENDED. The window starts when rotation
+completes and retries MUST NOT extend it. During the window, even
+after the old key is retired, a matching retry MUST return 200
+(OK) with the same `api_key`, `API-Key-Expires` and
+`Cache-Control: no-store`, provided the replacement is still
+current. If the original request is still in progress, the origin
+SHOULD return 409 (Conflict) ({{IDEMPOTENCY-KEY}}).
+
+The origin MUST NOT return the replacement once the window ends or
+if the replacement has expired, been revoked or been rotated or
+enrolled. A mismatched `API-Key-Retire` value MUST fail without
+returning the replacement, for instance with 422 (Unprocessable
+Content) ({{IDEMPOTENCY-KEY}}). Any attempt with another
+Idempotency-Key value fails, so a lost response recovers while a
+competing rotation keeps failing.
+
+If recovery fails or the window has passed, the account holder
+checks the rotation history through the management channel. If the
+old key is still current, the script can try again with a fresh
+Idempotency-Key value. If the origin issued a key that the script
+lost, the account holder revokes the chain and provisions a new
+key.
 
 # Security Considerations
 
@@ -387,15 +410,27 @@ could point it at a resource they control on the same origin.
 
 The client MUST NOT put the key in the rotation URL. The client,
 origin and intermediaries that terminate TLS MUST exclude the API
-key from logs, including the rotation response body and whichever
-field carries the key on ordinary requests.
+key and the rotation Idempotency-Key field from logs, including
+the rotation response body and whichever field carries the key on
+ordinary requests.
+
+During the recovery window, the old key and Idempotency-Key value
+together recover the replacement. Clients SHOULD use a random UUID
+or at least 128 bits of randomness so the value cannot be guessed.
+Any component that stores recovery responses MUST key them by both
+the old key and the Idempotency-Key value, protect them against
+unauthorised access and discard them once recovery ends.
+Encrypting the stored replacement with a key derived from the
+Idempotency-Key value avoids keeping a secret recoverable from
+storage alone.
 
 The origin MUST let the account holder revoke the entire chain
-independently of any key in it. Revocation ends overlap, covers
-all replacements already issued and prevents further rotation or
-enrolment. The origin SHOULD bound and document the time it
-takes all servers to enforce retirement and revocation. Asking for
-immediate retirement skips overlap. It does not shorten this delay.
+independently of any key in it. Revocation ends overlap and
+recovery, covers all replacements already issued and prevents
+further rotation or enrolment. The origin SHOULD bound and
+document the time it takes all servers to enforce retirement and
+revocation. Asking for immediate retirement skips overlap. It does
+not shorten this delay.
 
 # Privacy Considerations
 
@@ -444,6 +479,7 @@ retirement of the old key.
 POST /rotate HTTP/1.1
 Host: origin.example
 Authorization: Bearer abcd1234
+Idempotency-Key: "8e03978e-40d5-43e8-bc93-6894a57f9324"
 API-Key-Retire: ?1
 Content-Length: 0
 ~~~
