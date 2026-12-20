@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-17T03:55:50.291297+00:00",
+  "timestamp": "2026-12-20T02:52:16.258147+00:00",
   "repo": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
   "labels": [
     {
@@ -95,7 +95,7 @@
       ],
       "body": "In `draft-meunier-leak-rotation`, rotation is only advertised via `Link` and `API-Key-Expires` on ordinary API responses. `HEAD` already avoids full responses, but in-band discovery still does not work for secret managers or cron jobs that want to rotate without touching an API endpoint, does not work once a key has expired, and forces `Cache-Control: no-store` on otherwise cacheable `GET` endpoints. Consider complementing this with a well-known URI or explicitly documenting these cases as out of scope.",
       "createdAt": "2026-12-13T12:53:03Z",
-      "updatedAt": "2026-12-13T12:53:03Z",
+      "updatedAt": "2026-12-18T09:32:45Z",
       "closedAt": null,
       "comments": []
     },
@@ -150,7 +150,7 @@
       ],
       "body": "`application/octet-stream` in `draft-meunier-leak-rotation` is a placeholder. Raw bytes leave no room for extra metadata (overlap end time, key ID, policy) and silently turn trailing whitespace into key bytes, while a single dedicated content type may also be tricky if response structure varies by deployment. Decide on the response format, and if keeping a raw or simple body, add `X-Content-Type-Options: nosniff` and guidance against HTTP compression.",
       "createdAt": "2026-12-13T12:53:10Z",
-      "updatedAt": "2026-12-13T12:53:10Z",
+      "updatedAt": "2026-12-18T09:02:14Z",
       "closedAt": null,
       "comments": []
     },
@@ -228,5 +228,62 @@
       "comments": []
     }
   ],
-  "pulls": []
+  "pulls": [
+    {
+      "number": 10,
+      "id": "PR_kwDOWQZLL88AAAABX-hafg",
+      "title": "Define JSON response format for API key rotation",
+      "url": "https://github.com/thibmeu/draft-meunier-leak-rotation-and-crypto-key/pull/10",
+      "state": "OPEN",
+      "author": "dmi03",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [
+        "draft-rotation"
+      ],
+      "body": "## Summary\n\n- Replace `application/octet-stream` with `application/json` for successful rotation responses.\n- Define the required `api_key` member and require clients to ignore unrecognized members for extensibility.\n- Add RFC 8259 as a normative reference.\n- Update the HTTP examples accordingly.\n\nFixes #5.",
+      "createdAt": "2026-12-18T09:02:12Z",
+      "updatedAt": "2026-12-18T09:13:10Z",
+      "baseRepository": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
+      "baseRefName": "main",
+      "baseRefOid": "a165dab8890aed3da44bbce7a51df06d885f70ee",
+      "headRepository": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
+      "headRefName": "rotation-json-response",
+      "headRefOid": "84c157064f3e6cd579b5a9e0de71a7a6cc33909d",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 11,
+      "id": "PR_kwDOWQZLL88AAAABX-7qWQ",
+      "title": "Add well-known discovery for API key rotation",
+      "url": "https://github.com/thibmeu/draft-meunier-leak-rotation-and-crypto-key/pull/11",
+      "state": "OPEN",
+      "author": "dmi03",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [
+        "draft-rotation"
+      ],
+      "body": "## Summary\n\n- Add `/.well-known/api-key-rotation` as an alternative to Link-based endpoint discovery.\n- Define a JSON discovery response containing the rotation endpoint.\n- Add RFC 8259 and RFC 8615 references and update the IANA considerations.\n- Include an example of discovery without an ordinary API request.\n\nFixes #2.",
+      "createdAt": "2026-12-18T09:32:43Z",
+      "updatedAt": "2026-12-18T16:25:39Z",
+      "baseRepository": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
+      "baseRefName": "main",
+      "baseRefOid": "a165dab8890aed3da44bbce7a51df06d885f70ee",
+      "headRepository": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
+      "headRefName": "well-known-discovery",
+      "headRefOid": "6159c4d1b176defafde0008d7626d6d33c263c9b",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
+    }
+  ]
 }
