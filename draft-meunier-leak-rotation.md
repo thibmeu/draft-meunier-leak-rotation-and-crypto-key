@@ -243,6 +243,8 @@ On a GET request to this URI, the origin returns 200 (OK) with
 containing a `rotation_endpoint` member whose string value is the
 URI reference of the rotation endpoint.
 
+Clients MUST ignore unrecognized members of the response object.
+
 For example, the origin can advertise `/rotate` as follows.
 
 ~~~ http
