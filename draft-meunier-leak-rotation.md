@@ -262,12 +262,15 @@ The client MUST NOT send the API key when requesting the
 well-known URI. The origin MUST NOT require authentication
 for this request.
 
-Whether discovered through the Link field or the well-known URI,
-the client resolves the target against the request URI. It MUST
-only send the key to a same-origin HTTPS endpoint allowed by its
-own policy and MUST NOT follow redirects. For instance, a link or
-well-known document cannot override a path configured when the
-client received the key.
+The client resolves a rotation link against the request URI.
+In the well-known document, `rotation_endpoint` MUST be an
+absolute-path reference or an absolute HTTPS URI.
+
+In either case, the client MUST only send the key to a
+same-origin HTTPS endpoint allowed by its own policy and
+MUST NOT follow redirects. For instance, a link or well-known
+document cannot override a path configured when the client
+received the key.
 
 The origin MUST prevent reuse of key-specific fields for a different
 key, for instance with `Cache-Control: no-store` ({{HTTP-CACHE}}).
