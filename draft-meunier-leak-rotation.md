@@ -234,11 +234,11 @@ On an ordinary response the date applies to the key used for the
 request. Omitting it says nothing about how long the key will work.
 
 An origin MAY advertise a rotation endpoint for all its APIs at
-`/.well-known/api-key-rotation` ({{WELL-KNOWN}}). A client MAY 
-fetch this URI over HTTPS from the API origin if it has not 
-identified a rotation link. If the client identifies a rotation 
-link but rejects its target because it is invalid or violates 
-the client's policy, the client MUST NOT fall back to 
+`/.well-known/api-key-rotation` ({{WELL-KNOWN}}). A client MAY
+fetch this URI over HTTPS from the API origin if it has not
+identified a rotation link. If the client identifies a rotation
+link but rejects its target because it is invalid or violates
+the client's policy, the client MUST NOT fall back to
 well-known discovery.
 
 On a GET request to this URI, the origin returns 200 (OK) with
