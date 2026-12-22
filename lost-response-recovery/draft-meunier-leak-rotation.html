@@ -1046,7 +1046,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Meunier</td>
-<td class="center">Expires 23 June 2027</td>
+<td class="center">Expires 25 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1059,12 +1059,12 @@ svg {
 <dd class="internet-draft">draft-meunier-leak-rotation-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-20" class="published">20 December 2026</time>
+<time datetime="2026-12-22" class="published">22 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-23">23 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-25">25 June 2027</time></dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
@@ -1116,7 +1116,7 @@ when the key expires and where to ask for a replacement.<a href="#section-abstra
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 23 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 25 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1607,28 +1607,15 @@ can still access the API. Overlap <span class="bcp14">MUST</span> end by the old
             </tr>
           </tbody>
         </table>
-<p id="section-4.3-3">The client <span class="bcp14">MAY</span> request immediate retirement with <code>API-Key-Retire</code>,
-a Structured Field Item of type Boolean (<span>[<a href="#STRUCTURED-HEADERS" class="cite xref">STRUCTURED-HEADERS</a>]</span>).<a href="#section-4.3-3" class="pilcrow">¶</a></p>
-<p id="section-4.3-4">To skip overlap the script can add this field to its POST.<a href="#section-4.3-4" class="pilcrow">¶</a></p>
-<div class="lang-http sourcecode" id="section-4.3-5">
-<pre>
-API-Key-Retire: ?1
-</pre><a href="#section-4.3-5" class="pilcrow">¶</a>
-</div>
-<p id="section-4.3-6">If the value is true, the origin <span class="bcp14">MUST</span> retire the old key without
-overlap or reject the operation before making any change, for
-instance with 409 (Conflict).
-A false or absent value leaves overlap to the origin. A malformed
-value results in 400 (Bad Request).<a href="#section-4.3-6" class="pilcrow">¶</a></p>
-<p id="section-4.3-7">A missing or invalid key results in an error. This can be
+<p id="section-4.3-3">A missing or invalid key results in an error. This can be
 401 (Unauthorized) with a Bearer challenge (<span>[<a href="#HTTP" class="cite xref">HTTP</a>]</span>).
 The origin <span class="bcp14">MAY</span> distinguish expired and revoked keys using the
 problem types <code>https://example.org/api-key-expired</code> and
 <code>https://example.org/api-key-revoked</code> (<span>[<a href="#PROBLEM-DETAILS" class="cite xref">PROBLEM-DETAILS</a>]</span>). These URIs
-are placeholders pending registration.<a href="#section-4.3-7" class="pilcrow">¶</a></p>
-<p id="section-4.3-8">For instance, if the script waits until the key expires, the
-origin can respond as follows.<a href="#section-4.3-8" class="pilcrow">¶</a></p>
-<div class="lang-http sourcecode" id="section-4.3-9">
+are placeholders pending registration.<a href="#section-4.3-3" class="pilcrow">¶</a></p>
+<p id="section-4.3-4">For instance, if the script waits until the key expires, the
+origin can respond as follows.<a href="#section-4.3-4" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-4.3-5">
 <pre>
 HTTP/1.1 401 Unauthorized
 WWW-Authenticate: Bearer
@@ -1636,12 +1623,12 @@ Content-Type: application/problem+json
 Content-Length: 46
 
 {"type":"https://example.org/api-key-expired"}
-</pre><a href="#section-4.3-9" class="pilcrow">¶</a>
+</pre><a href="#section-4.3-5" class="pilcrow">¶</a>
 </div>
-<p id="section-4.3-10">A valid key without rotation permission and a second rotation
+<p id="section-4.3-6">A valid key without rotation permission and a second rotation
 with a different Idempotency-Key value during overlap both result
 in errors. For instance, the origin can return 403 (Forbidden) for
-the former and 409 (Conflict) for the latter.<a href="#section-4.3-10" class="pilcrow">¶</a></p>
+the former and 409 (Conflict) for the latter.<a href="#section-4.3-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="what-if-the-response-is-lost">
@@ -1658,9 +1645,8 @@ one, anyone with a leaked copy could do the same. A client that
 registers its own public key already has the private key.<a href="#section-4.4-2" class="pilcrow">¶</a></p>
 <p id="section-4.4-3">The client saves its Idempotency-Key value before sending the
 request. If the response is lost, it retries the same POST to the
-same endpoint with the same old key, Idempotency-Key value and
-<code>API-Key-Retire</code> field, if any. Once it saves the replacement, it
-discards the Idempotency-Key value.<a href="#section-4.4-3" class="pilcrow">¶</a></p>
+same endpoint with the same old key and Idempotency-Key value. Once
+it saves the replacement, it discards the Idempotency-Key value.<a href="#section-4.4-3" class="pilcrow">¶</a></p>
 <p id="section-4.4-4">The origin <span class="bcp14">MUST</span> bound and document a recovery window. A window of
 10 minutes is <span class="bcp14">RECOMMENDED</span>. The window starts when rotation
 completes and retries <span class="bcp14">MUST NOT</span> extend it. During the window, even
@@ -1671,11 +1657,8 @@ current. If the original request is still in progress, the origin
 <span class="bcp14">SHOULD</span> return 409 (Conflict) (<span>[<a href="#IDEMPOTENCY-KEY" class="cite xref">IDEMPOTENCY-KEY</a>]</span>).<a href="#section-4.4-4" class="pilcrow">¶</a></p>
 <p id="section-4.4-5">The origin <span class="bcp14">MUST NOT</span> return the replacement once the window ends or
 if the replacement has expired, been revoked or been rotated or
-enrolled. A mismatched <code>API-Key-Retire</code> value <span class="bcp14">MUST</span> fail without
-returning the replacement, for instance with 422 (Unprocessable
-Content) (<span>[<a href="#IDEMPOTENCY-KEY" class="cite xref">IDEMPOTENCY-KEY</a>]</span>). Any attempt with another
-Idempotency-Key value fails, so a lost response recovers while a
-competing rotation keeps failing.<a href="#section-4.4-5" class="pilcrow">¶</a></p>
+enrolled. Any attempt with another Idempotency-Key value fails, so
+a lost response recovers while a competing rotation keeps failing.<a href="#section-4.4-5" class="pilcrow">¶</a></p>
 <p id="section-4.4-6">If recovery fails or the window has passed, the account holder
 checks the rotation history through the management channel. If the
 old key is still current, the script can try again with a fresh
@@ -1724,8 +1707,7 @@ independently of any key in it. Revocation ends overlap and
 recovery, covers all replacements already issued and prevents
 further rotation or enrolment. The origin <span class="bcp14">SHOULD</span> bound and
 document the time it takes all servers to enforce retirement and
-revocation. Asking for immediate retirement skips overlap. It does
-not shorten this delay.<a href="#section-5-6" class="pilcrow">¶</a></p>
+revocation.<a href="#section-5-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="privacy-considerations">
@@ -1744,8 +1726,8 @@ identify a user and does not prove which copy of a key was used.<a href="#sectio
 <a href="#section-7" class="section-number selfRef">7. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
       </h2>
 <p id="section-7-1">TODO. Register the <code>api-key-rotation</code> link relation, the
-<code>API-Key-Expires</code> and <code>API-Key-Retire</code> fields and the two problem
-types for expired and revoked keys.<a href="#section-7-1" class="pilcrow">¶</a></p>
+<code>API-Key-Expires</code> field and the two problem types for expired and
+revoked keys.<a href="#section-7-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="sec-combined-references">
@@ -1863,15 +1845,13 @@ Content-Type: application/json
 </pre><a href="#appendix-A-3" class="pilcrow">¶</a>
 </div>
 <p id="appendix-A-4">The key expires on 15 December. The script presents the same
-key in Authorization to ask for a replacement and immediate
-retirement of the old key.<a href="#appendix-A-4" class="pilcrow">¶</a></p>
+key in Authorization to ask for a replacement.<a href="#appendix-A-4" class="pilcrow">¶</a></p>
 <div class="lang-http sourcecode" id="appendix-A-5">
 <pre>
 POST /rotate HTTP/1.1
 Host: origin.example
 Authorization: Bearer abcd1234
 Idempotency-Key: "8e03978e-40d5-43e8-bc93-6894a57f9324"
-API-Key-Retire: ?1
 Content-Length: 0
 </pre><a href="#appendix-A-5" class="pilcrow">¶</a>
 </div>
