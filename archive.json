@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-20T02:52:16.258147+00:00",
+  "timestamp": "2026-12-22T04:53:31.852642+00:00",
   "repo": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
   "labels": [
     {
@@ -113,7 +113,7 @@
       ],
       "body": "`draft-meunier-leak-rotation` falls back to manual account-holder revocation if the `200 OK` is lost. During overlap, a dropped response leaves the client seeing working API calls and `409 Conflict` on retry, which is indistinguishable from an attacker rotating first. Decide whether to keep manual recovery or add a bounded retry window (for example with `Idempotency-Key`).",
       "createdAt": "2026-12-13T12:53:05Z",
-      "updatedAt": "2026-12-13T12:53:05Z",
+      "updatedAt": "2026-12-20T11:37:30Z",
       "closedAt": null,
       "comments": []
     },
@@ -141,7 +141,7 @@
       "id": "I_kwDOWQZLL88AAAABoBQFeA",
       "title": "Decide on the /rotate response format beyond application/octet-stream",
       "url": "https://github.com/thibmeu/draft-meunier-leak-rotation-and-crypto-key/issues/5",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "thibmeu",
       "authorAssociation": "OWNER",
       "assignees": [],
@@ -150,8 +150,8 @@
       ],
       "body": "`application/octet-stream` in `draft-meunier-leak-rotation` is a placeholder. Raw bytes leave no room for extra metadata (overlap end time, key ID, policy) and silently turn trailing whitespace into key bytes, while a single dedicated content type may also be tricky if response structure varies by deployment. Decide on the response format, and if keeping a raw or simple body, add `X-Content-Type-Options: nosniff` and guidance against HTTP compression.",
       "createdAt": "2026-12-13T12:53:10Z",
-      "updatedAt": "2026-12-18T09:02:14Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-20T11:00:57Z",
+      "closedAt": "2026-12-20T11:00:57Z",
       "comments": []
     },
     {
@@ -234,7 +234,7 @@
       "id": "PR_kwDOWQZLL88AAAABX-hafg",
       "title": "Define JSON response format for API key rotation",
       "url": "https://github.com/thibmeu/draft-meunier-leak-rotation-and-crypto-key/pull/10",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "dmi03",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
@@ -243,19 +243,35 @@
       ],
       "body": "## Summary\n\n- Replace `application/octet-stream` with `application/json` for successful rotation responses.\n- Define the required `api_key` member and require clients to ignore unrecognized members for extensibility.\n- Add RFC 8259 as a normative reference.\n- Update the HTTP examples accordingly.\n\nFixes #5.",
       "createdAt": "2026-12-18T09:02:12Z",
-      "updatedAt": "2026-12-18T09:13:10Z",
+      "updatedAt": "2026-12-20T11:01:00Z",
       "baseRepository": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
       "baseRefName": "main",
       "baseRefOid": "a165dab8890aed3da44bbce7a51df06d885f70ee",
       "headRepository": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
       "headRefName": "rotation-json-response",
       "headRefOid": "84c157064f3e6cd579b5a9e0de71a7a6cc33909d",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "closedAt": "2026-12-20T11:00:56Z",
+      "mergedAt": "2026-12-20T11:00:56Z",
+      "mergedBy": "thibmeu",
+      "mergeCommit": {
+        "oid": "ea1e3a03f7f691f87f8dc49c94082be4abb2bd04"
+      },
       "comments": [],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOWQZLL88AAAABfz7NJw",
+          "commit": {
+            "abbreviatedOid": "84c1570"
+          },
+          "author": "thibmeu",
+          "authorAssociation": "OWNER",
+          "state": "APPROVED",
+          "body": "looks good. the response format might change, but that's cleaner to start with.",
+          "createdAt": "2026-12-20T11:00:43Z",
+          "updatedAt": "2026-12-20T11:00:43Z",
+          "comments": []
+        }
+      ]
     },
     {
       "number": 11,
@@ -271,7 +287,7 @@
       ],
       "body": "## Summary\n\n- Add `/.well-known/api-key-rotation` as an alternative to Link-based endpoint discovery.\n- Define a JSON discovery response containing the rotation endpoint.\n- Add RFC 8259 and RFC 8615 references and update the IANA considerations.\n- Include an example of discovery without an ordinary API request.\n\nFixes #2.",
       "createdAt": "2026-12-18T09:32:43Z",
-      "updatedAt": "2026-12-18T16:25:39Z",
+      "updatedAt": "2026-12-20T11:27:22Z",
       "baseRepository": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
       "baseRefName": "main",
       "baseRefOid": "a165dab8890aed3da44bbce7a51df06d885f70ee",
@@ -282,8 +298,82 @@
       "mergedAt": null,
       "mergedBy": null,
       "mergeCommit": null,
+      "comments": [
+        {
+          "author": "dmi03",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Thanks for the edits, Thibault! I like how they clarify when to use well-known discovery and when to prefer the Link header. This looks ready to merge to me.",
+          "createdAt": "2026-12-20T11:08:59Z",
+          "updatedAt": "2026-12-20T11:08:59Z"
+        }
+      ],
+      "reviews": [
+        {
+          "id": "PRR_kwDOWQZLL88AAAABf0AZCA",
+          "commit": {
+            "abbreviatedOid": "6159c4d"
+          },
+          "author": "thibmeu",
+          "authorAssociation": "OWNER",
+          "state": "COMMENTED",
+          "body": "Thanks for the proposal. Generally, I agree having a well-known would be valuable, specifically for secret managers/vaults.\n\nThere's a few points i think we need to decide upon before merging:\n1. discovery: what is the rotation link is present but malformed (or even rejected by the client policy). I fear of having a long fallback loop (DNS, out-of-band, etc)\n2. i think there's an opportunity here to discover both the rotation endpoint AND origin-wide rotation parameters (default rotation policy, supported capabilities, etc). At minimum, it seems something we'd like to track. I would be in favor of keeping the document minimal.\n3. what about unrecognised members in the returned json?",
+          "createdAt": "2026-12-20T11:22:54Z",
+          "updatedAt": "2026-12-20T11:27:22Z",
+          "comments": [
+            {
+              "originalPosition": 51,
+              "body": "trying to make this more direct, specifically for the well-known case. I like relative for on-path `Link`. For well-known, it seems ok to require an absolute URI.\n\n```suggestion\nThe client resolves a rotation link against the request URI.\nIn the well-known document, `rotation_endpoint` MUST be an\nabsolute-path reference or an absolute HTTPS URI.\n\nIn either case, the client MUST only send the key to a\nsame-origin HTTPS endpoint allowed by its own policy and\nMUST NOT follow redirects. For instance, a link or well-known\ndocument cannot override a path configured when the client\nreceived the key.\n```",
+              "createdAt": "2026-12-20T11:22:54Z",
+              "updatedAt": "2026-12-20T11:27:22Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "id": "PR_kwDOWQZLL88AAAABYcUXfQ",
+      "title": "Add Idempotency-Key recovery for lost rotation responses",
+      "url": "https://github.com/thibmeu/draft-meunier-leak-rotation-and-crypto-key/pull/12",
+      "state": "OPEN",
+      "author": "thibmeu",
+      "authorAssociation": "OWNER",
+      "assignees": [
+        "thibmeu"
+      ],
+      "labels": [
+        "enhancement",
+        "draft-rotation"
+      ],
+      "body": "1. Require [`Idempotency-Key`](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/) on POST /rotate and bind the replacement atomically to the old key and `Idempotency-Key` value.\n2. Define a recommended recovery window and retry/mismatch rules (200, 400, 409, 422).\n3. Cover logging, entropy, composite keying, storage protection and revocation in Security Considerations.\n\nThis allows to provide a stronger recovery mechanism\nCloses #3.",
+      "createdAt": "2026-12-20T11:37:28Z",
+      "updatedAt": "2026-12-20T18:37:09Z",
+      "baseRepository": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
+      "baseRefName": "main",
+      "baseRefOid": "ea1e3a03f7f691f87f8dc49c94082be4abb2bd04",
+      "headRepository": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
+      "headRefName": "lost-response-recovery",
+      "headRefOid": "ea98c0ff48fb096acc689f6c85344102cdf6d6d6",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
       "comments": [],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOWQZLL88AAAABf13k5Q",
+          "commit": {
+            "abbreviatedOid": "ea98c0f"
+          },
+          "author": "dmi03",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "Would it make sense to move API-Key-Retire into the JSON request body as a retire boolean?\n\nThis would align more naturally with the fingerprint mechanism defined in Section 2.4 of the Idempotency-Key specification, make the use of 422 for mismatched requests consistent with Section 2.7, and avoid registering an additional HTTP field.",
+          "createdAt": "2026-12-20T18:36:39Z",
+          "updatedAt": "2026-12-20T18:36:39Z",
+          "comments": []
+        }
+      ]
     }
   ]
 }
