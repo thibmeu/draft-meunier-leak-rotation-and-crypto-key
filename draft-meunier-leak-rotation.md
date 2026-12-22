@@ -313,21 +313,6 @@ can still access the API. Overlap MUST end by the old key's expiry.
 | In overlap | Until retirement | No |
 | Retired, expired or revoked | No | No |
 
-The client MAY request immediate retirement with `API-Key-Retire`,
-a Structured Field Item of type Boolean ({{STRUCTURED-HEADERS}}).
-
-To skip overlap the script can add this field to its POST.
-
-~~~ http
-API-Key-Retire: ?1
-~~~
-
-If the value is true, the origin MUST retire the old key without
-overlap or reject the operation before making any change, for
-instance with 409 (Conflict).
-A false or absent value leaves overlap to the origin. A malformed
-value results in 400 (Bad Request).
-
 A missing or invalid key results in an error. This can be
 401 (Unauthorized) with a Bearer challenge ({{HTTP}}).
 The origin MAY distinguish expired and revoked keys using the
@@ -365,9 +350,8 @@ registers its own public key already has the private key.
 
 The client saves its Idempotency-Key value before sending the
 request. If the response is lost, it retries the same POST to the
-same endpoint with the same old key, Idempotency-Key value and
-`API-Key-Retire` field, if any. Once it saves the replacement, it
-discards the Idempotency-Key value.
+same endpoint with the same old key and Idempotency-Key value. Once
+it saves the replacement, it discards the Idempotency-Key value.
 
 The origin MUST bound and document a recovery window. A window of
 10 minutes is RECOMMENDED. The window starts when rotation
@@ -380,11 +364,8 @@ SHOULD return 409 (Conflict) ({{IDEMPOTENCY-KEY}}).
 
 The origin MUST NOT return the replacement once the window ends or
 if the replacement has expired, been revoked or been rotated or
-enrolled. A mismatched `API-Key-Retire` value MUST fail without
-returning the replacement, for instance with 422 (Unprocessable
-Content) ({{IDEMPOTENCY-KEY}}). Any attempt with another
-Idempotency-Key value fails, so a lost response recovers while a
-competing rotation keeps failing.
+enrolled. Any attempt with another Idempotency-Key value fails, so
+a lost response recovers while a competing rotation keeps failing.
 
 If recovery fails or the window has passed, the account holder
 checks the rotation history through the management channel. If the
@@ -429,8 +410,7 @@ independently of any key in it. Revocation ends overlap and
 recovery, covers all replacements already issued and prevents
 further rotation or enrolment. The origin SHOULD bound and
 document the time it takes all servers to enforce retirement and
-revocation. Asking for immediate retirement skips overlap. It does
-not shorten this delay.
+revocation.
 
 # Privacy Considerations
 
@@ -441,8 +421,8 @@ identify a user and does not prove which copy of a key was used.
 # IANA Considerations
 
 TODO. Register the `api-key-rotation` link relation, the
-`API-Key-Expires` and `API-Key-Retire` fields and the two problem
-types for expired and revoked keys.
+`API-Key-Expires` field and the two problem types for expired and
+revoked keys.
 
 --- back
 
@@ -472,15 +452,13 @@ Content-Type: application/json
 ~~~
 
 The key expires on 15 December. The script presents the same
-key in Authorization to ask for a replacement and immediate
-retirement of the old key.
+key in Authorization to ask for a replacement.
 
 ~~~ http
 POST /rotate HTTP/1.1
 Host: origin.example
 Authorization: Bearer abcd1234
 Idempotency-Key: "8e03978e-40d5-43e8-bc93-6894a57f9324"
-API-Key-Retire: ?1
 Content-Length: 0
 ~~~
 
