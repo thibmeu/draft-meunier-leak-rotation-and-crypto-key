@@ -308,9 +308,6 @@ Cache-Control: no-store
 
 The retirement rules in {{ROTATION}} apply. Until retirement the
 old key can still access the API. It cannot rotate or enrol again.
-To skip overlap the client sends `API-Key-Retire: ?1` on both POSTs.
-If present, the origin MUST bind the value to the nonce and require
-coverage of `api-key-retire` as the last component.
 
 ## Using the registered URL
 
