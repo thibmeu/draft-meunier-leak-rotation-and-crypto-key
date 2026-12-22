@@ -1506,8 +1506,11 @@ API-Key-Expires: @1891987200
 request. Omitting it says nothing about how long the key will work.<a href="#section-4.1-9" class="pilcrow">¶</a></p>
 <p id="section-4.1-10">An origin <span class="bcp14">MAY</span> advertise a rotation endpoint for all its APIs at
 <code>/.well-known/api-key-rotation</code> (<span>[<a href="#WELL-KNOWN" class="cite xref">WELL-KNOWN</a>]</span>). A client <span class="bcp14">MAY</span>
-fetch this URI over HTTPS from the API origin only if it has no
-rotation link.<a href="#section-4.1-10" class="pilcrow">¶</a></p>
+fetch this URI over HTTPS from the API origin if it has not
+identified a rotation link. If the client identifies a rotation
+link but rejects its target because it is invalid or violates
+the client's policy, the client <span class="bcp14">MUST NOT</span> fall back to
+well-known discovery.<a href="#section-4.1-10" class="pilcrow">¶</a></p>
 <p id="section-4.1-11">On a GET request to this URI, the origin returns 200 (OK) with
 <code>Content-Type: application/json</code> and a JSON object (<span>[<a href="#JSON" class="cite xref">JSON</a>]</span>)
 containing a <code>rotation_endpoint</code> member whose string value is the
