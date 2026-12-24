@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-22T04:53:31.852642+00:00",
+  "timestamp": "2026-12-24T04:08:58.520935+00:00",
   "repo": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
   "labels": [
     {
@@ -226,6 +226,24 @@
       "updatedAt": "2026-12-13T12:53:18Z",
       "closedAt": null,
       "comments": []
+    },
+    {
+      "number": 13,
+      "id": "I_kwDOWQZLL88AAAABrMdP3w",
+      "title": "Consider supporting client-requested immediate API key retirement",
+      "url": "https://github.com/thibmeu/draft-meunier-leak-rotation-and-crypto-key/issues/13",
+      "state": "OPEN",
+      "author": "dmi03",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [
+        "draft-rotation"
+      ],
+      "body": "Following the discussion in #12, I would like to track whether clients should be able to explicitly request immediate retirement of the old API key without an overlap period. I think this is worth discussing separately without blocking #12.",
+      "createdAt": "2026-12-22T18:32:33Z",
+      "updatedAt": "2026-12-22T18:32:33Z",
+      "closedAt": null,
+      "comments": []
     }
   ],
   "pulls": [
@@ -287,13 +305,13 @@
       ],
       "body": "## Summary\n\n- Add `/.well-known/api-key-rotation` as an alternative to Link-based endpoint discovery.\n- Define a JSON discovery response containing the rotation endpoint.\n- Add RFC 8259 and RFC 8615 references and update the IANA considerations.\n- Include an example of discovery without an ordinary API request.\n\nFixes #2.",
       "createdAt": "2026-12-18T09:32:43Z",
-      "updatedAt": "2026-12-20T11:27:22Z",
+      "updatedAt": "2026-12-22T18:06:51Z",
       "baseRepository": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
       "baseRefName": "main",
       "baseRefOid": "a165dab8890aed3da44bbce7a51df06d885f70ee",
       "headRepository": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
       "headRefName": "well-known-discovery",
-      "headRefOid": "6159c4d1b176defafde0008d7626d6d33c263c9b",
+      "headRefOid": "d6bdb23df1edffb4ce20464570290af7792f3d65",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
@@ -305,6 +323,13 @@
           "body": "Thanks for the edits, Thibault! I like how they clarify when to use well-known discovery and when to prefer the Link header. This looks ready to merge to me.",
           "createdAt": "2026-12-20T11:08:59Z",
           "updatedAt": "2026-12-20T11:08:59Z"
+        },
+        {
+          "author": "dmi03",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Thanks for the feedback, @thibmeu ! I've addressed your comments and incorporated your suggested changes. I agree with keeping the discovery document minimal for now and tracking additional rotation capabilities separately.\n\nCould you take another look when you have a chance?",
+          "createdAt": "2026-12-22T18:06:44Z",
+          "updatedAt": "2026-12-22T18:06:44Z"
         }
       ],
       "reviews": [
@@ -327,6 +352,26 @@
               "updatedAt": "2026-12-20T11:27:22Z"
             }
           ]
+        },
+        {
+          "id": "PRR_kwDOWQZLL88AAAABgWJiFw",
+          "commit": {
+            "abbreviatedOid": "67fc255"
+          },
+          "author": "github-actions",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-22T18:03:49Z",
+          "updatedAt": "2026-12-22T18:03:49Z",
+          "comments": [
+            {
+              "originalPosition": 23,
+              "body": "````suggestion\n`/.well-known/api-key-rotation` ({{WELL-KNOWN}}). A client MAY\nfetch this URI over HTTPS from the API origin if it has not\nidentified a rotation link. If the client identifies a rotation\nlink but rejects its target because it is invalid or violates\nthe client's policy, the client MUST NOT fall back to\n````",
+              "createdAt": "2026-12-22T18:03:49Z",
+              "updatedAt": "2026-12-22T18:03:49Z"
+            }
+          ]
         }
       ]
     },
@@ -347,18 +392,26 @@
       ],
       "body": "1. Require [`Idempotency-Key`](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/) on POST /rotate and bind the replacement atomically to the old key and `Idempotency-Key` value.\n2. Define a recommended recovery window and retry/mismatch rules (200, 400, 409, 422).\n3. Cover logging, entropy, composite keying, storage protection and revocation in Security Considerations.\n\nThis allows to provide a stronger recovery mechanism\nCloses #3.",
       "createdAt": "2026-12-20T11:37:28Z",
-      "updatedAt": "2026-12-20T18:37:09Z",
+      "updatedAt": "2026-12-22T17:30:36Z",
       "baseRepository": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
       "baseRefName": "main",
       "baseRefOid": "ea1e3a03f7f691f87f8dc49c94082be4abb2bd04",
       "headRepository": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
       "headRefName": "lost-response-recovery",
-      "headRefOid": "ea98c0ff48fb096acc689f6c85344102cdf6d6d6",
+      "headRefOid": "8e332ffd318e585e62b1f1a99d1bc13adbdd6fdb",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
       "mergeCommit": null,
-      "comments": [],
+      "comments": [
+        {
+          "author": "thibmeu",
+          "authorAssociation": "OWNER",
+          "body": "@dmi03 \r\nI've removed `Api-Key-Retire` entirely for now. I'm not convinced moving to JSON (and therefore further defining an API) helps here. That's probably something we could bring as an open issue",
+          "createdAt": "2026-12-22T09:04:08Z",
+          "updatedAt": "2026-12-22T09:04:08Z"
+        }
+      ],
       "reviews": [
         {
           "id": "PRR_kwDOWQZLL88AAAABf13k5Q",
@@ -371,6 +424,19 @@
           "body": "Would it make sense to move API-Key-Retire into the JSON request body as a retire boolean?\n\nThis would align more naturally with the fingerprint mechanism defined in Section 2.4 of the Idempotency-Key specification, make the use of 422 for mismatched requests consistent with Section 2.7, and avoid registering an additional HTTP field.",
           "createdAt": "2026-12-20T18:36:39Z",
           "updatedAt": "2026-12-20T18:36:39Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOWQZLL88AAAABgVoUOA",
+          "commit": {
+            "abbreviatedOid": "8e332ff"
+          },
+          "author": "dmi03",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "Agreed, this looks good to me. Thanks for the update!",
+          "createdAt": "2026-12-22T17:30:36Z",
+          "updatedAt": "2026-12-22T17:30:36Z",
           "comments": []
         }
       ]
