@@ -4,8 +4,8 @@
 
 Network Working Group                                         T. Meunier
 Internet-Draft                                                Cloudflare
-Intended status: Standards Track                        20 December 2026
-Expires: 23 June 2027
+Intended status: Standards Track                        24 December 2026
+Expires: 27 June 2027
 
 
                        API Key Rotation over HTTP
@@ -51,7 +51,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 23 June 2027.
+   This Internet-Draft will expire on 27 June 2027.
 
 Copyright Notice
 
@@ -258,23 +258,28 @@ Table of Contents
    The client decides when to rotate within the policy set by the
    origin.  It sends a POST without content to the rotation endpoint.
    For this POST the client MUST present the current key in
-   Authorization using the Bearer scheme.
+   Authorization using the Bearer scheme and MUST include an
+   Idempotency-Key field ([IDEMPOTENCY-KEY]) with a fresh, unpredictable
+   value.
 
    The script presents the same key it sent in X-API-Key.
 
    POST /rotate HTTP/1.1
    Host: origin.example
    Authorization: Bearer abcd1234
+   Idempotency-Key: "8e03978e-40d5-43e8-bc93-6894a57f9324"
    Content-Length: 0
 
       *Editor's note:* Should we use Bearer or define a field for the
       API key?  Some keys do not fit the Bearer syntax.  The origin
       might also require a management credential in Authorization.
 
-   The origin MUST check that the key is current and eligible, consume
-   its rotation and enrolment permissions and issue one replacement in a
-   single atomic operation.  The replacement MUST NOT grant any
-   additional permissions.
+   A missing or malformed Idempotency-Key value results in 400 (Bad
+   Request).  The origin MUST check that the key is current and
+   eligible, consume its rotation and enrolment permissions, issue one
+   replacement and bind the result to the old key and Idempotency-Key
+   value in a single atomic operation.  The replacement MUST NOT grant
+   any additional permissions.
 
    On success the origin MUST return 200 (OK) with Content-Type:
    application/json, Cache-Control: no-store and API-Key-Expires.  The
@@ -320,18 +325,6 @@ Table of Contents
 
                                  Table 1
 
-   The client MAY request immediate retirement with API-Key-Retire, a
-   Structured Field Item of type Boolean ([STRUCTURED-HEADERS]).
-
-   To skip overlap the script can add this field to its POST.
-
-   API-Key-Retire: ?1
-
-   If the value is true, the origin MUST retire the old key without
-   overlap or reject the operation before making any change, for
-   instance with 409 (Conflict).  A false or absent value leaves overlap
-   to the origin.  A malformed value results in 400 (Bad Request).
-
    A missing or invalid key results in an error.  This can be 401
    (Unauthorized) with a Bearer challenge ([HTTP]).  The origin MAY
    distinguish expired and revoked keys using the problem types
@@ -349,9 +342,10 @@ Table of Contents
 
    {"type":"https://example.org/api-key-expired"}
 
-   A valid key without rotation permission and a second rotation during
-   overlap both result in errors.  For instance, the origin can return
-   403 (Forbidden) for the former and 409 (Conflict) for the latter.
+   A valid key without rotation permission and a second rotation with a
+   different Idempotency-Key value during overlap both result in errors.
+   For instance, the origin can return 403 (Forbidden) for the former
+   and 409 (Conflict) for the latter.
 
 4.4.  What if the response is lost?
 
@@ -364,17 +358,30 @@ Table of Contents
    anyone with a leaked copy could do the same.  A client that registers
    its own public key already has the private key.
 
-   The account holder checks the rotation history through the management
-   channel.  If the old key is still current, the script can try again.
-   Only one attempt can succeed.  If the origin issued a key that the
-   script lost, the account holder revokes the chain and provisions a
-   new key.
+   The client saves its Idempotency-Key value before sending the
+   request.  If the response is lost, it retries the same POST to the
+   same endpoint with the same old key and Idempotency-Key value.  Once
+   it saves the replacement, it discards the Idempotency-Key value.
 
-      *Editor's note:* A client could save a secret retry value before
-      sending the request.  Requiring both that value and the old key on
-      retry would let the origin return the same replacement for a short
-      time.  Is automatic recovery worth the risk of retaining the
-      replacement secret?
+   The origin MUST bound and document a recovery window.  A window of 10
+   minutes is RECOMMENDED.  The window starts when rotation completes
+   and retries MUST NOT extend it.  During the window, even after the
+   old key is retired, a matching retry MUST return 200 (OK) with the
+   same api_key, API-Key-Expires and Cache-Control: no-store, provided
+   the replacement is still current.  If the original request is still
+   in progress, the origin SHOULD return 409 (Conflict)
+   ([IDEMPOTENCY-KEY]).
+
+   The origin MUST NOT return the replacement once the window ends or if
+   the replacement has expired, been revoked or been rotated or
+   enrolled.  Any attempt with another Idempotency-Key value fails, so a
+   lost response recovers while a competing rotation keeps failing.
+
+   If recovery fails or the window has passed, the account holder checks
+   the rotation history through the management channel.  If the old key
+   is still current, the script can try again with a fresh Idempotency-
+   Key value.  If the origin issued a key that the script lost, the
+   account holder revokes the chain and provisions a new key.
 
 5.  Security Considerations
 
@@ -393,15 +400,24 @@ Table of Contents
 
    The client MUST NOT put the key in the rotation URL.  The client,
    origin and intermediaries that terminate TLS MUST exclude the API key
-   from logs, including the rotation response body and whichever field
-   carries the key on ordinary requests.
+   and the rotation Idempotency-Key field from logs, including the
+   rotation response body and whichever field carries the key on
+   ordinary requests.
+
+   During the recovery window, the old key and Idempotency-Key value
+   together recover the replacement.  Clients SHOULD use a random UUID
+   or at least 128 bits of randomness so the value cannot be guessed.
+   Any component that stores recovery responses MUST key them by both
+   the old key and the Idempotency-Key value, protect them against
+   unauthorised access and discard them once recovery ends.  Encrypting
+   the stored replacement with a key derived from the Idempotency-Key
+   value avoids keeping a secret recoverable from storage alone.
 
    The origin MUST let the account holder revoke the entire chain
-   independently of any key in it.  Revocation ends overlap, covers all
-   replacements already issued and prevents further rotation or
-   enrolment.  The origin SHOULD bound and document the time it takes
-   all servers to enforce retirement and revocation.  Asking for
-   immediate retirement skips overlap.  It does not shorten this delay.
+   independently of any key in it.  Revocation ends overlap and
+   recovery, covers all replacements already issued and prevents further
+   rotation or enrolment.  The origin SHOULD bound and document the time
+   it takes all servers to enforce retirement and revocation.
 
 6.  Privacy Considerations
 
@@ -412,8 +428,7 @@ Table of Contents
 7.  IANA Considerations
 
    TODO.  Register the api-key-rotation link relation, the API-Key-
-   Expires and API-Key-Retire fields and the two problem types for
-   expired and revoked keys.
+   Expires field and the two problem types for expired and revoked keys.
 
 8.  References
 
@@ -429,6 +444,13 @@ Table of Contents
               Ed., "HTTP Caching", STD 98, RFC 9111,
               DOI 10.17487/RFC9111, June 2022,
               <https://www.rfc-editor.org/rfc/rfc9111>.
+
+   [IDEMPOTENCY-KEY]
+              Jena, J., Dalal, S., and D. Tishkin, "The Idempotency-Key
+              HTTP Header Field", Work in Progress, Internet-Draft,
+              draft-ietf-httpapi-idempotency-key-header-09, 21 November
+              2026, <https://datatracker.ietf.org/doc/html/draft-ietf-
+              httpapi-idempotency-key-header-09>.
 
    [JSON]     Bray, T., Ed., "The JavaScript Object Notation (JSON) Data
               Interchange Format", STD 90, RFC 8259,
@@ -509,13 +531,12 @@ Appendix A.  Example of API Key Rotation
    Content-Type: application/json
 
    The key expires on 15 December.  The script presents the same key in
-   Authorization to ask for a replacement and immediate retirement of
-   the old key.
+   Authorization to ask for a replacement.
 
    POST /rotate HTTP/1.1
    Host: origin.example
    Authorization: Bearer abcd1234
-   API-Key-Retire: ?1
+   Idempotency-Key: "8e03978e-40d5-43e8-bc93-6894a57f9324"
    Content-Length: 0
 
    HTTP/1.1 200 OK

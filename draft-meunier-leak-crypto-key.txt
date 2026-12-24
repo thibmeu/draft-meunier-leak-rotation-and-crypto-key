@@ -4,8 +4,8 @@
 
 Network Working Group                                         T. Meunier
 Internet-Draft                                                Cloudflare
-Intended status: Standards Track                        20 December 2026
-Expires: 23 June 2027
+Intended status: Standards Track                        24 December 2026
+Expires: 27 June 2027
 
 
                 From API Keys to HTTP Message Signatures
@@ -51,7 +51,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 23 June 2027.
+   This Internet-Draft will expire on 27 June 2027.
 
 Copyright Notice
 
@@ -319,10 +319,7 @@ Table of Contents
    Cache-Control: no-store
 
    The retirement rules in [ROTATION] apply.  Until retirement the old
-   key can still access the API.  It cannot rotate or enrol again.  To
-   skip overlap the client sends API-Key-Retire: ?1 on both POSTs.  If
-   present, the origin MUST bind the value to the nonce and require
-   coverage of api-key-retire as the last component.
+   key can still access the API.  It cannot rotate or enrol again.
 
 4.3.  Using the registered URL
 
