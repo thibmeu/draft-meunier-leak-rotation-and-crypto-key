@@ -85,6 +85,7 @@ Table of Contents
      8.1.  Normative References
      8.2.  Informative References
    Appendix A.  Example of API Key Rotation
+     A.1.  Discovery via Well-Known URI
    Acknowledgements
    Changelog
    Author's Address
@@ -244,9 +245,41 @@ Table of Contents
    On an ordinary response the date applies to the key used for the
    request.  Omitting it says nothing about how long the key will work.
 
-   The client resolves the target against the request URI.  It MUST only
-   send the key to a same-origin HTTPS endpoint allowed by its own
-   policy and MUST NOT follow redirects.  For instance, a link cannot
+   An origin MAY advertise a rotation endpoint for all its APIs at
+   /.well-known/api-key-rotation ([WELL-KNOWN]).  A client MAY fetch
+   this URI over HTTPS from the API origin if it has not identified a
+   rotation link.  If the client identifies a rotation link but rejects
+   its target because it is invalid or violates the client's policy, the
+   client MUST NOT fall back to well-known discovery.
+
+   On a GET request to this URI, the origin returns 200 (OK) with
+   Content-Type: application/json and a JSON object ([JSON]) containing
+   a rotation_endpoint member whose string value is the URI reference of
+   the rotation endpoint.
+
+   Clients MUST ignore unrecognized members of the response object.
+
+   For example, the origin can advertise /rotate as follows.
+
+   GET /.well-known/api-key-rotation HTTP/1.1
+   Host: origin.example
+
+   HTTP/1.1 200 OK
+   Content-Type: application/json
+   Content-Length: 31
+
+   {"rotation_endpoint":"/rotate"}
+
+   The client MUST NOT send the API key when requesting the well-known
+   URI.  The origin MUST NOT require authentication for this request.
+
+   The client resolves a rotation link against the request URI.  In the
+   well-known document, rotation_endpoint MUST be an absolute-path
+   reference or an absolute HTTPS URI.
+
+   In either case, the client MUST only send the key to a same-origin
+   HTTPS endpoint allowed by its own policy and MUST NOT follow
+   redirects.  For instance, a link or well-known document cannot
    override a path configured when the client received the key.
 
    The origin MUST prevent reuse of key-specific fields for a different
@@ -393,10 +426,10 @@ Table of Contents
    copies.  On suspected compromise, the account holder SHOULD revoke
    the entire chain.
 
-   The origin can delegate issuance behind the endpoint.  It needs to
-   control both the rotation link and its target.  For instance, a
-   tenant able to insert a link into an API response could point it at a
-   resource they control on the same origin.
+   The origin can delegate issuance but MUST control the rotation link,
+   the well-known document and the endpoints they advertise.  For
+   instance, a tenant able to insert a link into an API response could
+   point it at a resource they control on the same origin.
 
    The client MUST NOT put the key in the rotation URL.  The client,
    origin and intermediaries that terminate TLS MUST exclude the API key
@@ -427,8 +460,9 @@ Table of Contents
 
 7.  IANA Considerations
 
-   TODO.  Register the api-key-rotation link relation, the API-Key-
-   Expires field and the two problem types for expired and revoked keys.
+   TODO.  Register the api-key-rotation link relation, the api-key-
+   rotation well-known URI, the API-Key-Expires field and the two
+   problem types for expired and revoked keys.
 
 8.  References
 
@@ -480,6 +514,11 @@ Table of Contents
               Nottingham, M., "Web Linking", RFC 8288,
               DOI 10.17487/RFC8288, October 2017,
               <https://www.rfc-editor.org/rfc/rfc8288>.
+
+   [WELL-KNOWN]
+              Nottingham, M., "Well-Known Uniform Resource Identifiers
+              (URIs)", RFC 8615, DOI 10.17487/RFC8615, May 2019,
+              <https://www.rfc-editor.org/rfc/rfc8615>.
 
 8.2.  Informative References
 
@@ -564,6 +603,24 @@ Appendix A.  Example of API Key Rotation
    Date: Fri, 30 Nov 2029 12:00:02 GMT
    Cache-Control: no-store
    Content-Type: application/json
+
+A.1.  Discovery via Well-Known URI
+
+   Without a rotation link, the script can discover the endpoint from
+   the well-known URI.
+
+   GET /.well-known/api-key-rotation HTTP/1.1
+   Host: origin.example
+
+   HTTP/1.1 200 OK
+   Date: Fri, 30 Nov 2029 12:00:00 GMT
+   Content-Type: application/json
+   Content-Length: 31
+
+   {"rotation_endpoint":"/rotate"}
+
+   The script then sends the same POST request to /rotate as in the
+   example above.
 
 Acknowledgements
 
