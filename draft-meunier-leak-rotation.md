@@ -355,10 +355,10 @@ can still access the API. Overlap MUST end by the old key's expiry.
 
 A missing or invalid key results in an error. This can be
 401 (Unauthorized) with a Bearer challenge ({{HTTP}}).
-The origin MAY distinguish expired and revoked keys using the
-problem types `https://example.org/api-key-expired` and
-`https://example.org/api-key-revoked` ({{PROBLEM-DETAILS}}). These URIs
-are placeholders pending registration.
+The origin MAY distinguish expired and revoked keys using the problem
+types `https://iana.org/assignments/http-problem-types#api-key-expired`
+and `https://iana.org/assignments/http-problem-types#api-key-revoked`
+({{PROBLEM-DETAILS}}).
 
 For instance, if the script waits until the key expires, the
 origin can respond as follows.
@@ -367,9 +367,9 @@ origin can respond as follows.
 HTTP/1.1 401 Unauthorized
 WWW-Authenticate: Bearer
 Content-Type: application/problem+json
-Content-Length: 46
+Content-Length: 74
 
-{"type":"https://example.org/api-key-expired"}
+{"type":"https://iana.org/assignments/http-problem-types#api-key-expired"}
 ~~~
 
 A valid key without rotation permission and a second rotation
@@ -460,9 +460,93 @@ identify a user and does not prove which copy of a key was used.
 
 # IANA Considerations
 
-TODO. Register the `api-key-rotation` link relation, the
-`api-key-rotation` well-known URI, the `API-Key-Expires` field and
-the two problem types for expired and revoked keys.
+## Link Relation Type Registration
+
+IANA is requested to register the following link relation type in the
+"Link Relations" registry ({{WEB-LINKING}}):
+
+Relation Name:
+: `api-key-rotation`
+
+Description:
+: Refers to a resource that can be used to rotate the API key
+  presented in the request.
+
+Reference:
+: This document
+
+Notes:
+: None
+
+## Well-Known URI Registration
+
+IANA is requested to register the following well-known URI in the
+"Well-Known URIs" registry ({{WELL-KNOWN}}):
+
+URI suffix:
+: `api-key-rotation`
+
+Change controller:
+: IETF
+
+Specification document(s):
+: This document
+
+Status:
+: permanent
+
+Related information:
+: None
+
+## HTTP Field Name Registration
+
+IANA is requested to register the following HTTP field in the
+"Hypertext Transfer Protocol (HTTP) Field Name Registry" ({{HTTP}},
+{{STRUCTURED-HEADERS}}):
+
+Field Name:
+: `API-Key-Expires`
+
+Status:
+: permanent
+
+Structured Type:
+: Item
+
+Specification document(s):
+: This document
+
+Comments:
+: None
+
+## HTTP Problem Types Registration
+
+IANA is requested to register the following problem types in the
+"HTTP Problem Types" registry ({{PROBLEM-DETAILS}}):
+
+Type URI:
+: `https://iana.org/assignments/http-problem-types#api-key-expired`
+
+Title:
+: API Key Expired
+
+Recommended HTTP status code:
+: 401
+
+Reference:
+: This document, {{states}}
+
+Type URI:
+: `https://iana.org/assignments/http-problem-types#api-key-revoked`
+
+Title:
+: API Key Revoked
+
+Recommended HTTP status code:
+: 401
+
+Reference:
+: This document, {{states}}
 
 --- back
 
