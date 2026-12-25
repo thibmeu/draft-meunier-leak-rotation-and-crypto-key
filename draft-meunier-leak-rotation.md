@@ -28,6 +28,9 @@ normative:
   STRUCTURED-HEADERS: RFC9651
   IDEMPOTENCY-KEY: I-D.ietf-httpapi-idempotency-key-header
 informative:
+  OAUTH2: RFC6749
+  OAUTH2-SECURITY-BCP: RFC9700
+  GNAP: RFC9635
   ANTHROPIC:
     title: "OpenAI SDK compatibility"
     target: https://platform.claude.com/docs/en/api/openai-sdk
@@ -94,6 +97,29 @@ An origin can advertise rotation while clients that rely on manual
 rotation continue to use their existing keys. How a client presents
 its key on ordinary API requests is up to the API. For instance,
 one provider might use `X-API-Key` and another `Authorization`.
+
+# Relationship to OAuth and Other Work
+
+The IETF has defined more comprehensive frameworks for delegated
+authorisation and credential lifecycle management, including
+OAuth 2.0 ({{OAUTH2}}), the OAuth 2.0 Security Best Current Practice
+({{OAUTH2-SECURITY-BCP}}), and the Grant Negotiation and Authorization
+Protocol (GNAP) ({{GNAP}}).
+
+OAuth 2.0 provides token endpoints and refresh tokens for renewing
+access without manual intervention. The OAuth 2.0 Security BCP
+documents threats to bearer credentials and recommends mitigations
+such as refresh token rotation, replay detection, and
+sender-constrained tokens. GNAP defines a broader protocol for
+negotiating grants, managing ongoing authorisations, and binding
+tokens to client keys.
+
+This document takes a minimal approach for APIs that authenticate
+clients with manually provisioned API keys and do not deploy OAuth 2.0
+or GNAP. Deployments that require delegated authorisation, user interaction,
+fine-grained grant management, or sender-constrained credentials are
+better served by OAuth 2.0 (following {{OAUTH2-SECURITY-BCP}}) or
+GNAP ({{GNAP}}).
 
 # Terminology {#terms}
 
