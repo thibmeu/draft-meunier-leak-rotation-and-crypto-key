@@ -1,0 +1,2050 @@
+<!DOCTYPE html>
+<html lang="en" class="Internet-Draft">
+<head>
+<meta charset="utf-8">
+<meta content="Common,Latin" name="scripts">
+<meta content="initial-scale=1.0" name="viewport">
+<title>API Key Rotation over HTTP</title>
+<meta content="Thibault Meunier" name="author">
+<meta content="
+       This document describes how a client can rotate an API key before
+it expires. In an ordinary API response, the origin tells the client
+when the key expires and where to ask for a replacement. 
+    " name="description">
+<meta content="xml2rfc 3.35.0" name="generator">
+<meta content="draft-meunier-leak-rotation-latest" name="ietf.draft">
+<!-- Generator version information:
+  xml2rfc 3.35.0
+    Python 3.14.10
+    ConfigArgParse 1.10.2
+    google-i18n-address 3.1.1
+    intervaltree 3.2.1
+    Jinja2 3.1.6
+    lxml 6.2.1
+    natsort 8.4.0
+    platformdirs 4.14.9
+    pycountry 24.6.1
+    PyYAML 6.0.4
+    requests 2.34.2
+    wcwidth 0.9.6
+-->
+<link href="draft-meunier-leak-rotation.xml" rel="alternate" type="application/rfc+xml">
+<link href="#copyright" rel="license">
+<style type="text/css">@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-cyrillic.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-cyrillic.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: local('Lora SemiBold'), local('Lora-SemiBold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-semibold-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Oxygen Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Oxygen Mono'), local('OxygenMono-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/oxygenmono-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Oxygen Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Oxygen Mono'), local('OxygenMono-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/oxygenmono-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-greek.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-greek.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: light dark;
+  --background-color: #fff;
+  --text-color: #222;
+  --title-color: #191919;
+  --link-color: #2a6496;
+  --highlight-color: #f9f9f9;
+  --line-color: #eee;
+  --pilcrow-weak: #ddd;
+  --pilcrow-strong: #bbb;
+  --small-font-size: 14.5px;
+  --font-mono: 'Oxygen Mono', monospace;
+  --font-title: "Sofia Sans Semi Condensed", sans-serif;
+  scrollbar-color: #bbb #eee;
+}
+body {
+  max-width: 600px;
+  margin: 75px auto;
+  padding: 0 5px;
+  color: var(--text-color);
+  background-color: var(--background-color);
+  font: 16px/22px "Lora", serif;
+  scroll-behavior: smooth;
+}
+
+.ears {
+  display: none;
+}
+
+/* headings */
+section {
+  clear: both;
+}
+.section-number {
+  padding-right: 0.5em;
+}
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-title);
+  font-weight: 680;
+  margin: 0.8em 0 0.3em;
+  font-size-adjust: 0.5;
+  color: var(--title-color);
+}
+h1 {
+  &#title {
+    font-size: 32px;
+    line-height: 40px;
+    clear: both;
+    margin: 1.5em 0 0.2em;
+  }
+  &#rfcnum {
+    margin: 1.5em 0 0.2em;
+    & + h1#title {
+      margin: 0.2em 0;
+    }
+  }
+}
+
+h1, h2, h3 {
+  font-size: 22px;
+  line-height: 27px;
+}
+h4, h5, h6 {
+  font-size: 20px;
+  line-height: 24px;
+}
+
+/* general structure */
+.author {
+  padding-bottom: 0.3em;
+  vertical-align: top;
+}
+#abstract+p {
+  font-size: 18px;
+  line-height: 24px;
+  & code, & samp, & tt {
+    font-size: 16px;
+    line-height: 0;
+  }
+}
+
+p {
+  padding: 0;
+  margin: 0.5em 0;
+  text-align: left;
+}
+div {
+  margin: 0;
+}
+.alignRight {
+  margin: 1em 0;
+  &.art-text {
+    background-color: var(--highlight-color);
+    border: 1px solid var(--line-color);
+    border-radius: 3px;
+    padding: 0.5em 1em 0;
+    margin-bottom: 0.5em;
+    & pre {
+      padding: 0;
+      width: auto;
+    }
+  }
+  & > *:first-child {
+    border: none;
+    margin: 0;
+    float: right;
+    clear: both;
+  }
+  & > *:nth-child(2) {
+    clear: both;
+    display: block;
+    border: none;
+  }
+}
+svg {
+  display: block;
+  /* font-family isn't space-separated, but =~ will have to do */
+  &[font-family~="monospace" i], & [font-family~="monospace" i] {
+    font-family: var(--font-mono);
+  }
+}
+.alignCenter {
+  margin: 1em 0;
+  &.art-text {
+    background-color: var(--highlight-color);
+    border: 1px solid var(--line-color);
+    border-radius: 3px;
+    padding: 0.5em 1em 0;
+    margin-bottom: 0.5em;
+    & pre {
+      padding: 0;
+      width: auto;
+    }
+  }
+  & > *:first-child {
+    border: none;
+    /* this isn't optimal, but it's an existence proof.  PrinceXML doesn't
+       support flexbox yet.
+    */
+    display: table;
+    margin: 0 auto;
+  }
+}
+
+/* lists */
+ol, ul {
+  padding: 0;
+  margin: 0 0 0.5em 2em;
+  & :is(ol, ul) {
+    margin-left: 1em;
+  }
+}
+li {
+  margin: 0 0 0.25em 0;
+}
+ul.empty, .ulEmpty {
+  list-style-type: none;
+  & li {
+    margin-top: 0.5em;
+  }
+}
+:is(ul, ol).compact, .ulCompact, .olCompact {
+  margin: 0 0 0 2em;
+  & li {
+    margin: 0;
+    & :first-child { margin-top: 0; }
+    & :last-child { margin-bottom: 0; }
+  }
+}
+
+/* definition lists */
+dl {
+  clear: left;
+  --indent: 3ch;
+  /* --indent: attr(indent ch); not supported in any browser, but we can dream */
+  &.olPercent {
+    --indent: 5ch;
+    & > dt {
+      min-width: calc(var(--indent) - 2ch);
+      float: none;
+    }
+  }
+
+  dl > dd > & {
+    margin-top: 0.5em;
+    margin-bottom: 0;
+  }
+
+  &:not(.dlNewline) > dt {
+    float: left;
+    margin-right: 2ch;
+    min-width: 8ch;
+  }
+  & > dd {
+    margin-bottom: .8em;
+    margin-left: var(--indent) !important; /* stupid element overrides */
+    min-height: 2ex;
+  }
+}
+:is(dl.compact, .dlCompact) > dd {
+  margin-bottom: 0;
+  & > :is(:first-child, .break:first-child + *) {
+    margin-top: 0;
+  }
+  & > :is(:last-child) {
+    margin-bottom: 0;
+  }
+}
+:is(dd, span).break {
+  display: none;
+}
+
+/* links */
+a {
+  text-decoration: none;
+  &[href] {
+    color: var(--link-color);
+    &:hover { text-decoration: underline; }
+    &.selfRef {
+      color: var(--text-color);
+      &:hover {
+        text-decoration: none;
+        background-color: var(--highlight-color);
+      }
+    }
+  }
+}
+.iref + a[href].internal {
+  color: var(--text-color);
+}
+a.xref:is(.cite, .auto), :is(#status-of-memo, #copyright) a {
+  white-space: nowrap;
+}
+
+/* Figures */
+tt, code, pre {
+  background-color: var(--highlight-color);
+  font: 14px/22px var(--font-mono);
+}
+tt, code {
+  /* changing the font for inline elements leads to different ascender
+     and descender heights; as we want to retain baseline alignment,
+     remove leading to avoid altering the final height of lines
+     note: this fails if these blocks take an entire line,
+     a different solution would be great */
+  line-height: 0;
+}
+:is(h1, h2, h3, h4, h5, h6) :is(tt, code) {
+  font-size: 84%;
+}
+pre {
+  border: 1px solid var(--line-color);
+  font-size: 13.5px;
+  line-height: 16px;
+  letter-spacing: -0.2px;
+  margin: 5px;
+  padding: 5px;
+}
+img {
+  max-width: 100%;
+}
+figure {
+  margin: 0.5em 0;
+  padding: 0;
+  & blockquote {
+    margin: 0.8em 0.4em 0.4em;
+  }
+}
+figcaption, caption {
+  font-style: italic;
+  margin: 0.5em 1.5em;
+  text-align: left;
+  caption-side: bottom;
+}
+@media screen {
+  /* Auto-collapse boilerplate. */
+  :is(#status-of-memo, #copyright) {
+    & p {
+      margin: -2px 0;
+      max-height: 0;
+      transition: max-height 2s ease, margin 0.5s ease 0.5s;
+      overflow: hidden;
+    }
+    &:hover p,
+    & h2:target ~ p {
+      margin: 0.5em 0;
+      max-height: 500px;
+      overflow: auto;
+    }
+  }
+  pre, svg {
+    display: inline-block;
+    /* In the horizontal direction, sometimes people make over-sized figures.
+       Scrollbars for those is therefore necessary: auto adds them as necessary..
+       In the vertical direction, the line-height can combine with the font
+       asender/descender height to produce scrollbars: hidden avoids that. */
+    overflow: auto hidden;
+  }
+  pre {
+    max-width: 100%;
+    width: calc(100% - 22px - 1em);
+  }
+  svg {
+    max-width: calc(100% - 22px - 1em);
+  }
+  figure pre {
+    display: block;
+    width: calc(100% - 25px);
+  }
+  :is(pre, svg) + .pilcrow {
+    display: inline-block;
+    vertical-align: text-bottom;
+    padding-bottom: 8px;
+  }
+}
+
+/* aside, blockquote */
+aside, blockquote {
+  margin-left: 0;
+  padding: 0 2em;
+  font-style: italic;
+}
+blockquote {
+  margin: 1em 0;
+  border-left: 2px var(--pilcrow-strong) solid;
+}
+cite {
+  display: block;
+  text-align: right;
+  font-style: italic;
+}
+
+/* tables */
+table {
+  width: auto;
+  max-width: 100%;
+  margin: 0 0 1em;
+  border-collapse: collapse;
+  &.right { margin-left: auto; }
+  &.center { margin-left: auto; margin-right: auto; }
+  &.left { margin-right: auto; }
+  & .text-left { text-align: left; }
+  & .text-center { text-align: center; }
+  & .text-right { text-align: right; }
+  & caption {
+    margin: 0;
+    padding: 3px 0 3px 1em;
+  }
+  & p { margin: 0; }
+}
+
+thead, tbody {
+  border: 1px solid var(--line-color);
+}
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: 5px 10px;
+}
+th {
+  background-color: var(--line-color);
+}
+:is(tr:nth-child(2n), thead+tbody > tr:nth-child(2n+1)) > td {
+  background-color: var(--background-color);
+}
+:is(tr:nth-child(2n+1), thead+tbody > tr:nth-child(2n)) > td {
+  background-color: var(--highlight-color);
+}
+
+/* pilcrow */
+a.pilcrow {
+  margin-left: 3px;
+  opacity: 0.2;
+  user-select: none;
+  &[href] {
+    color: var(--pilcrow-weak);
+    &:hover { text-decoration: none; }
+  }
+  @media not print {
+    :hover > &, &:focus {
+      opacity: 1;
+    }
+    &[href]:hover {
+      color: var(--pilcrow-strong);
+      background-color: transparent;
+    }
+  }
+  @media print {
+    display: none;
+  }
+}
+
+/* misc */
+hr {
+  border: 0;
+  border-top: 1px solid var(--line-color);
+}
+.bcp14 {
+  font-variant: small-caps;
+  font-weight: 600;
+  font-size: var(--small-font-size);
+}
+.role {
+  font-variant: all-small-caps;
+}
+sub, sup {
+  line-height: 1;
+  font-size: 80%;
+}
+
+/* info block */
+#identifiers {
+  margin: 0;
+  font-size: var(--small-font-size);
+  line-height: 18px;
+  --identifier-width: 15ch;
+  & dt {
+    width: var(--identifier-width);
+    min-width: var(--identifier-width);
+    clear: left;
+    float: left;
+    text-align: right;
+    margin-right: 1ch;
+  }
+  & dd {
+    margin: 0;
+    margin-left: calc(1em + var(--identifier-width)) !important;
+    min-width: 5em;
+  }
+  & .authors {
+    & .author {
+      display: inline-block;
+      margin-right: 1.5em;
+    }
+    & .org {
+      font-style: italic;
+    }
+  }
+}
+
+/* The prepared/rendered info at the very bottom of the page */
+.docInfo {
+  color: #999;
+  font-size: 0.9em;
+  font-style: italic;
+  margin-top: 2em;
+  & .prepared {
+    float: right;
+  }
+}
+
+/* table of contents */
+#toc {
+  padding: 0.75em 0 2em 0;
+  margin-bottom: 1em;
+
+  & nav {
+    & ul {
+      margin: 0 0.5em 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    & li {
+      line-height: 1.3em;
+      margin: 2px 0;
+      padding-left: 1.2em;
+      text-indent: -1.2em;
+    }
+  }
+  & a.xref {
+    white-space: normal;
+  }
+}
+
+.references {
+  & > dt {
+    text-align: right;
+    font-weight: bold;
+    min-width: 10ch;
+    margin-right: 1.5ch;
+    &:target::before {
+      content: "⇒";
+      margin: 0 10px 0 -25px;
+    }
+  }
+  & > dd {
+    margin-left: 12ch !important;
+    overflow: visible;
+    & .refInstance {
+      margin-bottom: 0.8em;
+    }
+    & .ascii {
+      margin-bottom: 0.25em;
+    }
+  }
+}
+
+#rfc\.index\.index + ul {
+  margin-left: 0;
+}
+
+/* authors */
+address.vcard {
+  font-style: normal;
+  max-width: 20em;
+  margin: 1em auto 1em 0;
+
+  & .nameRole {
+    font-weight: 700;
+    margin-left: 0;
+  }
+  & .label {
+    margin: 0.5em 0;
+  }
+  & .type {
+    display: none;
+  }
+  & .alternative-contact {
+    margin: 0.5em 0 0.25em 0;
+  }
+  & .non-ascii {
+    margin: 0 0 0 2em;
+  }
+  & div.left {
+    text-align: left;
+  }
+  & div.right {
+    text-align: right;
+  }
+}
+
+hr.addr {
+  border-top: 1px dashed;
+  margin: 0;
+  color: #ddd;
+  max-width: calc(100% - 16px);
+}
+@media (min-width: 500px) {
+  #authors-addresses {
+    & > section {
+      column-count: 2;
+      column-gap: 20px;
+    }
+    & > section > h2 {
+      column-span: all;
+    }
+    /* hack for break-inside: avoid-column */
+    & address {
+      display: inline-block;
+      break-inside: avoid-column;
+    }
+  }
+}
+
+/* Comments */
+.rfcEditorRemove {
+  & p:first-of-type {
+    font-style: italic;
+  }
+}
+.cref {
+  background-color: rgba(249, 232, 105, 0.3);
+  padding: 2px 4px;
+}
+.crefSource {
+  font-style: italic;
+}
+
+@media screen {
+  #toc {
+    & nav {
+      font-family: var(--font-title);
+      font-weight: 360;
+      & > ul { margin-bottom: 2em; }
+      & ul {
+        margin: 0 0 0 4px;
+        & :is(p, li) {
+          margin: 2px 0;
+        }
+      }
+    }
+    & a.toplink {
+      float: right;
+    }
+  }
+}
+@media not screen {
+  #toc a.toplink {
+    display: none;
+  }
+}
+
+
+/* TOC layout for smaller screens */
+@media screen and (max-width: 929px) {
+  #toc {
+    position: fixed;
+    z-index: 2;
+    top: 0;
+    right: 0;
+    padding: 1px 0 0 0;
+    margin: 0;
+    border-bottom: 1px solid #ccc;
+    opacity: 0.6;
+    & h2 {
+      margin: 0;
+      padding: 2px 0 2px 6px;
+      padding-right: 1em;
+      font-size: 18px;
+      line-height: 24px;
+      min-width: 190px;
+      text-align: right;
+      background-color: #444;
+      color: white;
+      cursor: pointer;
+      &::before { /* css hamburger */
+        float: right;
+        position: relative;
+        width: 1em;
+        height: 1px;
+        left: -164px;
+        margin: 8px 0 0 0;
+        background: white none repeat scroll 0 0;
+        box-shadow: 0 4px 0 0 white, 0 8px 0 0 white;
+        content: "";
+      }
+    }
+    & nav {
+      display: none;
+      background-color: var(--background-color);
+      padding: 0.5em 1em 1em;
+      overflow: auto;
+      overscroll-behavior: contain;
+      height: calc(100vh - 48px);
+      border-left: 1px solid #ddd;
+    }
+    &.active {
+      opacity: 1;
+      & nav { display: block; }
+    }
+    /* Make the collapsed ToC header render white on gray also when it's a link */
+    & h2 a,
+    & h2 a:is(:link, :focus, :hover),
+    & a.toplink,
+    & a.toplink:hover {
+      color: white;
+      background-color: #444;
+      text-decoration: none;
+    }
+    & a.toplink {
+      margin: 2px 0.5em 0;
+    }
+  }
+}
+
+/* TOC layout for wide screens */
+@media screen and (min-width: 930px) {
+  body {
+    padding-right: 360px;
+    padding-right: calc(min(180px + 20%, 500px));
+  }
+  #toc {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    right: calc(50vw - 480px);
+    width: 312px;
+    margin: 0;
+    padding: 0;
+    z-index: 1;
+    & h2 {
+      margin: 0;
+      padding: 0.25em 1em 1em 0;
+    }
+    & nav {
+      display: block;
+      height: calc(90vh - 84px);
+      bottom: 0;
+      padding: 0.5em 0 2em;
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+    & a.toplink {
+      margin: 8px 0.5em 0;
+    }
+  }
+  img { /* future proofing */
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* pagination */
+@media print {
+  body {
+    width: 100%;
+  }
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+  #n-copyright-notice {
+    border-bottom: none;
+  }
+  #toc {
+    page-break-before: always;
+    border-top: none;
+    padding-top: 0;
+  }
+  #n-introduction {
+    page-break-before: always;
+  }
+  figure, pre, .vcard {
+    page-break-inside: avoid;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid;
+  }
+  :is(h2, h3, h4, h5, h6)+*, dd {
+    page-break-before: avoid;
+  }
+  pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-size: 10pt;
+  }
+  table {
+    border: 1px solid #ddd;
+  }
+  td {
+    border-top: 1px solid #ddd;
+  }
+}
+
+@page :first {
+  padding-top: 0;
+  @top-left {
+    content: normal;
+    border: none;
+  }
+  @top-center {
+    content: normal;
+    border: none;
+  }
+  @top-right {
+    content: normal;
+    border: none;
+  }
+}
+
+@page {
+  size: A4;
+  margin-bottom: 45mm;
+  padding-top: 20px;
+}
+
+/* Dark mode. */
+@media (prefers-color-scheme: dark) {
+:root {
+  --background-color: #121212;
+  --text-color: #f0f0f0;
+  --title-color: #fff;
+  --link-color: #4da4f0;
+  --highlight-color: #282828;
+  --line-color: #444;
+  --pilcrow-weak: #444;
+  --pilcrow-strong: #666;
+  scrollbar-color: #777 #333;
+}
+}
+
+/* SVG Trick: a prefix match works because only black and white are allowed */
+svg {
+  & :is([stroke="black"], [stroke^="#000"]) {
+    stroke: var(--text-color);
+  }
+  & :is([stroke="white"], [stroke^="#fff"]) {
+    stroke: var(--background-color);
+  }
+  & :is([fill="black"], [fill^="#000"], :not([fill], [fill] *)) {
+    fill: var(--text-color);
+  }
+  & :is([fill="white"], [fill^="#fff"]) {
+    fill: var(--background-color);
+  }
+}
+</style>
+
+</head>
+<body class="xml2rfc">
+<table class="ears">
+<thead><tr>
+<td class="left">Internet-Draft</td>
+<td class="center">API Key Rotation over HTTP</td>
+<td class="right">December 2026</td>
+</tr></thead>
+<tfoot><tr>
+<td class="left">Meunier</td>
+<td class="center">Expires 28 June 2027</td>
+<td class="right">[Page]</td>
+</tr></tfoot>
+</table>
+<div id="external-metadata" class="document-information"></div>
+<div id="internal-metadata" class="document-information">
+<dl id="identifiers">
+<dt class="label-workgroup">Workgroup:</dt>
+<dd class="workgroup">Network Working Group</dd>
+<dt class="label-internet-draft">Internet-Draft:</dt>
+<dd class="internet-draft">draft-meunier-leak-rotation-latest</dd>
+<dt class="label-published">Published:</dt>
+<dd class="published">
+<time datetime="2026-12-25" class="published">25 December 2026</time>
+    </dd>
+<dt class="label-intended-status">Intended Status:</dt>
+<dd class="intended-status">Standards Track</dd>
+<dt class="label-expires">Expires:</dt>
+<dd class="expires"><time datetime="2027-06-28">28 June 2027</time></dd>
+<dt class="label-authors">Author:</dt>
+<dd class="authors">
+<div class="author">
+      <div class="author-name">T. Meunier</div>
+<div class="org">Cloudflare</div>
+</div>
+</dd>
+</dl>
+</div>
+<h1 id="title">API Key Rotation over HTTP</h1>
+<section id="section-abstract">
+      <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
+<p id="section-abstract-1">This document describes how a client can rotate an API key before
+it expires. In an ordinary API response, the origin tells the client
+when the key expires and where to ask for a replacement.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+</section>
+<section class="note rfcEditorRemove" id="section-note.1">
+      <h2 id="name-about-this-document">
+<a href="#name-about-this-document" class="section-name selfRef">About This Document</a>
+      </h2>
+<p id="section-note.1-1">This note is to be removed before publishing as an RFC.<a href="#section-note.1-1" class="pilcrow">¶</a></p>
+<p id="section-note.1-2">
+        The latest revision of this draft can be found at <span><a href="https://thibmeu.github.io/draft-meunier-leak-rotation-and-crypto-key/draft-meunier-leak-rotation.html">https://thibmeu.github.io/draft-meunier-leak-rotation-and-crypto-key/draft-meunier-leak-rotation.html</a></span>.
+        Status information for this document may be found at <span><a href="https://datatracker.ietf.org/doc/draft-meunier-leak-rotation/">https://datatracker.ietf.org/doc/draft-meunier-leak-rotation/</a></span>.<a href="#section-note.1-2" class="pilcrow">¶</a></p>
+<p id="section-note.1-3">
+        Discussion of this document takes place on the
+        LEAK  mailing list (<span><a href="mailto:leak@ietf.org">mailto:leak@ietf.org</a></span>),
+        which is archived at <span><a href="https://mailarchive.ietf.org/arch/browse/leak/">https://mailarchive.ietf.org/arch/browse/leak/</a></span>.
+        Subscribe at <span><a href="https://mailman3.ietf.org/mailman3/lists/leak.ietf.org/">https://mailman3.ietf.org/mailman3/lists/leak.ietf.org/</a></span>.<a href="#section-note.1-3" class="pilcrow">¶</a></p>
+<p id="section-note.1-4">Source for this draft and an issue tracker can be found at
+        <span><a href="https://github.com/thibmeu/draft-meunier-leak-rotation-and-crypto-key">https://github.com/thibmeu/draft-meunier-leak-rotation-and-crypto-key</a></span>.<a href="#section-note.1-4" class="pilcrow">¶</a></p>
+</section>
+<div id="status-of-memo">
+<section id="section-boilerplate.1">
+        <h2 id="name-status-of-this-memo">
+<a href="#name-status-of-this-memo" class="section-name selfRef">Status of This Memo</a>
+        </h2>
+<p id="section-boilerplate.1-1">
+        This Internet-Draft is submitted in full conformance with the
+        provisions of BCP 78 and BCP 79.<a href="#section-boilerplate.1-1" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-2">
+        Internet-Drafts are working documents of the Internet Engineering Task
+        Force (IETF). Note that other groups may also distribute working
+        documents as Internet-Drafts. The list of current Internet-Drafts is
+        at <span><a href="https://datatracker.ietf.org/drafts/current/">https://datatracker.ietf.org/drafts/current/</a></span>.<a href="#section-boilerplate.1-2" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-3">
+        Internet-Drafts are draft documents valid for a maximum of six months
+        and may be updated, replaced, or obsoleted by other documents at any
+        time. It is inappropriate to use Internet-Drafts as reference
+        material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-4">
+        This Internet-Draft will expire on 28 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="copyright">
+<section id="section-boilerplate.2">
+        <h2 id="name-copyright-notice">
+<a href="#name-copyright-notice" class="section-name selfRef">Copyright Notice</a>
+        </h2>
+<p id="section-boilerplate.2-1">
+            Copyright (c) 2026 IETF Trust and the persons identified as the
+            document authors. All rights reserved.<a href="#section-boilerplate.2-1" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.2-2">
+            This document is subject to BCP 78 and the IETF Trust's Legal
+            Provisions Relating to IETF Documents
+            (<span><a href="https://trustee.ietf.org/license-info">https://trustee.ietf.org/license-info</a></span>) in effect on the date of
+            publication of this document. Please review these documents
+            carefully, as they describe your rights and restrictions with
+            respect to this document. Code Components extracted from this
+            document must include Revised BSD License text as described in
+            Section 4.e of the Trust Legal Provisions and are provided without
+            warranty as described in the Revised BSD License.<a href="#section-boilerplate.2-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="toc">
+<section id="section-toc.1">
+        <a href="#" onclick="scroll(0,0)" class="toplink">▲</a><h2 id="name-table-of-contents">
+<a href="#name-table-of-contents" class="section-name selfRef">Table of Contents</a>
+        </h2>
+<nav class="toc"><ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1">
+            <p id="section-toc.1-1.1.1" class="keepWithNext"><a href="#section-1" class="auto internal xref">1</a>.  <a href="#name-introduction" class="internal xref">Introduction</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2">
+            <p id="section-toc.1-1.2.1" class="keepWithNext"><a href="#section-2" class="auto internal xref">2</a>.  <a href="#name-relationship-to-oauth-and-o" class="internal xref">Relationship to OAuth and Other Work</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3">
+            <p id="section-toc.1-1.3.1" class="keepWithNext"><a href="#section-3" class="auto internal xref">3</a>.  <a href="#name-terminology" class="internal xref">Terminology</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4">
+            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-who-can-rotate-a-key" class="internal xref">Who can rotate a key?</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.1">
+                <p id="section-toc.1-1.4.2.1.1"><a href="#section-4.1" class="auto internal xref">4.1</a>.  <a href="#name-how-long-does-access-last" class="internal xref">How long does access last?</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5">
+            <p id="section-toc.1-1.5.1"><a href="#section-5" class="auto internal xref">5</a>.  <a href="#name-rotation" class="internal xref">Rotation</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.1">
+                <p id="section-toc.1-1.5.2.1.1"><a href="#section-5.1" class="auto internal xref">5.1</a>.  <a href="#name-discovering-the-endpoint" class="internal xref">Discovering the endpoint</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.2">
+                <p id="section-toc.1-1.5.2.2.1"><a href="#section-5.2" class="auto internal xref">5.2</a>.  <a href="#name-asking-for-a-replacement" class="internal xref">Asking for a replacement</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.3">
+                <p id="section-toc.1-1.5.2.3.1"><a href="#section-5.3" class="auto internal xref">5.3</a>.  <a href="#name-what-happens-to-the-old-key" class="internal xref">What happens to the old key?</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.4">
+                <p id="section-toc.1-1.5.2.4.1"><a href="#section-5.4" class="auto internal xref">5.4</a>.  <a href="#name-what-if-the-response-is-los" class="internal xref">What if the response is lost?</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6">
+            <p id="section-toc.1-1.6.1"><a href="#section-6" class="auto internal xref">6</a>.  <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7">
+            <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-privacy-considerations" class="internal xref">Privacy Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8">
+            <p id="section-toc.1-1.8.1"><a href="#section-8" class="auto internal xref">8</a>.  <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9">
+            <p id="section-toc.1-1.9.1"><a href="#section-9" class="auto internal xref">9</a>.  <a href="#name-references" class="internal xref">References</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.1">
+                <p id="section-toc.1-1.9.2.1.1"><a href="#section-9.1" class="auto internal xref">9.1</a>.  <a href="#name-normative-references" class="internal xref">Normative References</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.2">
+                <p id="section-toc.1-1.9.2.2.1"><a href="#section-9.2" class="auto internal xref">9.2</a>.  <a href="#name-informative-references" class="internal xref">Informative References</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10">
+            <p id="section-toc.1-1.10.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-example-of-api-key-rotation" class="internal xref">Example of API Key Rotation</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.1">
+                <p id="section-toc.1-1.10.2.1.1"><a href="#appendix-A.1" class="auto internal xref">A.1</a>.  <a href="#name-discovery-via-well-known-ur" class="internal xref">Discovery via Well-Known URI</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11">
+            <p id="section-toc.1-1.11.1"><a href="#appendix-B" class="auto internal xref"></a><a href="#name-acknowledgements" class="internal xref">Acknowledgements</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12">
+            <p id="section-toc.1-1.12.1"><a href="#appendix-C" class="auto internal xref"></a><a href="#name-changelog" class="internal xref">Changelog</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13">
+            <p id="section-toc.1-1.13.1"><a href="#appendix-D" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
+</li>
+        </ul>
+</nav>
+</section>
+</div>
+<div id="introduction">
+<section id="section-1">
+      <h2 id="name-introduction">
+<a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
+      </h2>
+<p id="section-1-1">Consider a script that makes inference requests to three different
+providers. All three providers let you copy an API key from their
+website. Each has a different way to manage it.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">A key checked into a public repository can leak (<span>[<a href="#KEY-LEAKS" class="cite xref">KEY-LEAKS</a>]</span>).
+Giving the key an expiration date limits how long the copy works.
+It also gives the script an expiration date unless someone replaces
+the key.<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-3">The response to an inference request could already tell the script
+when its key expires and where to rotate it.<a href="#section-1-3" class="pilcrow">¶</a></p>
+<p id="section-1-4">For instance, the script can use the same Chat Completions request
+format with OpenAI (<span>[<a href="#OPENAI" class="cite xref">OPENAI</a>]</span>), Anthropic (<span>[<a href="#ANTHROPIC" class="cite xref">ANTHROPIC</a>]</span>), Gemini
+(<span>[<a href="#GEMINI" class="cite xref">GEMINI</a>]</span>), OpenRouter (<span>[<a href="#OPENROUTER" class="cite xref">OPENROUTER</a>]</span>) and Cloudflare AI Gateway
+(<span>[<a href="#AI-GATEWAY" class="cite xref">AI-GATEWAY</a>]</span>). It still needs to know how to replace each key.<a href="#section-1-4" class="pilcrow">¶</a></p>
+<ul class="normal ulEmpty">
+<li class="normal ulEmpty" id="section-1-5.1">
+          <p id="section-1-5.1.1"><strong>Editor's note:</strong> We could move these links to a section on
+use cases.<a href="#section-1-5.1.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-1-6">An origin can advertise rotation while clients that rely on manual
+rotation continue to use their existing keys. How a client presents
+its key on ordinary API requests is up to the API. For instance,
+one provider might use <code>X-API-Key</code> and another <code>Authorization</code>.<a href="#section-1-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="relationship-to-oauth-and-other-work">
+<section id="section-2">
+      <h2 id="name-relationship-to-oauth-and-o">
+<a href="#section-2" class="section-number selfRef">2. </a><a href="#name-relationship-to-oauth-and-o" class="section-name selfRef">Relationship to OAuth and Other Work</a>
+      </h2>
+<p id="section-2-1">The IETF has defined more comprehensive frameworks for delegated
+authorisation and credential lifecycle management, including
+OAuth 2.0 (<span>[<a href="#OAUTH2" class="cite xref">OAUTH2</a>]</span>), the OAuth 2.0 Security Best Current Practice
+(<span>[<a href="#OAUTH2-SECURITY-BCP" class="cite xref">OAUTH2-SECURITY-BCP</a>]</span>), and the Grant Negotiation and Authorization
+Protocol (GNAP) (<span>[<a href="#GNAP" class="cite xref">GNAP</a>]</span>).<a href="#section-2-1" class="pilcrow">¶</a></p>
+<p id="section-2-2">OAuth 2.0 provides token endpoints and refresh tokens for renewing
+access without manual intervention. The OAuth 2.0 Security BCP
+documents threats to bearer credentials and recommends mitigations
+such as refresh token rotation, replay detection, and
+sender-constrained tokens. GNAP defines a broader protocol for
+negotiating grants, managing ongoing authorisations, and binding
+tokens to client keys.<a href="#section-2-2" class="pilcrow">¶</a></p>
+<p id="section-2-3">This document takes a minimal approach for APIs that authenticate
+clients with manually provisioned API keys and do not deploy OAuth 2.0
+or GNAP. Deployments that require delegated authorisation, user interaction,
+fine-grained grant management, or sender-constrained credentials are
+better served by OAuth 2.0 (following <span>[<a href="#OAUTH2-SECURITY-BCP" class="cite xref">OAUTH2-SECURITY-BCP</a>]</span>) or
+GNAP (<span>[<a href="#GNAP" class="cite xref">GNAP</a>]</span>).<a href="#section-2-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="terms">
+<section id="section-3">
+      <h2 id="name-terminology">
+<a href="#section-3" class="section-number selfRef">3. </a><a href="#name-terminology" class="section-name selfRef">Terminology</a>
+      </h2>
+<p id="section-3-1">The key words "<span class="bcp14">MUST</span>", "<span class="bcp14">MUST NOT</span>", "<span class="bcp14">REQUIRED</span>", "<span class="bcp14">SHALL</span>", "<span class="bcp14">SHALL NOT</span>", "<span class="bcp14">SHOULD</span>", "<span class="bcp14">SHOULD NOT</span>", "<span class="bcp14">RECOMMENDED</span>", "<span class="bcp14">NOT RECOMMENDED</span>",
+"<span class="bcp14">MAY</span>", and "<span class="bcp14">OPTIONAL</span>" in this document are to be interpreted as
+described in BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</span> <span>[<a href="#RFC8174" class="cite xref">RFC8174</a>]</span> when, and only when, they
+appear in all capitals, as shown here.<a href="#section-3-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-3-2">
+        <dt id="section-3-2.1"><strong>API key</strong></dt>
+        <dd style="margin-left: 1.5em" id="section-3-2.2">
+          <p id="section-3-2.2.1">An opaque credential a client presents to access an HTTP API.<a href="#section-3-2.2.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-3-2.3"><strong>Origin</strong></dt>
+        <dd style="margin-left: 1.5em" id="section-3-2.4">
+          <p id="section-3-2.4.1">The server exposing the API. It issues API keys or delegates
+issuance to a separate issuer. It associates each key with an
+account and a set of permissions.<a href="#section-3-2.4.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-3-2.5"><strong>Account holder</strong></dt>
+        <dd style="margin-left: 1.5em" id="section-3-2.6">
+          <p id="section-3-2.6.1">A person or organisation that can manage and revoke keys through
+a separate channel, for instance by logging in to the origin's
+website.<a href="#section-3-2.6.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-3-2.7"><strong>Client</strong></dt>
+        <dd style="margin-left: 1.5em" id="section-3-2.8">
+          <p id="section-3-2.8.1">Software that makes requests on behalf of the account holder.
+An account holder can have several clients.<a href="#section-3-2.8.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-3-2.9"><strong>Attacker</strong></dt>
+        <dd style="margin-left: 1.5em" id="section-3-2.10">
+          <p id="section-3-2.10.1">Someone who obtained a copy of the API key. We assume the attacker
+has no access to the running clients or the account holder's
+management channel.<a href="#section-3-2.10.1" class="pilcrow">¶</a></p>
+</dd>
+      <dd class="break"></dd>
+</dl>
+<p id="section-3-3">In this example, two clients share an API key. The attacker has a
+copy of the same key.<a href="#section-3-3" class="pilcrow">¶</a></p>
+<span id="name-three-copies-of-the-same-ap"></span><div id="system">
+<figure id="figure-1">
+        <div id="section-3-4.1">
+          <div class="alignLeft art-svg artwork" id="section-3-4.1.1">
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" height="288" width="528" viewBox="0 0 528 288" class="diagram" text-anchor="middle" font-family="monospace" font-size="13px" stroke-linecap="round">
+              <path d="M 8,32 L 8,192" fill="none" stroke="black"></path>
+              <path d="M 24,64 L 24,176" fill="none" stroke="black"></path>
+              <path d="M 24,224 L 24,272" fill="none" stroke="black"></path>
+              <path d="M 144,64 L 144,176" fill="none" stroke="black"></path>
+              <path d="M 144,224 L 144,272" fill="none" stroke="black"></path>
+              <path d="M 160,32 L 160,88" fill="none" stroke="black"></path>
+              <path d="M 160,104 L 160,152" fill="none" stroke="black"></path>
+              <path d="M 160,168 L 160,192" fill="none" stroke="black"></path>
+              <path d="M 248,96 L 248,256" fill="none" stroke="black"></path>
+              <path d="M 288,128 L 288,192" fill="none" stroke="black"></path>
+              <path d="M 360,128 L 360,192" fill="none" stroke="black"></path>
+              <path d="M 408,128 L 408,208" fill="none" stroke="black"></path>
+              <path d="M 464,160 L 464,176" fill="none" stroke="black"></path>
+              <path d="M 520,128 L 520,208" fill="none" stroke="black"></path>
+              <path d="M 8,32 L 160,32" fill="none" stroke="black"></path>
+              <path d="M 24,64 L 144,64" fill="none" stroke="black"></path>
+              <path d="M 144,96 L 248,96" fill="none" stroke="black"></path>
+              <path d="M 24,112 L 144,112" fill="none" stroke="black"></path>
+              <path d="M 24,128 L 144,128" fill="none" stroke="black"></path>
+              <path d="M 288,128 L 360,128" fill="none" stroke="black"></path>
+              <path d="M 408,128 L 520,128" fill="none" stroke="black"></path>
+              <path d="M 144,160 L 280,160" fill="none" stroke="black"></path>
+              <path d="M 360,160 L 400,160" fill="none" stroke="black"></path>
+              <path d="M 24,176 L 144,176" fill="none" stroke="black"></path>
+              <path d="M 8,192 L 160,192" fill="none" stroke="black"></path>
+              <path d="M 288,192 L 360,192" fill="none" stroke="black"></path>
+              <path d="M 408,208 L 520,208" fill="none" stroke="black"></path>
+              <path d="M 24,224 L 144,224" fill="none" stroke="black"></path>
+              <path d="M 144,256 L 248,256" fill="none" stroke="black"></path>
+              <path d="M 24,272 L 144,272" fill="none" stroke="black"></path>
+              <polygon class="arrowhead" points="472,176 460,170.4 460,181.6" fill="black" transform="rotate(90,464,176)"></polygon>
+              <polygon class="arrowhead" points="408,160 396,154.4 396,165.6" fill="black" transform="rotate(0,400,160)"></polygon>
+              <polygon class="arrowhead" points="288,160 276,154.4 276,165.6" fill="black" transform="rotate(0,280,160)"></polygon>
+              <g class="text">
+                <text x="48" y="52">Account</text>
+                <text x="108" y="52">holder</text>
+                <text x="60" y="84">Client</text>
+                <text x="96" y="84">A</text>
+                <text x="208" y="84">API</text>
+                <text x="240" y="84">key</text>
+                <text x="60" y="148">Client</text>
+                <text x="96" y="148">B</text>
+                <text x="192" y="148">API</text>
+                <text x="224" y="148">key</text>
+                <text x="440" y="148">H(API</text>
+                <text x="484" y="148">key)</text>
+                <text x="324" y="164">Origin</text>
+                <text x="448" y="196">Account</text>
+                <text x="492" y="196">ID</text>
+                <text x="68" y="244">Attacker</text>
+                <text x="192" y="244">API</text>
+                <text x="224" y="244">key</text>
+              </g>
+            </svg><a href="#section-3-4.1.1" class="pilcrow">¶</a>
+</div>
+</div>
+<figcaption><a href="#figure-1" class="selfRef">Figure 1</a>:
+<a href="#name-three-copies-of-the-same-ap" class="selfRef">Three copies of the same API key</a>
+        </figcaption></figure>
+</div>
+<p id="section-3-5">The origin looks up the account using a hash of the API key,
+H(API key). All three requests lead to the same account. From
+the key alone, the origin cannot tell which copy was used.<a href="#section-3-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="trust">
+<section id="section-4">
+      <h2 id="name-who-can-rotate-a-key">
+<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-who-can-rotate-a-key" class="section-name selfRef">Who can rotate a key?</a>
+      </h2>
+<p id="section-4-1">Permission to make inference requests does not imply permission
+to replace the key used to make them. The origin <span class="bcp14">MUST</span> explicitly
+authorise rotation for each key.<a href="#section-4-1" class="pilcrow">¶</a></p>
+<p id="section-4-2">If the key alone authorises rotation, any of the three holders in
+<a href="#system" class="auto internal xref">Figure 1</a> can rotate it. An origin can also require a management
+credential or restrict where rotation requests come from.<a href="#section-4-2" class="pilcrow">¶</a></p>
+<p id="section-4-3">The origin issues at most one replacement per key. Otherwise an
+attacker could keep a separate key while the client continued to
+work. If the client rotates first, the leaked copy becomes useless
+once the old key is retired. If the attacker rotates first, the
+client loses the ability to rotate. Two legitimate clients sharing
+a key can see the same failure. Account holders <span class="bcp14">SHOULD</span> give each
+client its own key.<a href="#section-4-3" class="pilcrow">¶</a></p>
+<p id="section-4-4">The origin <span class="bcp14">SHOULD</span> notify the account holder of each
+rotation through a channel independent of the key. It records which
+key changed and when, without revealing the secret.<a href="#section-4-4" class="pilcrow">¶</a></p>
+<div id="lifetime">
+<section id="section-4.1">
+        <h3 id="name-how-long-does-access-last">
+<a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-how-long-does-access-last" class="section-name selfRef">How long does access last?</a>
+        </h3>
+<p id="section-4.1-1">Suppose the account holder grants the script access for a year and
+the origin issues keys that last a month. With a week of access left,
+the script can only get a key valid for that last week.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+<p id="section-4.1-2">The origin sets the lifetime of the authorisation separately from
+that of each key. A replacement <span class="bcp14">MUST NOT</span> outlast that authorisation.
+If the origin allows indefinite renewal, an attacker who rotates
+first can keep renewing access until the account holder intervenes.<a href="#section-4.1-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="rotation">
+<section id="section-5">
+      <h2 id="name-rotation">
+<a href="#section-5" class="section-number selfRef">5. </a><a href="#name-rotation" class="section-name selfRef">Rotation</a>
+      </h2>
+<p id="section-5-1">The following example shows how the script rotates its key
+between two inference requests. See <a href="#example" class="auto internal xref">Appendix A</a> for the full
+exchange.<a href="#section-5-1" class="pilcrow">¶</a></p>
+<div id="section-5-2">
+        <div class="alignLeft art-svg artwork" id="section-5-2.1">
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" height="240" width="448" viewBox="0 0 448 240" class="diagram" text-anchor="middle" font-family="monospace" font-size="13px" stroke-linecap="round">
+            <path d="M 8,32 L 8,64" fill="none" stroke="black"></path>
+            <path d="M 40,64 L 40,224" fill="none" stroke="black"></path>
+            <path d="M 80,32 L 80,64" fill="none" stroke="black"></path>
+            <path d="M 368,32 L 368,64" fill="none" stroke="black"></path>
+            <path d="M 400,64 L 400,224" fill="none" stroke="black"></path>
+            <path d="M 440,32 L 440,64" fill="none" stroke="black"></path>
+            <path d="M 8,32 L 80,32" fill="none" stroke="black"></path>
+            <path d="M 368,32 L 440,32" fill="none" stroke="black"></path>
+            <path d="M 8,64 L 80,64" fill="none" stroke="black"></path>
+            <path d="M 368,64 L 440,64" fill="none" stroke="black"></path>
+            <path d="M 40,96 L 64,96" fill="none" stroke="black"></path>
+            <path d="M 312,96 L 392,96" fill="none" stroke="black"></path>
+            <path d="M 48,112 L 64,112" fill="none" stroke="black"></path>
+            <path d="M 344,112 L 400,112" fill="none" stroke="black"></path>
+            <path d="M 40,144 L 64,144" fill="none" stroke="black"></path>
+            <path d="M 320,144 L 392,144" fill="none" stroke="black"></path>
+            <path d="M 48,160 L 64,160" fill="none" stroke="black"></path>
+            <path d="M 208,160 L 400,160" fill="none" stroke="black"></path>
+            <path d="M 40,192 L 64,192" fill="none" stroke="black"></path>
+            <path d="M 312,192 L 392,192" fill="none" stroke="black"></path>
+            <path d="M 48,208 L 64,208" fill="none" stroke="black"></path>
+            <path d="M 136,208 L 400,208" fill="none" stroke="black"></path>
+            <polygon class="arrowhead" points="400,192 388,186.4 388,197.6" fill="black" transform="rotate(0,392,192)"></polygon>
+            <polygon class="arrowhead" points="400,144 388,138.4 388,149.6" fill="black" transform="rotate(0,392,144)"></polygon>
+            <polygon class="arrowhead" points="400,96 388,90.4 388,101.6" fill="black" transform="rotate(0,392,96)"></polygon>
+            <polygon class="arrowhead" points="56,208 44,202.4 44,213.6" fill="black" transform="rotate(180,48,208)"></polygon>
+            <polygon class="arrowhead" points="56,160 44,154.4 44,165.6" fill="black" transform="rotate(180,48,160)"></polygon>
+            <polygon class="arrowhead" points="56,112 44,106.4 44,117.6" fill="black" transform="rotate(180,48,112)"></polygon>
+            <g class="text">
+              <text x="44" y="52">Client</text>
+              <text x="404" y="52">Origin</text>
+              <text x="92" y="100">POST</text>
+              <text x="140" y="100">/infer</text>
+              <text x="188" y="100">with</text>
+              <text x="224" y="100">the</text>
+              <text x="256" y="100">old</text>
+              <text x="288" y="100">key</text>
+              <text x="88" y="116">200</text>
+              <text x="120" y="116">OK,</text>
+              <text x="172" y="116">rotation</text>
+              <text x="228" y="116">link</text>
+              <text x="264" y="116">and</text>
+              <text x="308" y="116">expiry</text>
+              <text x="92" y="148">POST</text>
+              <text x="144" y="148">/rotate</text>
+              <text x="196" y="148">with</text>
+              <text x="248" y="148">current</text>
+              <text x="296" y="148">key</text>
+              <text x="88" y="164">200</text>
+              <text x="120" y="164">OK,</text>
+              <text x="152" y="164">new</text>
+              <text x="184" y="164">key</text>
+              <text x="92" y="196">POST</text>
+              <text x="140" y="196">/infer</text>
+              <text x="188" y="196">with</text>
+              <text x="224" y="196">the</text>
+              <text x="256" y="196">new</text>
+              <text x="288" y="196">key</text>
+              <text x="88" y="212">200</text>
+              <text x="116" y="212">OK</text>
+            </g>
+          </svg><a href="#section-5-2.1" class="pilcrow">¶</a>
+</div>
+</div>
+<div id="discovering-the-endpoint">
+<section id="section-5.1">
+        <h3 id="name-discovering-the-endpoint">
+<a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-discovering-the-endpoint" class="section-name selfRef">Discovering the endpoint</a>
+        </h3>
+<p id="section-5.1-1">The script sends its key in <code>X-API-Key</code>.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-5.1-2">
+<pre>
+X-API-Key: abcd1234
+</pre><a href="#section-5.1-2" class="pilcrow">¶</a>
+</div>
+<p id="section-5.1-3">An origin <span class="bcp14">MAY</span> advertise a rotation endpoint using the Link field
+(<span>[<a href="#WEB-LINKING" class="cite xref">WEB-LINKING</a>]</span>) with the relation type <code>api-key-rotation</code>.<a href="#section-5.1-3" class="pilcrow">¶</a></p>
+<p id="section-5.1-4">For instance, the origin can advertise <code>/rotate</code> as follows.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-5.1-5">
+<pre>
+Link: &lt;/rotate&gt;; rel="api-key-rotation"
+</pre><a href="#section-5.1-5" class="pilcrow">¶</a>
+</div>
+<p id="section-5.1-6">The origin <span class="bcp14">MAY</span> also send <code>API-Key-Expires</code>, a Structured Field
+Item of type Date (<span>[<a href="#STRUCTURED-HEADERS" class="cite xref">STRUCTURED-HEADERS</a>]</span>). Either field can appear
+on its own.<a href="#section-5.1-6" class="pilcrow">¶</a></p>
+<p id="section-5.1-7">Here the key expires on 15 December 2029 at 00:00 UTC.<a href="#section-5.1-7" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-5.1-8">
+<pre>
+API-Key-Expires: @1891987200
+</pre><a href="#section-5.1-8" class="pilcrow">¶</a>
+</div>
+<p id="section-5.1-9">On an ordinary response the date applies to the key used for the
+request. Omitting it says nothing about how long the key will work.<a href="#section-5.1-9" class="pilcrow">¶</a></p>
+<p id="section-5.1-10">An origin <span class="bcp14">MAY</span> advertise a rotation endpoint for all its APIs at
+<code>/.well-known/api-key-rotation</code> (<span>[<a href="#WELL-KNOWN" class="cite xref">WELL-KNOWN</a>]</span>). A client <span class="bcp14">MAY</span>
+fetch this URI over HTTPS from the API origin if it has not
+identified a rotation link. If the client identifies a rotation
+link but rejects its target because it is invalid or violates
+the client's policy, the client <span class="bcp14">MUST NOT</span> fall back to
+well-known discovery.<a href="#section-5.1-10" class="pilcrow">¶</a></p>
+<p id="section-5.1-11">On a GET request to this URI, the origin returns 200 (OK) with
+<code>Content-Type: application/json</code> and a JSON object (<span>[<a href="#JSON" class="cite xref">JSON</a>]</span>)
+containing a <code>rotation_endpoint</code> member whose string value is the
+URI reference of the rotation endpoint.<a href="#section-5.1-11" class="pilcrow">¶</a></p>
+<p id="section-5.1-12">Clients <span class="bcp14">MUST</span> ignore unrecognized members of the response object.<a href="#section-5.1-12" class="pilcrow">¶</a></p>
+<p id="section-5.1-13">For example, the origin can advertise <code>/rotate</code> as follows.<a href="#section-5.1-13" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-5.1-14">
+<pre>
+GET /.well-known/api-key-rotation HTTP/1.1
+Host: origin.example
+</pre><a href="#section-5.1-14" class="pilcrow">¶</a>
+</div>
+<div class="lang-http sourcecode" id="section-5.1-15">
+<pre>
+HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 31
+
+{"rotation_endpoint":"/rotate"}
+</pre><a href="#section-5.1-15" class="pilcrow">¶</a>
+</div>
+<p id="section-5.1-16">The client <span class="bcp14">MUST NOT</span> send the API key when requesting the
+well-known URI. The origin <span class="bcp14">MUST NOT</span> require authentication
+for this request.<a href="#section-5.1-16" class="pilcrow">¶</a></p>
+<p id="section-5.1-17">The client resolves a rotation link against the request URI.
+In the well-known document, <code>rotation_endpoint</code> <span class="bcp14">MUST</span> be an
+absolute-path reference or an absolute HTTPS URI.<a href="#section-5.1-17" class="pilcrow">¶</a></p>
+<p id="section-5.1-18">In either case, the client <span class="bcp14">MUST</span> only send the key to a
+same-origin HTTPS endpoint allowed by its own policy and
+<span class="bcp14">MUST NOT</span> follow redirects. For instance, a link or well-known
+document cannot override a path configured when the client
+received the key.<a href="#section-5.1-18" class="pilcrow">¶</a></p>
+<p id="section-5.1-19">The origin <span class="bcp14">MUST</span> prevent reuse of key-specific fields for a different
+key, for instance with <code>Cache-Control: no-store</code> (<span>[<a href="#HTTP-CACHE" class="cite xref">HTTP-CACHE</a>]</span>).
+Even a private cache can serve more than one key.<a href="#section-5.1-19" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="asking-for-a-replacement">
+<section id="section-5.2">
+        <h3 id="name-asking-for-a-replacement">
+<a href="#section-5.2" class="section-number selfRef">5.2. </a><a href="#name-asking-for-a-replacement" class="section-name selfRef">Asking for a replacement</a>
+        </h3>
+<p id="section-5.2-1">The client decides when to rotate within the policy set by the
+origin. It sends a POST without content to the rotation endpoint.
+For this POST the client <span class="bcp14">MUST</span> present the current key in Authorization
+using the Bearer scheme and <span class="bcp14">MUST</span> include an Idempotency-Key field
+(<span>[<a href="#IDEMPOTENCY-KEY" class="cite xref">IDEMPOTENCY-KEY</a>]</span>) with a fresh, unpredictable value.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
+<p id="section-5.2-2">The script presents the same key it sent in <code>X-API-Key</code>.<a href="#section-5.2-2" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-5.2-3">
+<pre>
+POST /rotate HTTP/1.1
+Host: origin.example
+Authorization: Bearer abcd1234
+Idempotency-Key: "8e03978e-40d5-43e8-bc93-6894a57f9324"
+Content-Length: 0
+</pre><a href="#section-5.2-3" class="pilcrow">¶</a>
+</div>
+<ul class="normal ulEmpty">
+<li class="normal ulEmpty" id="section-5.2-4.1">
+            <p id="section-5.2-4.1.1"><strong>Editor's note:</strong> Should we use Bearer or define a field for
+the API key? Some keys do not fit the Bearer syntax. The origin
+might also require a management credential in Authorization.<a href="#section-5.2-4.1.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-5.2-5">A missing or malformed Idempotency-Key value results in 400 (Bad
+Request). The origin <span class="bcp14">MUST</span> check that the key is current and
+eligible, consume its rotation and enrolment permissions, issue
+one replacement and bind the result to the old key and
+Idempotency-Key value in a single atomic operation. The
+replacement <span class="bcp14">MUST NOT</span> grant any additional permissions.<a href="#section-5.2-5" class="pilcrow">¶</a></p>
+<p id="section-5.2-6">On success the origin <span class="bcp14">MUST</span> return 200 (OK) with
+<code>Content-Type: application/json</code>, <code>Cache-Control: no-store</code>
+and <code>API-Key-Expires</code>. The response body is a JSON object
+(<span>[<a href="#JSON" class="cite xref">JSON</a>]</span>) with an <code>api_key</code> member whose string value is the
+replacement key. It <span class="bcp14">MUST</span> fit both the API's existing credential
+format and the Bearer syntax. The origin <span class="bcp14">MUST</span> give the replacement
+a finite lifetime and report its expiry in this response.<a href="#section-5.2-6" class="pilcrow">¶</a></p>
+<p id="section-5.2-7">Clients <span class="bcp14">MUST</span> ignore unrecognized members of the response
+object.<a href="#section-5.2-7" class="pilcrow">¶</a></p>
+<p id="section-5.2-8">For example, the origin can return a replacement key that expires
+on 15 January 2030 at 00:00 UTC.<a href="#section-5.2-8" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-5.2-9">
+<pre>
+HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 22
+API-Key-Expires: @1894665600
+Cache-Control: no-store
+
+{"api_key":"efgh5678"}
+</pre><a href="#section-5.2-9" class="pilcrow">¶</a>
+</div>
+<p id="section-5.2-10">The script can now use its new key.<a href="#section-5.2-10" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-5.2-11">
+<pre>
+X-API-Key: efgh5678
+</pre><a href="#section-5.2-11" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+<div id="states">
+<section id="section-5.3">
+        <h3 id="name-what-happens-to-the-old-key">
+<a href="#section-5.3" class="section-number selfRef">5.3. </a><a href="#name-what-happens-to-the-old-key" class="section-name selfRef">What happens to the old key?</a>
+        </h3>
+<p id="section-5.3-1">By default the origin retires the old key as soon as rotation or
+enrolment succeeds. It <span class="bcp14">MAY</span> allow a bounded overlap, for instance
+to let outstanding requests finish. Until retirement, any copy
+can still access the API. Overlap <span class="bcp14">MUST</span> end by the old key's expiry.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
+<table class="center" id="table-1">
+          <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Key state</th>
+              <th class="text-left" rowspan="1" colspan="1">Access the API</th>
+              <th class="text-left" rowspan="1" colspan="1">Rotate or enrol</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Current</td>
+              <td class="text-left" rowspan="1" colspan="1">If authorised</td>
+              <td class="text-left" rowspan="1" colspan="1">If authorised</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">In overlap</td>
+              <td class="text-left" rowspan="1" colspan="1">Until retirement</td>
+              <td class="text-left" rowspan="1" colspan="1">No</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Retired, expired or revoked</td>
+              <td class="text-left" rowspan="1" colspan="1">No</td>
+              <td class="text-left" rowspan="1" colspan="1">No</td>
+            </tr>
+          </tbody>
+        </table>
+<p id="section-5.3-3">A missing or invalid key results in an error. This can be
+401 (Unauthorized) with a Bearer challenge (<span>[<a href="#HTTP" class="cite xref">HTTP</a>]</span>).
+The origin <span class="bcp14">MAY</span> distinguish expired and revoked keys using the
+problem types <code>https://example.org/api-key-expired</code> and
+<code>https://example.org/api-key-revoked</code> (<span>[<a href="#PROBLEM-DETAILS" class="cite xref">PROBLEM-DETAILS</a>]</span>). These URIs
+are placeholders pending registration.<a href="#section-5.3-3" class="pilcrow">¶</a></p>
+<p id="section-5.3-4">For instance, if the script waits until the key expires, the
+origin can respond as follows.<a href="#section-5.3-4" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="section-5.3-5">
+<pre>
+HTTP/1.1 401 Unauthorized
+WWW-Authenticate: Bearer
+Content-Type: application/problem+json
+Content-Length: 46
+
+{"type":"https://example.org/api-key-expired"}
+</pre><a href="#section-5.3-5" class="pilcrow">¶</a>
+</div>
+<p id="section-5.3-6">A valid key without rotation permission and a second rotation
+with a different Idempotency-Key value during overlap both result
+in errors. For instance, the origin can return 403 (Forbidden) for
+the former and 409 (Conflict) for the latter.<a href="#section-5.3-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="what-if-the-response-is-lost">
+<section id="section-5.4">
+        <h3 id="name-what-if-the-response-is-los">
+<a href="#section-5.4" class="section-number selfRef">5.4. </a><a href="#name-what-if-the-response-is-los" class="section-name selfRef">What if the response is lost?</a>
+        </h3>
+<p id="section-5.4-1">Suppose the rotation request times out and the script can still
+make inference requests with the old key. Did the rotation fail,
+or is the old key still in overlap?<a href="#section-5.4-1" class="pilcrow">¶</a></p>
+<p id="section-5.4-2">When the origin generates the new secret, recovery is a security
+issue. If presenting the old key were enough to recover the new
+one, anyone with a leaked copy could do the same. A client that
+registers its own public key already has the private key.<a href="#section-5.4-2" class="pilcrow">¶</a></p>
+<p id="section-5.4-3">The client saves its Idempotency-Key value before sending the
+request. If the response is lost, it retries the same POST to the
+same endpoint with the same old key and Idempotency-Key value. Once
+it saves the replacement, it discards the Idempotency-Key value.<a href="#section-5.4-3" class="pilcrow">¶</a></p>
+<p id="section-5.4-4">The origin <span class="bcp14">MUST</span> bound and document a recovery window. A window of
+10 minutes is <span class="bcp14">RECOMMENDED</span>. The window starts when rotation
+completes and retries <span class="bcp14">MUST NOT</span> extend it. During the window, even
+after the old key is retired, a matching retry <span class="bcp14">MUST</span> return 200
+(OK) with the same <code>api_key</code>, <code>API-Key-Expires</code> and
+<code>Cache-Control: no-store</code>, provided the replacement is still
+current. If the original request is still in progress, the origin
+<span class="bcp14">SHOULD</span> return 409 (Conflict) (<span>[<a href="#IDEMPOTENCY-KEY" class="cite xref">IDEMPOTENCY-KEY</a>]</span>).<a href="#section-5.4-4" class="pilcrow">¶</a></p>
+<p id="section-5.4-5">The origin <span class="bcp14">MUST NOT</span> return the replacement once the window ends or
+if the replacement has expired, been revoked or been rotated or
+enrolled. Any attempt with another Idempotency-Key value fails, so
+a lost response recovers while a competing rotation keeps failing.<a href="#section-5.4-5" class="pilcrow">¶</a></p>
+<p id="section-5.4-6">If recovery fails or the window has passed, the account holder
+checks the rotation history through the management channel. If the
+old key is still current, the script can try again with a fresh
+Idempotency-Key value. If the origin issued a key that the script
+lost, the account holder revokes the chain and provisions a new
+key.<a href="#section-5.4-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="security-considerations">
+<section id="section-6">
+      <h2 id="name-security-considerations">
+<a href="#section-6" class="section-number selfRef">6. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
+      </h2>
+<ul class="normal ulEmpty">
+<li class="normal ulEmpty" id="section-6-1.1">
+          <p id="section-6-1.1.1"><strong>Editor's note:</strong> This section is a work in progress.<a href="#section-6-1.1.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-6-2">Enabling rotation for an existing key also enables it for every
+copy that has already leaked. An origin <span class="bcp14">SHOULD</span> issue a fresh key
+when granting rotation permission if it cannot account for existing
+copies. On suspected compromise, the account holder <span class="bcp14">SHOULD</span> revoke
+the entire chain.<a href="#section-6-2" class="pilcrow">¶</a></p>
+<p id="section-6-3">The origin can delegate issuance but <span class="bcp14">MUST</span> control the rotation
+link, the well-known document and the endpoints they advertise.
+For instance, a tenant able to insert a link into an API response
+could point it at a resource they control on the same origin.<a href="#section-6-3" class="pilcrow">¶</a></p>
+<p id="section-6-4">The client <span class="bcp14">MUST NOT</span> put the key in the rotation URL. The client,
+origin and intermediaries that terminate TLS <span class="bcp14">MUST</span> exclude the API
+key and the rotation Idempotency-Key field from logs, including
+the rotation response body and whichever field carries the key on
+ordinary requests.<a href="#section-6-4" class="pilcrow">¶</a></p>
+<p id="section-6-5">During the recovery window, the old key and Idempotency-Key value
+together recover the replacement. Clients <span class="bcp14">SHOULD</span> use a random UUID
+or at least 128 bits of randomness so the value cannot be guessed.
+Any component that stores recovery responses <span class="bcp14">MUST</span> key them by both
+the old key and the Idempotency-Key value, protect them against
+unauthorised access and discard them once recovery ends.
+Encrypting the stored replacement with a key derived from the
+Idempotency-Key value avoids keeping a secret recoverable from
+storage alone.<a href="#section-6-5" class="pilcrow">¶</a></p>
+<p id="section-6-6">The origin <span class="bcp14">MUST</span> let the account holder revoke the entire chain
+independently of any key in it. Revocation ends overlap and
+recovery, covers all replacements already issued and prevents
+further rotation or enrolment. The origin <span class="bcp14">SHOULD</span> bound and
+document the time it takes all servers to enforce retirement and
+revocation.<a href="#section-6-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="privacy-considerations">
+<section id="section-7">
+      <h2 id="name-privacy-considerations">
+<a href="#section-7" class="section-number selfRef">7. </a><a href="#name-privacy-considerations" class="section-name selfRef">Privacy Considerations</a>
+      </h2>
+<p id="section-7-1">Rotation records can reveal when a client is active. A source
+address can help investigate an unexpected rotation. It can also
+identify a user and does not prove which copy of a key was used.<a href="#section-7-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="iana-considerations">
+<section id="section-8">
+      <h2 id="name-iana-considerations">
+<a href="#section-8" class="section-number selfRef">8. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
+      </h2>
+<p id="section-8-1">TODO. Register the <code>api-key-rotation</code> link relation, the
+<code>api-key-rotation</code> well-known URI, the <code>API-Key-Expires</code> field and
+the two problem types for expired and revoked keys.<a href="#section-8-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-combined-references">
+<section id="section-9">
+      <h2 id="name-references">
+<a href="#section-9" class="section-number selfRef">9. </a><a href="#name-references" class="section-name selfRef">References</a>
+      </h2>
+<div id="sec-normative-references">
+<section id="section-9.1">
+        <h3 id="name-normative-references">
+<a href="#section-9.1" class="section-number selfRef">9.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
+        </h3>
+<dl class="references">
+<dt id="HTTP">[HTTP]</dt>
+        <dd>
+<span class="refAuthor">Fielding, R., Ed.</span>, <span class="refAuthor">Nottingham, M., Ed.</span>, and <span class="refAuthor">J. Reschke, Ed.</span>, <span class="refTitle">"HTTP Semantics"</span>, <span class="seriesInfo">STD 97</span>, <span class="seriesInfo">RFC 9110</span>, <span class="seriesInfo">DOI 10.17487/RFC9110</span>, <time datetime="2022-06" class="refDate">June 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9110">https://www.rfc-editor.org/rfc/rfc9110</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="HTTP-CACHE">[HTTP-CACHE]</dt>
+        <dd>
+<span class="refAuthor">Fielding, R., Ed.</span>, <span class="refAuthor">Nottingham, M., Ed.</span>, and <span class="refAuthor">J. Reschke, Ed.</span>, <span class="refTitle">"HTTP Caching"</span>, <span class="seriesInfo">STD 98</span>, <span class="seriesInfo">RFC 9111</span>, <span class="seriesInfo">DOI 10.17487/RFC9111</span>, <time datetime="2022-06" class="refDate">June 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9111">https://www.rfc-editor.org/rfc/rfc9111</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="IDEMPOTENCY-KEY">[IDEMPOTENCY-KEY]</dt>
+        <dd>
+<span class="refAuthor">Jena, J.</span>, <span class="refAuthor">Dalal, S.</span>, and <span class="refAuthor">D. Tishkin</span>, <span class="refTitle">"The Idempotency-Key HTTP Header Field"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-httpapi-idempotency-key-header-09</span>, <time datetime="2026-11-21" class="refDate">21 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header-09">https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header-09</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="JSON">[JSON]</dt>
+        <dd>
+<span class="refAuthor">Bray, T., Ed.</span>, <span class="refTitle">"The JavaScript Object Notation (JSON) Data Interchange Format"</span>, <span class="seriesInfo">STD 90</span>, <span class="seriesInfo">RFC 8259</span>, <span class="seriesInfo">DOI 10.17487/RFC8259</span>, <time datetime="2017-12" class="refDate">December 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8259">https://www.rfc-editor.org/rfc/rfc8259</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="PROBLEM-DETAILS">[PROBLEM-DETAILS]</dt>
+        <dd>
+<span class="refAuthor">Nottingham, M.</span>, <span class="refAuthor">Wilde, E.</span>, and <span class="refAuthor">S. Dalal</span>, <span class="refTitle">"Problem Details for HTTP APIs"</span>, <span class="seriesInfo">RFC 9457</span>, <span class="seriesInfo">DOI 10.17487/RFC9457</span>, <time datetime="2023-07" class="refDate">July 2023</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9457">https://www.rfc-editor.org/rfc/rfc9457</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC2119">[RFC2119]</dt>
+        <dd>
+<span class="refAuthor">Bradner, S.</span>, <span class="refTitle">"Key words for use in RFCs to Indicate Requirement Levels"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 2119</span>, <span class="seriesInfo">DOI 10.17487/RFC2119</span>, <time datetime="1997-03" class="refDate">March 1997</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc2119">https://www.rfc-editor.org/rfc/rfc2119</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8174">[RFC8174]</dt>
+        <dd>
+<span class="refAuthor">Leiba, B.</span>, <span class="refTitle">"Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 8174</span>, <span class="seriesInfo">DOI 10.17487/RFC8174</span>, <time datetime="2017-05" class="refDate">May 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8174">https://www.rfc-editor.org/rfc/rfc8174</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="STRUCTURED-HEADERS">[STRUCTURED-HEADERS]</dt>
+        <dd>
+<span class="refAuthor">Nottingham, M.</span> and <span class="refAuthor">P. Kamp</span>, <span class="refTitle">"Structured Field Values for HTTP"</span>, <span class="seriesInfo">RFC 9651</span>, <span class="seriesInfo">DOI 10.17487/RFC9651</span>, <time datetime="2024-09" class="refDate">September 2024</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9651">https://www.rfc-editor.org/rfc/rfc9651</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="WEB-LINKING">[WEB-LINKING]</dt>
+        <dd>
+<span class="refAuthor">Nottingham, M.</span>, <span class="refTitle">"Web Linking"</span>, <span class="seriesInfo">RFC 8288</span>, <span class="seriesInfo">DOI 10.17487/RFC8288</span>, <time datetime="2017-10" class="refDate">October 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8288">https://www.rfc-editor.org/rfc/rfc8288</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="WELL-KNOWN">[WELL-KNOWN]</dt>
+      <dd>
+<span class="refAuthor">Nottingham, M.</span>, <span class="refTitle">"Well-Known Uniform Resource Identifiers (URIs)"</span>, <span class="seriesInfo">RFC 8615</span>, <span class="seriesInfo">DOI 10.17487/RFC8615</span>, <time datetime="2019-05" class="refDate">May 2019</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8615">https://www.rfc-editor.org/rfc/rfc8615</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="sec-informative-references">
+<section id="section-9.2">
+        <h3 id="name-informative-references">
+<a href="#section-9.2" class="section-number selfRef">9.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
+        </h3>
+<dl class="references">
+<dt id="AI-GATEWAY">[AI-GATEWAY]</dt>
+        <dd>
+<span class="refAuthor">Cloudflare</span>, <span class="refTitle">"AI Gateway REST API"</span>, <span>n.d.</span>, <span>&lt;<a href="https://developers.cloudflare.com/ai-gateway/usage/rest-api/">https://developers.cloudflare.com/ai-gateway/usage/rest-api/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="ANTHROPIC">[ANTHROPIC]</dt>
+        <dd>
+<span class="refAuthor">Anthropic</span>, <span class="refTitle">"OpenAI SDK compatibility"</span>, <span>n.d.</span>, <span>&lt;<a href="https://platform.claude.com/docs/en/api/openai-sdk">https://platform.claude.com/docs/en/api/openai-sdk</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="GEMINI">[GEMINI]</dt>
+        <dd>
+<span class="refAuthor">Google</span>, <span class="refTitle">"OpenAI compatibility"</span>, <span>n.d.</span>, <span>&lt;<a href="https://ai.google.dev/gemini-api/docs/openai">https://ai.google.dev/gemini-api/docs/openai</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="GNAP">[GNAP]</dt>
+        <dd>
+<span class="refAuthor">Richer, J., Ed.</span> and <span class="refAuthor">F. Imbault</span>, <span class="refTitle">"Grant Negotiation and Authorization Protocol (GNAP)"</span>, <span class="seriesInfo">RFC 9635</span>, <span class="seriesInfo">DOI 10.17487/RFC9635</span>, <time datetime="2024-10" class="refDate">October 2024</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9635">https://www.rfc-editor.org/rfc/rfc9635</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="KEY-LEAKS">[KEY-LEAKS]</dt>
+        <dd>
+<span class="refAuthor">GitHub</span>, <span class="refTitle">"Keeping secrets out of public repositories"</span>, <span>n.d.</span>, <span>&lt;<a href="https://github.blog/news-insights/product-news/keeping-secrets-out-of-public-repositories/">https://github.blog/news-insights/product-news/keeping-secrets-out-of-public-repositories/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="OAUTH2">[OAUTH2]</dt>
+        <dd>
+<span class="refAuthor">Hardt, D., Ed.</span>, <span class="refTitle">"The OAuth 2.0 Authorization Framework"</span>, <span class="seriesInfo">RFC 6749</span>, <span class="seriesInfo">DOI 10.17487/RFC6749</span>, <time datetime="2012-10" class="refDate">October 2012</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6749">https://www.rfc-editor.org/rfc/rfc6749</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="OAUTH2-SECURITY-BCP">[OAUTH2-SECURITY-BCP]</dt>
+        <dd>
+<span class="refAuthor">Lodderstedt, T.</span>, <span class="refAuthor">Bradley, J.</span>, <span class="refAuthor">Labunets, A.</span>, and <span class="refAuthor">D. Fett</span>, <span class="refTitle">"Best Current Practice for OAuth 2.0 Security"</span>, <span class="seriesInfo">BCP 240</span>, <span class="seriesInfo">RFC 9700</span>, <span class="seriesInfo">DOI 10.17487/RFC9700</span>, <time datetime="2025-01" class="refDate">January 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9700">https://www.rfc-editor.org/rfc/rfc9700</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="OPENAI">[OPENAI]</dt>
+        <dd>
+<span class="refAuthor">OpenAI</span>, <span class="refTitle">"Create chat completion"</span>, <span>n.d.</span>, <span>&lt;<a href="https://platform.openai.com/docs/api-reference/chat/create">https://platform.openai.com/docs/api-reference/chat/create</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="OPENROUTER">[OPENROUTER]</dt>
+      <dd>
+<span class="refAuthor">OpenRouter</span>, <span class="refTitle">"Create a chat completion"</span>, <span>n.d.</span>, <span>&lt;<a href="https://openrouter.ai/docs/api/api-reference/chat/create-a-chat-completion">https://openrouter.ai/docs/api/api-reference/chat/create-a-chat-completion</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+</div>
+</section>
+</div>
+<div id="example">
+<section id="appendix-A">
+      <h2 id="name-example-of-api-key-rotation">
+<a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-example-of-api-key-rotation" class="section-name selfRef">Example of API Key Rotation</a>
+      </h2>
+<p id="appendix-A-1">The script makes an inference request over HTTPS using <code>X-API-Key</code>.
+The origin advertises rotation in its response. We omit the
+inference response bodies.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="appendix-A-2">
+<pre>
+POST /infer HTTP/1.1
+Host: origin.example
+X-API-Key: abcd1234
+Content-Type: application/json
+Content-Length: 27
+
+{"prompt":"What is 2 + 2?"}
+</pre><a href="#appendix-A-2" class="pilcrow">¶</a>
+</div>
+<div class="lang-http sourcecode" id="appendix-A-3">
+<pre>
+HTTP/1.1 200 OK
+Date: Fri, 30 Nov 2029 12:00:00 GMT
+Cache-Control: no-store
+Link: &lt;/rotate&gt;; rel="api-key-rotation"
+API-Key-Expires: @1891987200
+Content-Type: application/json
+</pre><a href="#appendix-A-3" class="pilcrow">¶</a>
+</div>
+<p id="appendix-A-4">The key expires on 15 December. The script presents the same
+key in Authorization to ask for a replacement.<a href="#appendix-A-4" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="appendix-A-5">
+<pre>
+POST /rotate HTTP/1.1
+Host: origin.example
+Authorization: Bearer abcd1234
+Idempotency-Key: "8e03978e-40d5-43e8-bc93-6894a57f9324"
+Content-Length: 0
+</pre><a href="#appendix-A-5" class="pilcrow">¶</a>
+</div>
+<div class="lang-http sourcecode" id="appendix-A-6">
+<pre>
+HTTP/1.1 200 OK
+Date: Fri, 30 Nov 2029 12:00:01 GMT
+Content-Type: application/json
+Content-Length: 22
+API-Key-Expires: @1894665600
+Cache-Control: no-store
+
+{"api_key":"efgh5678"}
+</pre><a href="#appendix-A-6" class="pilcrow">¶</a>
+</div>
+<p id="appendix-A-7">The script saves the value of <code>api_key</code> from the response body.
+The new key expires on 15 January. The script uses it for the next
+inference request.<a href="#appendix-A-7" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="appendix-A-8">
+<pre>
+POST /infer HTTP/1.1
+Host: origin.example
+X-API-Key: efgh5678
+Content-Type: application/json
+Content-Length: 27
+
+{"prompt":"What is 2 + 3?"}
+</pre><a href="#appendix-A-8" class="pilcrow">¶</a>
+</div>
+<div class="lang-http sourcecode" id="appendix-A-9">
+<pre>
+HTTP/1.1 200 OK
+Date: Fri, 30 Nov 2029 12:00:02 GMT
+Cache-Control: no-store
+Content-Type: application/json
+</pre><a href="#appendix-A-9" class="pilcrow">¶</a>
+</div>
+<div id="discovery-via-well-known-uri">
+<section id="appendix-A.1">
+        <h3 id="name-discovery-via-well-known-ur">
+<a href="#appendix-A.1" class="section-number selfRef">A.1. </a><a href="#name-discovery-via-well-known-ur" class="section-name selfRef">Discovery via Well-Known URI</a>
+        </h3>
+<p id="appendix-A.1-1">Without a rotation link, the script can discover the endpoint
+from the well-known URI.<a href="#appendix-A.1-1" class="pilcrow">¶</a></p>
+<div class="lang-http sourcecode" id="appendix-A.1-2">
+<pre>
+GET /.well-known/api-key-rotation HTTP/1.1
+Host: origin.example
+</pre><a href="#appendix-A.1-2" class="pilcrow">¶</a>
+</div>
+<div class="lang-http sourcecode" id="appendix-A.1-3">
+<pre>
+HTTP/1.1 200 OK
+Date: Fri, 30 Nov 2029 12:00:00 GMT
+Content-Type: application/json
+Content-Length: 31
+
+{"rotation_endpoint":"/rotate"}
+</pre><a href="#appendix-A.1-3" class="pilcrow">¶</a>
+</div>
+<p id="appendix-A.1-4">The script then sends the same POST request to <code>/rotate</code> as in the
+example above.<a href="#appendix-A.1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="acknowledgements">
+<section id="appendix-B">
+      <h2 id="name-acknowledgements">
+<a href="#name-acknowledgements" class="section-name selfRef">Acknowledgements</a>
+      </h2>
+<p id="appendix-B-1">TODO.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="changelog">
+<section id="appendix-C">
+      <h2 id="name-changelog">
+<a href="#name-changelog" class="section-name selfRef">Changelog</a>
+      </h2>
+<p id="appendix-C-1">draft-meunier-leak-rotation-00<a href="#appendix-C-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="appendix-C-2.1">
+          <p id="appendix-C-2.1.1">Initial draft.<a href="#appendix-C-2.1.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+</section>
+</div>
+<div id="authors-addresses">
+<section id="appendix-D">
+      <h2 id="name-authors-address">
+<a href="#name-authors-address" class="section-name selfRef">Author's Address</a>
+      </h2>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Thibault Meunier</span></div>
+<div dir="auto" class="left"><span class="org">Cloudflare</span></div>
+<div class="email">
+<span>Email:</span>
+<a href="mailto:ot-ietf@thibault.uk" class="email">ot-ietf@thibault.uk</a>
+</div>
+</address>
+</section>
+</div>
+<script>const toc = document.getElementById("toc");
+toc.querySelector("h2").addEventListener("click", e => {
+  toc.classList.toggle("active");
+});
+toc.querySelector("nav").addEventListener("click", e => {
+  toc.classList.remove("active");
+});
+</script>
+</body>
+</html>
