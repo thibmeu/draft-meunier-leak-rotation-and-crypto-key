@@ -355,7 +355,7 @@ can still access the API. Overlap MUST end by the old key's expiry.
 
 A missing or invalid key results in an error. This can be
 401 (Unauthorized) with a Bearer challenge ({{HTTP}}).
-The origin MAY distinguish expired and revoked keys using theproblem 
+The origin MAY distinguish expired and revoked keys using theproblem
 types `https://iana.org/assignments/http-problem-types#api-key-expired`
 and `https://iana.org/assignments/http-problem-types#api-key-revoked`
 ({{PROBLEM-DETAILS}}).
