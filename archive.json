@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-24T04:08:58.520935+00:00",
+  "timestamp": "2026-12-27T03:27:55.673756+00:00",
   "repo": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
   "labels": [
     {
@@ -77,7 +77,7 @@
       "labels": [],
       "body": "And other work. There are multiple prior work that has been done by the group (GNAP or Security BCP for instance). The approach taken here is minimal, yet, we should ensure that these are mentioned.",
       "createdAt": "2026-12-12T16:24:36Z",
-      "updatedAt": "2026-12-12T16:24:36Z",
+      "updatedAt": "2026-12-25T12:29:03Z",
       "closedAt": null,
       "comments": []
     },
@@ -86,7 +86,7 @@
       "id": "I_kwDOWQZLL88AAAABoBP_4w",
       "title": "Consider well-known discovery outside ordinary API calls",
       "url": "https://github.com/thibmeu/draft-meunier-leak-rotation-and-crypto-key/issues/2",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "thibmeu",
       "authorAssociation": "OWNER",
       "assignees": [],
@@ -95,8 +95,8 @@
       ],
       "body": "In `draft-meunier-leak-rotation`, rotation is only advertised via `Link` and `API-Key-Expires` on ordinary API responses. `HEAD` already avoids full responses, but in-band discovery still does not work for secret managers or cron jobs that want to rotate without touching an API endpoint, does not work once a key has expired, and forces `Cache-Control: no-store` on otherwise cacheable `GET` endpoints. Consider complementing this with a well-known URI or explicitly documenting these cases as out of scope.",
       "createdAt": "2026-12-13T12:53:03Z",
-      "updatedAt": "2026-12-18T09:32:45Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-24T10:35:55Z",
+      "closedAt": "2026-12-24T10:35:55Z",
       "comments": []
     },
     {
@@ -104,7 +104,7 @@
       "id": "I_kwDOWQZLL88AAAABoBQBYw",
       "title": "Revisit lost-response recovery on /rotate",
       "url": "https://github.com/thibmeu/draft-meunier-leak-rotation-and-crypto-key/issues/3",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "thibmeu",
       "authorAssociation": "OWNER",
       "assignees": [],
@@ -113,8 +113,8 @@
       ],
       "body": "`draft-meunier-leak-rotation` falls back to manual account-holder revocation if the `200 OK` is lost. During overlap, a dropped response leaves the client seeing working API calls and `409 Conflict` on retry, which is indistinguishable from an attacker rotating first. Decide whether to keep manual recovery or add a bounded retry window (for example with `Idempotency-Key`).",
       "createdAt": "2026-12-13T12:53:05Z",
-      "updatedAt": "2026-12-20T11:37:30Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-24T10:20:43Z",
+      "closedAt": "2026-12-24T10:20:42Z",
       "comments": []
     },
     {
@@ -296,7 +296,7 @@
       "id": "PR_kwDOWQZLL88AAAABX-7qWQ",
       "title": "Add well-known discovery for API key rotation",
       "url": "https://github.com/thibmeu/draft-meunier-leak-rotation-and-crypto-key/pull/11",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "dmi03",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
@@ -305,17 +305,19 @@
       ],
       "body": "## Summary\n\n- Add `/.well-known/api-key-rotation` as an alternative to Link-based endpoint discovery.\n- Define a JSON discovery response containing the rotation endpoint.\n- Add RFC 8259 and RFC 8615 references and update the IANA considerations.\n- Include an example of discovery without an ordinary API request.\n\nFixes #2.",
       "createdAt": "2026-12-18T09:32:43Z",
-      "updatedAt": "2026-12-22T18:06:51Z",
+      "updatedAt": "2026-12-24T10:35:57Z",
       "baseRepository": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
       "baseRefName": "main",
-      "baseRefOid": "a165dab8890aed3da44bbce7a51df06d885f70ee",
+      "baseRefOid": "c0a52af2d503bb59044f50c04957dd52c2d23529",
       "headRepository": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
       "headRefName": "well-known-discovery",
-      "headRefOid": "d6bdb23df1edffb4ce20464570290af7792f3d65",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "headRefOid": "0d76a1eda1ff748ff4ce9837edfb39216fcc6220",
+      "closedAt": "2026-12-24T10:35:53Z",
+      "mergedAt": "2026-12-24T10:35:53Z",
+      "mergedBy": "thibmeu",
+      "mergeCommit": {
+        "oid": "6f6160aace4b94857fa28894db6f092a0224c24c"
+      },
       "comments": [
         {
           "author": "dmi03",
@@ -330,6 +332,13 @@
           "body": "Thanks for the feedback, @thibmeu ! I've addressed your comments and incorporated your suggested changes. I agree with keeping the discovery document minimal for now and tracking additional rotation capabilities separately.\n\nCould you take another look when you have a chance?",
           "createdAt": "2026-12-22T18:06:44Z",
           "updatedAt": "2026-12-22T18:06:44Z"
+        },
+        {
+          "author": "thibmeu",
+          "authorAssociation": "OWNER",
+          "body": "there are a few nits, but nothing preventing merge for a new iteration I think",
+          "createdAt": "2026-12-24T10:34:06Z",
+          "updatedAt": "2026-12-24T10:34:06Z"
         }
       ],
       "reviews": [
@@ -359,7 +368,7 @@
             "abbreviatedOid": "67fc255"
           },
           "author": "github-actions",
-          "authorAssociation": "NONE",
+          "authorAssociation": "CONTRIBUTOR",
           "state": "COMMENTED",
           "body": "",
           "createdAt": "2026-12-22T18:03:49Z",
@@ -380,7 +389,7 @@
       "id": "PR_kwDOWQZLL88AAAABYcUXfQ",
       "title": "Add Idempotency-Key recovery for lost rotation responses",
       "url": "https://github.com/thibmeu/draft-meunier-leak-rotation-and-crypto-key/pull/12",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "thibmeu",
       "authorAssociation": "OWNER",
       "assignees": [
@@ -392,17 +401,19 @@
       ],
       "body": "1. Require [`Idempotency-Key`](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/) on POST /rotate and bind the replacement atomically to the old key and `Idempotency-Key` value.\n2. Define a recommended recovery window and retry/mismatch rules (200, 400, 409, 422).\n3. Cover logging, entropy, composite keying, storage protection and revocation in Security Considerations.\n\nThis allows to provide a stronger recovery mechanism\nCloses #3.",
       "createdAt": "2026-12-20T11:37:28Z",
-      "updatedAt": "2026-12-22T17:30:36Z",
+      "updatedAt": "2026-12-24T10:20:45Z",
       "baseRepository": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
       "baseRefName": "main",
       "baseRefOid": "ea1e3a03f7f691f87f8dc49c94082be4abb2bd04",
       "headRepository": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
       "headRefName": "lost-response-recovery",
       "headRefOid": "8e332ffd318e585e62b1f1a99d1bc13adbdd6fdb",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "closedAt": "2026-12-24T10:20:42Z",
+      "mergedAt": "2026-12-24T10:20:42Z",
+      "mergedBy": "thibmeu",
+      "mergeCommit": {
+        "oid": "c0a52af2d503bb59044f50c04957dd52c2d23529"
+      },
       "comments": [
         {
           "author": "thibmeu",
@@ -440,6 +451,79 @@
           "comments": []
         }
       ]
+    },
+    {
+      "number": 14,
+      "id": "PR_kwDOWQZLL88AAAABaHKYkw",
+      "title": "Complete IANA considerations for API key rotation",
+      "url": "https://github.com/thibmeu/draft-meunier-leak-rotation-and-crypto-key/pull/14",
+      "state": "OPEN",
+      "author": "dmi03",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "This PR completes the IANA Considerations section by providing registration templates for:\n\n- The `api-key-rotation` link relation type.\n- The `api-key-rotation` well-known URI.\n- The `API-Key-Expires` HTTP field.\n- The `api-key-expired` and `api-key-revoked` HTTP problem types.\n\nIt also replaces the placeholder problem type URIs throughout the document with the proposed IANA URIs.\n\nRefs #9",
+      "createdAt": "2026-12-25T12:07:45Z",
+      "updatedAt": "2026-12-25T12:32:10Z",
+      "baseRepository": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
+      "baseRefName": "main",
+      "baseRefOid": "6f6160aace4b94857fa28894db6f092a0224c24c",
+      "headRepository": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
+      "headRefName": "rotation-iana-considerations",
+      "headRefOid": "dd07432f1a2ff417c8a9de44983bb11bb7d028f3",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOWQZLL88AAAABg98EMg",
+          "commit": {
+            "abbreviatedOid": "fdb6f1e"
+          },
+          "author": "github-actions",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-25T12:08:17Z",
+          "updatedAt": "2026-12-25T12:08:18Z",
+          "comments": [
+            {
+              "originalPosition": 8,
+              "body": "````suggestion\nThe origin MAY distinguish expired and revoked keys using theproblem\n````",
+              "createdAt": "2026-12-25T12:08:17Z",
+              "updatedAt": "2026-12-25T12:08:18Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 15,
+      "id": "PR_kwDOWQZLL88AAAABaHbN5A",
+      "title": "Document the relationship to OAuth 2.0 and other IETF work",
+      "url": "https://github.com/thibmeu/draft-meunier-leak-rotation-and-crypto-key/pull/15",
+      "state": "OPEN",
+      "author": "dmi03",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "This PR adds a new section describing the relationship between API key rotation, OAuth 2.0, the OAuth 2.0 Security BCP, and GNAP.\n\nIt clarifies the motivation for a minimal API key rotation mechanism and identifies scenarios where more comprehensive authorisation frameworks may be preferable.\n\nNo changes to protocol behaviour are introduced.\n\nFixes #1",
+      "createdAt": "2026-12-25T12:29:01Z",
+      "updatedAt": "2026-12-25T12:30:16Z",
+      "baseRepository": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
+      "baseRefName": "main",
+      "baseRefOid": "6f6160aace4b94857fa28894db6f092a0224c24c",
+      "headRepository": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
+      "headRefName": "relationship-to-oauth",
+      "headRefOid": "c99727964df58cfb592abd2ddf60c96f294ceeae",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
     }
   ]
 }
