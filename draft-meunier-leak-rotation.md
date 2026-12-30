@@ -203,7 +203,7 @@ exchange.
     |                                            |
 ~~~
 
-## Discovering the endpoint
+## Discovering the endpoint {#discovery}
 
 The script sends its key in `X-API-Key`.
 
@@ -367,9 +367,11 @@ origin can respond as follows.
 HTTP/1.1 401 Unauthorized
 WWW-Authenticate: Bearer
 Content-Type: application/problem+json
-Content-Length: 74
 
-{"type":"https://iana.org/assignments/http-problem-types#api-key-expired"}
+{
+  "type":
+  "https://iana.org/assignments/http-problem-types#api-key-expired"
+}
 ~~~
 
 A valid key without rotation permission and a second rotation
@@ -463,17 +465,17 @@ identify a user and does not prove which copy of a key was used.
 ## Link Relation Type Registration
 
 IANA is requested to register the following link relation type in the
-"Link Relations" registry ({{WEB-LINKING}}):
+"Link Relation Types" registry ({{WEB-LINKING}}):
 
 Relation Name:
 : `api-key-rotation`
 
 Description:
-: Refers to a resource that can be used to rotate the API key
-  presented in the request.
+: Refers to a resource that can be used to rotate the API key used to
+  access the link context.
 
 Reference:
-: This document
+: This document, {{discovery}}
 
 Notes:
 : None
@@ -490,7 +492,7 @@ Change controller:
 : IETF
 
 Specification document(s):
-: This document
+: This document, {{discovery}}
 
 Status:
 : permanent
@@ -514,7 +516,7 @@ Structured Type:
 : Item
 
 Specification document(s):
-: This document
+: This document, {{discovery}}
 
 Comments:
 : None
@@ -523,6 +525,8 @@ Comments:
 
 IANA is requested to register the following problem types in the
 "HTTP Problem Types" registry ({{PROBLEM-DETAILS}}):
+
+For expired API keys:
 
 Type URI:
 : `https://iana.org/assignments/http-problem-types#api-key-expired`
@@ -535,6 +539,8 @@ Recommended HTTP status code:
 
 Reference:
 : This document, {{states}}
+
+For revoked API keys:
 
 Type URI:
 : `https://iana.org/assignments/http-problem-types#api-key-revoked`
