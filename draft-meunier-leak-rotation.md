@@ -28,6 +28,9 @@ normative:
   STRUCTURED-HEADERS: RFC9651
   IDEMPOTENCY-KEY: I-D.ietf-httpapi-idempotency-key-header
 informative:
+  OAUTH2: RFC6749
+  OAUTH2-SECURITY-BCP: RFC9700
+  GNAP: RFC9635
   ANTHROPIC:
     title: "OpenAI SDK compatibility"
     target: https://platform.claude.com/docs/en/api/openai-sdk
@@ -94,6 +97,27 @@ An origin can advertise rotation while clients that rely on manual
 rotation continue to use their existing keys. How a client presents
 its key on ordinary API requests is up to the API. For instance,
 one provider might use `X-API-Key` and another `Authorization`.
+
+# Relationship to OAuth and Other Work
+
+The script uses the same API key to make inference requests and
+to ask the origin for a replacement. It needs no authorisation
+server or separate refresh token.
+
+In OAuth 2.0 ({{OAUTH2}}), the client presents an access token to
+the API. If the authorisation server also issues a refresh token,
+the client sends it only to that server to get a new access token.
+The OAuth 2.0 Security BCP ({{OAUTH2-SECURITY-BCP}}) describes how
+to detect replay by rotating refresh tokens or binding them to
+a client instance.
+
+The Grant Negotiation and Authorization Protocol ({{GNAP}}) lets
+clients negotiate and manage grants. It binds access tokens to
+client keys by default.
+
+OAuth 2.0 or GNAP may be a better fit for APIs that need delegated
+authorisation, user interaction, fine-grained control over grants
+or sender-constrained credentials.
 
 # Terminology {#terms}
 
