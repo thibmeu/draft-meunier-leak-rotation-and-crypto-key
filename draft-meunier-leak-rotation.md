@@ -100,26 +100,24 @@ one provider might use `X-API-Key` and another `Authorization`.
 
 # Relationship to OAuth and Other Work
 
-The IETF has defined more comprehensive frameworks for delegated
-authorisation and credential lifecycle management, including
-OAuth 2.0 ({{OAUTH2}}), the OAuth 2.0 Security Best Current Practice
-({{OAUTH2-SECURITY-BCP}}), and the Grant Negotiation and Authorization
-Protocol (GNAP) ({{GNAP}}).
+The script uses the same API key to make inference requests and
+to ask the origin for a replacement. It needs no authorisation
+server or separate refresh token.
 
-OAuth 2.0 provides token endpoints and refresh tokens for renewing
-access without manual intervention. The OAuth 2.0 Security BCP
-documents threats to bearer credentials and recommends mitigations
-such as refresh token rotation, replay detection, and
-sender-constrained tokens. GNAP defines a broader protocol for
-negotiating grants, managing ongoing authorisations, and binding
-tokens to client keys.
+In OAuth 2.0 ({{OAUTH2}}), the client presents an access token to
+the API. If the authorisation server also issues a refresh token,
+the client sends it only to that server to get a new access token.
+The OAuth 2.0 Security BCP ({{OAUTH2-SECURITY-BCP}}) describes how
+to detect replay by rotating refresh tokens or binding them to
+a client instance.
 
-This document takes a minimal approach for APIs that authenticate
-clients with manually provisioned API keys and do not deploy OAuth 2.0
-or GNAP. Deployments that require delegated authorisation, user interaction,
-fine-grained grant management, or sender-constrained credentials are
-better served by OAuth 2.0 (following {{OAUTH2-SECURITY-BCP}}) or
-GNAP ({{GNAP}}).
+The Grant Negotiation and Authorization Protocol ({{GNAP}}) lets
+clients negotiate and manage grants. It binds access tokens to
+client keys by default.
+
+OAuth 2.0 or GNAP may be a better fit for APIs that need delegated
+authorisation, user interaction, fine-grained control over grants
+or sender-constrained credentials.
 
 # Terminology {#terms}
 
