@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-27T03:27:55.673756+00:00",
+  "timestamp": "2026-12-31T04:22:13.338053+00:00",
   "repo": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
   "labels": [
     {
@@ -464,13 +464,13 @@
       "labels": [],
       "body": "This PR completes the IANA Considerations section by providing registration templates for:\n\n- The `api-key-rotation` link relation type.\n- The `api-key-rotation` well-known URI.\n- The `API-Key-Expires` HTTP field.\n- The `api-key-expired` and `api-key-revoked` HTTP problem types.\n\nIt also replaces the placeholder problem type URIs throughout the document with the proposed IANA URIs.\n\nRefs #9",
       "createdAt": "2026-12-25T12:07:45Z",
-      "updatedAt": "2026-12-25T12:32:10Z",
+      "updatedAt": "2026-12-30T09:04:05Z",
       "baseRepository": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
       "baseRefName": "main",
       "baseRefOid": "6f6160aace4b94857fa28894db6f092a0224c24c",
       "headRepository": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
       "headRefName": "rotation-iana-considerations",
-      "headRefOid": "dd07432f1a2ff417c8a9de44983bb11bb7d028f3",
+      "headRefOid": "d8eb6b49fc1bef6b91f0ce7e3537fe2317d3d21e",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
@@ -496,6 +496,19 @@
               "updatedAt": "2026-12-25T12:08:18Z"
             }
           ]
+        },
+        {
+          "id": "PRR_kwDOWQZLL88AAAABht_hJQ",
+          "commit": {
+            "abbreviatedOid": "d8eb6b4"
+          },
+          "author": "thibmeu",
+          "authorAssociation": "OWNER",
+          "state": "APPROVED",
+          "body": "Added a commit that fixes a few nits around formating. Good to merge otherwise",
+          "createdAt": "2026-12-30T09:04:05Z",
+          "updatedAt": "2026-12-30T09:04:05Z",
+          "comments": []
         }
       ]
     },
@@ -511,19 +524,53 @@
       "labels": [],
       "body": "This PR adds a new section describing the relationship between API key rotation, OAuth 2.0, the OAuth 2.0 Security BCP, and GNAP.\n\nIt clarifies the motivation for a minimal API key rotation mechanism and identifies scenarios where more comprehensive authorisation frameworks may be preferable.\n\nNo changes to protocol behaviour are introduced.\n\nFixes #1",
       "createdAt": "2026-12-25T12:29:01Z",
-      "updatedAt": "2026-12-25T12:30:16Z",
+      "updatedAt": "2026-12-30T09:03:07Z",
       "baseRepository": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
       "baseRefName": "main",
       "baseRefOid": "6f6160aace4b94857fa28894db6f092a0224c24c",
       "headRepository": "thibmeu/draft-meunier-leak-rotation-and-crypto-key",
       "headRefName": "relationship-to-oauth",
-      "headRefOid": "c99727964df58cfb592abd2ddf60c96f294ceeae",
+      "headRefOid": "39f00773b8cd73200a7863a0b5673f2b2f8cc5bc",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
       "mergeCommit": null,
       "comments": [],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOWQZLL88AAAABht-xTw",
+          "commit": {
+            "abbreviatedOid": "39f0077"
+          },
+          "author": "thibmeu",
+          "authorAssociation": "OWNER",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-30T09:03:07Z",
+          "updatedAt": "2026-12-30T09:03:07Z",
+          "comments": [
+            {
+              "originalPosition": 18,
+              "body": "@dmi03 I've added this sentence, as I think that's the core distinction between the draft and OAuth 2.0 work",
+              "createdAt": "2026-12-30T09:03:07Z",
+              "updatedAt": "2026-12-30T09:03:07Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOWQZLL88AAAABht-12w",
+          "commit": {
+            "abbreviatedOid": "39f0077"
+          },
+          "author": "thibmeu",
+          "authorAssociation": "OWNER",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-30T09:03:12Z",
+          "updatedAt": "2026-12-30T09:03:12Z",
+          "comments": []
+        }
+      ]
     }
   ]
 }
